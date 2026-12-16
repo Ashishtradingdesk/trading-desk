@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -153,7 +153,7 @@ body.noscroll{overflow:hidden}
         <div class="lv" id="sLv"></div><p class="hint" id="lvNote"></p>
         <p class="sl" style="margin-top:12px">Max Pain (options)</p><div id="sMp"></div></div></details>
       <details class="fd" data-f="vp"><summary><span class="fi">▥</span>Volume Profile<em id="fVp"></em></summary><div class="fb">
-        <div id="sVp"></div><p class="hint">Auto Volume Profile chart ke right side mein banta hai — POC (laal), VAH/VAL (baingani). Fixed range wala tool drawing toolbar ke "Measure" group mein hai. Sirf crypto (apna engine) par; NSE/MCX ke liye TradingView full chart use karein.</p></div></details>
+        <div id="sVp"></div><p class="hint">Din = raat 12:00 baje (IST) se agle 12:00 tak, 5-min data se — chart ka timeframe kuch bhi ho, poore din ka volume aata hai. Auto Volume Profile chart ke right side mein banta hai — POC (laal), VAH/VAL (baingani). Fixed range wala tool drawing toolbar ke "Measure" group mein hai. Sirf crypto (apna engine) par; NSE/MCX ke liye TradingView full chart use karein.</p></div></details>
       <details class="fd" data-f="ob"><summary><span class="fi">▤</span>Order Blocks<em id="fOb"></em></summary><div class="fb">
         <div class="lv" id="sOb"></div></div></details>
     </aside>
@@ -319,7 +319,7 @@ function toHA(d){const o=[];d.forEach((c,i)=>{const cl=(c.open+c.high+c.low+c.cl
 function fsum(){
   $('fTf').textContent=S.tfs.slice(0,S.lay).map(tfLbl).join(' · ');
   $('fCs').textContent=S.lay+' chart · '+ctLbl();
-  $('fVp').textContent=S.vp.on?({vis:'Visible',day:'Aaj ka din',n100:'100 bars'}[S.vp.mode]+' · '+S.vp.rows+' rows'):'off';
+  $('fVp').textContent=S.vp.on?({vis:'Visible',day:'Aaj ka din',pday:'Kal ka din',sess:'Har din',n100:'100 bars'}[S.vp.mode]+' · '+S.vp.rows+' rows'):'off';
   $('fLv').textContent=(S.lv.length?S.lv.join(', '):'off')+(S.mp.on?' · Max Pain':'');
   $('fOb').textContent=S.ob.length?S.ob.map(tfLbl).join(', '):'off';
 }
@@ -328,7 +328,7 @@ function panel(){fsum();
   $('sHa').innerHTML=CT.map(([v,t])=>`<button data-v="${v}" class="${S.ct===v?'on':''}">${t}</button>`).join('');
   $('sVol').innerHTML=[['1','On'],['0','Off']].map(([v,t])=>`<button data-v="${v}" class="${String(+S.vol)===v?'on':''}">${t}</button>`).join('');
   $('sVp').innerHTML=`<div class="seg">${[['1','On'],['0','Off']].map(([v,t])=>`<button data-k="on" data-v="${v}" class="${String(+S.vp.on)===v?'on':''}">${t}</button>`).join('')}</div>`
-    +`<p class="sl">Range</p><div class="seg">${[['vis','Visible chart'],['day','Aaj ka din'],['n100','Last 100 bars']].map(([v,t])=>`<button data-k="mode" data-v="${v}" class="${S.vp.mode===v?'on':''}">${t}</button>`).join('')}</div>`
+    +`<p class="sl">Range</p><div class="seg">${[['vis','Visible chart'],['day','Aaj ka poora din'],['pday','Kal ka poora din'],['sess','Har din alag (session)'],['n100','Last 100 bars']].map(([v,t])=>`<button data-k="mode" data-v="${v}" class="${S.vp.mode===v?'on':''}">${t}</button>`).join('')}</div>`
     +`<p class="sl">Rows</p><div class="seg">${[12,24,48,72].map(v=>`<button data-k="rows" data-v="${v}" class="${S.vp.rows===v?'on':''}">${v}</button>`).join('')}</div>`
     +`<p class="sl">Value Area</p><div class="seg">${[68,70,80].map(v=>`<button data-k="va" data-v="${v}" class="${S.vp.va===v?'on':''}">${v}%</button>`).join('')}</div>`;
   $('sTf').innerHTML=TFS.map(t=>`<button data-v="${t[0]}" class="${S.tfs[0]===t[0]?'on':''}">${t[1]}</button>`).join('');
@@ -435,18 +435,19 @@ function vprof(B,rows){
   while(va<T*S.vp.va/100&&(l>0||h<rows-1)){const nl=l>0?tot[l-1]:-1,nh=h<rows-1?tot[h+1]:-1;if(nh>=nl){h++;va+=nh}else{l--;va+=nl}}
   return{lo,hi,st,rows,up,dn,tot,mx,poc,val:l,vah:h};
 }
-function vpSVG(r,p,xa,xb,wmax,right){
+function vpSVG(r,p,xa,xb,wmax,right,lite){
   /* right=true: bars grow leftward from xb; else grow rightward from xa */
   const y=v=>r.se.priceToCoordinate(v);let o='';
   for(let i=0;i<p.rows;i++){const y1=y(p.lo+(i+1)*p.st),y2=y(p.lo+i*p.st);if(y1==null||y2==null)continue;const h=Math.max(1,Math.abs(y2-y1)-1),top=Math.min(y1,y2)+.5;
     const iv=i>=p.val&&i<=p.vah,wu=p.up[i]/p.mx*wmax,wd=p.dn[i]/p.mx*wmax,a=iv?.55:.25;
     if(right)o+=`<rect x="${xb-wu-wd}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/><rect x="${xb-wu}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/>`;
     else o+=`<rect x="${xa}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/><rect x="${xa+wu}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/>`;
-    if(h>=9&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
+    if(!lite&&h>=9&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
   {const yt=y(p.hi);if(yt!=null){const T0=p.tot.reduce((a,b)=>a+b,0),U=p.up.reduce((a,b)=>a+b,0),bu=Math.round(U/T0*100);
-    o+=T(right?xb-4:xa+2,Math.max(12,yt-6),'Vol '+fv(T0)+' '+(mpCur()||'')+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
+    o+=T(right?xb-4:xa+2,Math.max(12,yt-6),(lite?lite+' · ':'')+'Vol '+fv(T0)+' '+(mpCur()||'')+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
   const ln=(v,c,t,dash)=>{const yy=y(v);if(yy==null)return'';return L({x:xa,y:yy},{x:xb,y:yy},c,1.3,dash)+T(right?Math.max(xa,0)+46:xb-4,yy-3,t+' '+pf(v),c,right?'start':'end')};
-  o+=ln(p.lo+(p.poc+.5)*p.st,'#ff4f00','POC','')+ln(p.lo+(p.vah+1)*p.st,'#c08bff','VAH','4 3')+ln(p.lo+p.val*p.st,'#c08bff','VAL','4 3');
+  if(lite){const yy=y(p.lo+(p.poc+.5)*p.st);if(yy!=null)o+=L({x:xa,y:yy},{x:xb,y:yy},'#ff4f00',1.3)+T(xa+3,yy-3,'POC '+pf(p.lo+(p.poc+.5)*p.st),'#ff4f00')}
+  else o+=ln(p.lo+(p.poc+.5)*p.st,'#ff4f00','POC','')+ln(p.lo+(p.vah+1)*p.st,'#c08bff','VAH','4 3')+ln(p.lo+p.val*p.st,'#c08bff','VAL','4 3');
   return o;
 }
 function dseg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
@@ -460,10 +461,16 @@ function paint(r){
     const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c);
     o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${Math.max(1,Math.abs(c-a))}" fill="rgba(${col},.12)" stroke="rgba(${col},.55)"/><text x="${R-4}" y="${top+11}" text-anchor="end" fill="rgb(${col})" font-size="10">${b.dir>0?'Bull':'Bear'} OB ${tfLbl(tf)}</text>`}));
   if(S.vp.on&&r.raw&&r.raw.length){const raw=r.raw,n=raw.length;let B;
-    if(S.vp.mode==='day'){const ds=Math.floor(raw[n-1].time/86400)*86400;B=raw.filter(b=>b.time>=ds)}
+    const DD=DAYV.length?DAYV:raw;
+    if(S.vp.mode==='day'){const ds=Math.floor(DD[DD.length-1].time/86400)*86400;B=DD.filter(b=>b.time>=ds)}
+    else if(S.vp.mode==='pday'){const de=Math.floor(DD[DD.length-1].time/86400)*86400;B=DD.filter(b=>b.time>=de-86400&&b.time<de)}
+    else if(S.vp.mode==='sess'){B=null;const g={};DD.forEach(b=>{const k=Math.floor(b.time/86400)*86400;(g[k]=g[k]||[]).push(b)});
+      Object.keys(g).map(Number).sort((a,b)=>a-b).forEach(k=>{const xa=t2x(r,k),xe=t2x(r,k+86400);if(xa==null||xe==null||xe<0||xa>R)return;
+        const p=vprof(g[k],S.vp.rows);if(!p)return;const x1=Math.max(0,xa),x2=Math.min(R,xe);
+        o+=`<line x1="${xa}" y1="0" x2="${xa}" y2="${H}" stroke="#2a2f37" stroke-dasharray="2 4"/>`+vpSVG(r,p,x1,x2,(x2-x1)*.6,false,new Date((k-19800)*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))})}
     else if(S.vp.mode==='n100')B=raw.slice(-100);
     else{const f=Math.max(0,Math.floor(lr?lr.from:0)),t=Math.min(n-1,Math.ceil(lr?lr.to:n-1));B=raw.slice(f,t+1)}
-    const p=vprof(B,S.vp.rows);if(p){const xs=Math.max(0,t2x(r,B[0].time)??0);o+=vpSVG(r,p,xs,R,R*.25,true)}}
+    const p=B&&vprof(B,S.vp.rows);if(p){const xs=Math.max(0,t2x(r,B[0].time)??0);o+=vpSVG(r,p,xs,R,R*.25,true)}}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
   {const lb=r.data[r.data.length-1],rem=Math.max(0,Math.round(lb.time+r.sec-(Date.now()/1000+19800))),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
@@ -562,6 +569,9 @@ async function levels(id){
   }catch(e){LVL={}}
   panel();drawLv();
 }
+/* ---- full-day volume data (5m bars, IST din 12:00 AM se) ---- */
+let DAYV=[];
+async function dayLoad(id){try{const d=await kl(binSym(cur),'5m',1000);if(id===run){DAYV=d;ver++}}catch(e){}}
 /* ---- max pain (Deribit options OI, BTC/ETH) ---- */
 let MP={list:[],by:{},t:0,err:''};
 const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
@@ -611,7 +621,7 @@ function chart(){
   $('lvNote').textContent=own?'Levels Binance BTC/USDT data se auto-calculate hote hain (din/hafta/mahina UTC ke hisaab se = 5:30 AM IST se).':
     'Auto levels abhi sirf crypto (BTC/USDT) par. NSE/MCX ke liye free live data nahi milta — wahan "TradingView mein kholo" karke apna COMBO indicator lagayein (usme PDH/PDL/PWH/PWL hai).';
   $('chHint').textContent=own?'Crypto chart: apna chart engine, Heikin Ashi + levels ke saath, har 15–60 sec mein update.':'TradingView chart: RSI, VWAP, BB, EMA lage hain. Kuch NSE/MCX symbols embed mein nahi dikhte — tab full chart kholein.';
-  panel();obPanel();renderWL();mpPanel();if(own){levels(id);obLoad(id);mpLoad(id);timers.push(setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),300000))}
+  panel();obPanel();renderWL();mpPanel();if(own){levels(id);obLoad(id);DAYV=[];dayLoad(id);mpLoad(id);timers.push(setInterval(()=>dayLoad(id),60000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),300000))}
 }
 function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Minimise':'⤢ Maximise'}
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
