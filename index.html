@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v1.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -145,6 +145,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="cs"><summary><span class="fi">▦</span>Chart Settings<em id="fCs"></em></summary><div class="fb">
         <p class="sl">Layout (kitne chart)</p><div class="seg" id="sLay"></div>
         <p class="sl">Candle type</p><div class="seg" id="sHa"></div>
+        <p class="sl">Volume bars (chart ke neeche)</p><div class="seg" id="sVol"></div>
         <p class="sl">BTC chart engine</p><div class="seg" id="sEng"></div>
         <p class="hint">Apna engine = levels + order blocks + 17 drawing tools. TradingView engine = TradingView ke 100+ drawing tools, par levels/OB nahi.</p></div></details>
       <details class="fd" data-f="lv"><summary><span class="fi">≡</span>Levels<em id="fLv"></em></summary><div class="fb">
@@ -291,8 +292,10 @@ tick();setInterval(tick,1000);
 /* ---- chart ---- */
 const TFS=[['1','1m','1m',1],['2','2m','1m',2],['3','3m','3m',1],['5','5m','5m',1],['10','10m','5m',2],['15','15m','15m',1],['30','30m','30m',1],['60','1H','1h',1],['120','2H','2h',1],['240','4H','4h',1],['D','1D','1d',1],['W','1W','1w',1]];
 const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['PWH','Prev Week High','#4da3ff'],['PWL','Prev Week Low','#ff9f43'],['CWH','Current Week High','#7fd1ff'],['CWL','Current Week Low','#ffc27a'],['PMH','Prev Month High','#c08bff'],['PML','Prev Month Low','#ff7ab6'],['CMH','Current Month High','#e2c9ff'],['CML','Current Month Low','#ffb3d1']];
-let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:''}},get('td_cs',{}));
+let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:''},vol:1},get('td_cs',{}));
 if(!S.ct)S.ct=S.ha?'ha':'c';
+if(S.vol==null)S.vol=1;if(!S.vp2){S.vp.on=1;S.vp2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
+const fv=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v>=10?v.toFixed(0):v.toFixed(2);
 const CT=[['c','Candle'],['ha','Heikin Ashi'],['bar','Bar (OHLC)'],['line','Line']],ctLbl=()=>CT.find(c=>c[0]===S.ct)[1];
 let cells=[],LVL={},timers=[],run=0;
 const saveS=()=>put('td_cs',S);
@@ -322,6 +325,7 @@ function fsum(){
 function panel(){fsum();
   $('sLay').innerHTML=[1,2,4].map(n=>`<button data-v="${n}" class="${S.lay===n?'on':''}">${n} Chart</button>`).join('');
   $('sHa').innerHTML=CT.map(([v,t])=>`<button data-v="${v}" class="${S.ct===v?'on':''}">${t}</button>`).join('');
+  $('sVol').innerHTML=[['1','On'],['0','Off']].map(([v,t])=>`<button data-v="${v}" class="${String(+S.vol)===v?'on':''}">${t}</button>`).join('');
   $('sVp').innerHTML=`<div class="seg">${[['1','On'],['0','Off']].map(([v,t])=>`<button data-k="on" data-v="${v}" class="${String(+S.vp.on)===v?'on':''}">${t}</button>`).join('')}</div>`
     +`<p class="sl">Range</p><div class="seg">${[['vis','Visible chart'],['day','Aaj ka din'],['n100','Last 100 bars']].map(([v,t])=>`<button data-k="mode" data-v="${v}" class="${S.vp.mode===v?'on':''}">${t}</button>`).join('')}</div>`
     +`<p class="sl">Rows</p><div class="seg">${[12,24,48,72].map(v=>`<button data-k="rows" data-v="${v}" class="${S.vp.rows===v?'on':''}">${v}</button>`).join('')}</div>`
@@ -331,6 +335,7 @@ function panel(){fsum();
 }
 $('sLay').onclick=e=>{const b=e.target.closest('button');if(b){S.lay=+b.dataset.v;saveS();chart()}};
 $('sHa').onclick=e=>{const b=e.target.closest('button');if(b){S.ct=b.dataset.v;S.ha=S.ct==='ha'?1:0;saveS();chart()}};
+$('sVol').onclick=e=>{const b=e.target.closest('button');if(b){S.vol=+b.dataset.v;saveS();chart()}};
 $('sVp').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;S.vp[k]=k==='mode'?v:+v;saveS();panel();ver++};
 $('sTf').onclick=e=>{const b=e.target.closest('button');if(b){S.tfs[0]=b.dataset.v;saveS();chart()}};
 $('sLv').onchange=e=>{const k=e.target.dataset.k;if(!k)return;S.lv=e.target.checked?[...new Set([...S.lv,k])]:S.lv.filter(x=>x!==k);saveS();drawLv()};
@@ -435,7 +440,10 @@ function vpSVG(r,p,xa,xb,wmax,right){
   for(let i=0;i<p.rows;i++){const y1=y(p.lo+(i+1)*p.st),y2=y(p.lo+i*p.st);if(y1==null||y2==null)continue;const h=Math.max(1,Math.abs(y2-y1)-1),top=Math.min(y1,y2)+.5;
     const iv=i>=p.val&&i<=p.vah,wu=p.up[i]/p.mx*wmax,wd=p.dn[i]/p.mx*wmax,a=iv?.55:.25;
     if(right)o+=`<rect x="${xb-wu-wd}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/><rect x="${xb-wu}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/>`;
-    else o+=`<rect x="${xa}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/><rect x="${xa+wu}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/>`}
+    else o+=`<rect x="${xa}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/><rect x="${xa+wu}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/>`;
+    if(h>=9&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
+  {const yt=y(p.hi);if(yt!=null){const T0=p.tot.reduce((a,b)=>a+b,0),U=p.up.reduce((a,b)=>a+b,0),bu=Math.round(U/T0*100);
+    o+=T(right?xb-4:xa+2,Math.max(12,yt-6),'Vol '+fv(T0)+' '+(mpCur()||'')+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
   const ln=(v,c,t,dash)=>{const yy=y(v);if(yy==null)return'';return L({x:xa,y:yy},{x:xb,y:yy},c,1.3,dash)+T(right?xa+4:xb-4,yy-3,t+' '+pf(v),c,right?'start':'end')};
   o+=ln(p.lo+(p.poc+.5)*p.st,'#ff4f00','POC','')+ln(p.lo+(p.vah+1)*p.st,'#c08bff','VAH','4 3')+ln(p.lo+p.val*p.st,'#c08bff','VAL','4 3');
   return o;
@@ -489,6 +497,8 @@ function lw(bd,tfc,rec,id){
     rightPriceScale:{borderColor:'#262a31'},crosshair:{mode:0}});
   const se=S.ct==='bar'?ch.addBarSeries({upColor:'#16c784',downColor:'#ea3943',thinBars:false}):S.ct==='line'?ch.addLineSeries({color:'#4da3ff',lineWidth:2})
     :ch.addCandlestickSeries({upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943'});
+  let vs=null;if(S.vol){vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
+    ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');bd.appendChild(svg);
   const tb=document.createElement('div');tb.className='tb';tb.innerHTML=tbHTML();bd.appendChild(tb);
   Object.assign(rec,{ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900});
@@ -513,7 +523,7 @@ function lw(bd,tfc,rec,id){
     ver++});
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   const loop=()=>{if(!rec.ch)return;paint(rec);requestAnimationFrame(loop)};
-  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(!rec.loop){rec.loop=1;loop()}ver++}
+  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?'rgba(22,199,132,.45)':'rgba(234,57,67,.45)'})));if(!rec.loop){rec.loop=1;loop()}ver++}
     catch(e){if(id!==run)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
   upd();timers.push(setInterval(upd,['1','2','3','5','10','15'].includes(tfc)?15000:60000));tools();
 }
