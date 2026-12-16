@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.3.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -593,7 +593,7 @@ async function mpFetch(src,c){
     ((await r.json()).result||[]).forEach(x=>{const p=String(x.instrument_name).split('-');if(p.length<4)return;at[p[1]]=expDate(p[1]);(g[p[1]]=g[p[1]]||[]).push({k:+p[2],c:p[3]==='C',oi:+x.open_interest||0})})}
   else{const r=await fetch('https://api.india.delta.exchange/v2/tickers?contract_types=call_options,put_options&underlying_asset_symbols='+c);if(!r.ok)throw 0;
     ((await r.json()).result||[]).forEach(x=>{const p=String(x.symbol).split('-');if(p.length<4)return;const m=/^(\d\d)(\d\d)(\d\d)$/.exec(p[3]);if(!m)return;
-      const key=m[1]+MN[+m[2]-1]+m[3];at[key]=Date.UTC(2000+ +m[3],+m[2]-1,+m[1],12);(g[key]=g[key]||[]).push({k:+x.strike_price||+p[2],c:p[0]==='C',oi:+x.oi_contracts||+x.oi||0})})}
+      const key=m[1]+MN[+m[2]-1]+m[3];at[key]=Date.UTC(2000+ +m[3],+m[2]-1,+m[1],12);(g[key]=g[key]||[]).push({k:+x.strike_price||+p[2],c:p[0]==='C',oi:+x.oi||0})})}
   return{g,at};
 }
 async function mpLoad(id){
