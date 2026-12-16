@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -154,6 +154,8 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="lv"><summary><span class="fi">≡</span>Levels<em id="fLv"></em></summary><div class="fb">
         <div class="lv" id="sLv"></div><p class="hint" id="lvNote"></p>
         <p class="sl" style="margin-top:12px">Max Pain (options)</p><div id="sMp"></div></div></details>
+      <details class="fd" data-f="ses"><summary><span class="fi">◑</span>Sessions<em id="fSes"></em></summary><div class="fb">
+        <div class="lv" id="sSes"></div><p class="hint">Session ke box us session ka High–Low dikhate hain. Time apne aap summer/winter (DST) ke hisaab se badalta hai. 1m se 2H chart par dikhte hain. Sirf crypto (apna engine) par.</p></div></details>
       <details class="fd" data-f="vp"><summary><span class="fi">▥</span>Volume Profile<em id="fVp"></em></summary><div class="fb">
         <div id="sVp"></div><p class="hint">Din = raat 12:00 baje (IST) se agle 12:00 tak, 5-min data se — chart ka timeframe kuch bhi ho, poore din ka volume aata hai. Auto Volume Profile chart ke right side mein banta hai — POC (laal), VAH/VAL (baingani). Fixed range wala tool drawing toolbar ke "Measure" group mein hai. Sirf crypto (apna engine) par; NSE/MCX ke liye TradingView full chart use karein.</p></div></details>
       <details class="fd" data-f="ob"><summary><span class="fi">▤</span>Order Blocks<em id="fOb"></em></summary><div class="fb">
@@ -295,8 +297,9 @@ tick();setInterval(tick,1000);
 /* ---- chart ---- */
 const TFS=[['1','1m','1m',1],['2','2m','1m',2],['3','3m','3m',1],['5','5m','5m',1],['10','10m','5m',2],['15','15m','15m',1],['30','30m','30m',1],['60','1H','1h',1],['120','2H','2h',1],['240','4H','4h',1],['D','1D','1d',1],['W','1W','1w',1]];
 const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['PWH','Prev Week High','#4da3ff'],['PWL','Prev Week Low','#ff9f43'],['CWH','Current Week High','#7fd1ff'],['CWL','Current Week Low','#ffc27a'],['PMH','Prev Month High','#c08bff'],['PML','Prev Month Low','#ff7ab6'],['CMH','Current Month High','#e2c9ff'],['CML','Current Month Low','#ffb3d1']];
-let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:'',src:'delta'},vol:1},get('td_cs',{}));
+let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:'',src:'delta'},ses:{asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1},vol:1},get('td_cs',{}));
 if(!S.ct)S.ct=S.ha?'ha':'c';
+if(!S.ses)S.ses={asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1};
 if(!S.mp.src){S.mp.src='delta';S.mp.exp=''}
 if(S.vol==null)S.vol=1;if(!S.vp2){S.vp.on=1;S.vp2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
 const fv=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v>=10?v.toFixed(0):v.toFixed(2);
@@ -319,14 +322,47 @@ async function bars(sym,c,lim){const r=tfRow(c),d=await kl(sym,r[2],r[3]>1?1000:
 function toHA(d){const o=[];d.forEach((c,i)=>{const cl=(c.open+c.high+c.low+c.close)/4,op=i?(o[i-1].open+o[i-1].close)/2:(c.open+c.close)/2;
   o.push({volume:c.volume,time:c.time,open:op,close:cl,high:Math.max(c.high,op,cl),low:Math.min(c.low,op,cl)})});return o}
 
+/* ---- trading sessions ---- */
+const SES=[['syd','Sydney','Australia/Sydney',7,16,'#9b8cff'],['asia','Asia (Tokyo)','Asia/Tokyo',9,18,'#f6c343'],['ldn','London','Europe/London',8,17,'#4da3ff'],['ny','New York','America/New_York',8,17,'#ff6b8b']];
+const tzOff=(tz,ms)=>{const f=z=>Date.parse(new Date(ms).toLocaleString('en-US',{timeZone:z}));return(f(tz)-f('UTC'))/1000};
+const sesCache={};
+function sesWin(key,day){/* day = UTC midnight (sec, unshifted). returns [start,end] in chart time (IST-shifted sec) */
+  const ck=key+day;if(sesCache[ck])return sesCache[ck];const q=SES.find(x=>x[0]===key),off=tzOff(q[2],(day+43200)*1000);
+  const st=day+q[3]*3600-off,en=day+q[4]*3600-off;return sesCache[ck]=[st+19800,en+19800];
+}
+function sesSVG(r,R,H){
+  if(!r.raw||r.sec>7200)return'';const raw=r.raw,lr=r.ch.timeScale().getVisibleLogicalRange();if(!lr)return'';
+  const n=raw.length,i0=Math.max(0,Math.floor(lr.from)),i1=Math.min(n-1,Math.ceil(lr.to)),t0=raw[i0].time-19800,t1=raw[i1].time-19800,y=v=>r.se.priceToCoordinate(v);let o='';
+  for(let day=Math.floor(t0/86400)*86400-86400;day<=t1;day+=86400){
+    if(S.ses.brk){const xi=t2x(r,Math.floor((day+19800)/86400)*86400);if(xi!=null&&xi>0&&xi<R)o+=`<line x1="${xi}" y1="0" x2="${xi}" y2="${H}" stroke="#5a616b" stroke-width="1" stroke-dasharray="6 4"/><text x="${xi+4}" y="${H-34}" fill="#8b919a" font-size="11">${new Date((day+19800)*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'UTC'})}</text>`}
+    SES.forEach(([k,name,,,,c])=>{if(!S.ses[k])return;const [a,b]=sesWin(k,day);if(b<raw[i0].time||a>raw[i1].time)return;
+      const B=raw.filter(x=>x.time>=a&&x.time<b);if(!B.length)return;let hi=-Infinity,lo=Infinity;B.forEach(x=>{hi=Math.max(hi,x.high);lo=Math.min(lo,x.low)});
+      const xa=t2x(r,a),xb=t2x(r,Math.min(b,raw[n-1].time+r.sec)),ya=y(hi),yb=y(lo);if(xa==null||xb==null||ya==null||yb==null||xb<0||xa>R)return;
+      const live=b>raw[n-1].time,x1=Math.max(0,xa),x2=Math.min(R,xb);
+      o+=`<rect x="${x1}" y="${ya}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,yb-ya)}" fill="${hexA(c,.07)}" stroke="${hexA(c,.7)}" stroke-dasharray="${live?'':'4 3'}"/>`;
+      o+=`<text x="${x1+4}" y="${ya-5}" fill="${c}" font-size="12">${name}${live?' (live)':''}</text>`;
+      if(S.ses.hl)o+=L({x:x1,y:ya},{x:x2,y:ya},c,1.6)+L({x:x1,y:yb},{x:x2,y:yb},c,1.6)
+        +`<text x="${x2-4}" y="${ya+14}" fill="${c}" font-size="12" text-anchor="end">H ${pf(hi)}</text><text x="${x2-4}" y="${yb-5}" fill="${c}" font-size="12" text-anchor="end">L ${pf(lo)}</text>`;
+    });
+  }
+  return o;
+}
+function sesPanel(){
+  $('sSes').innerHTML=SES.map(([k,n,tz,a,b,c])=>{const w=sesWin(k,Math.floor(Date.now()/86400000)*86400),f=t=>new Date(t*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+    return`<label><input type="checkbox" data-s="${k}"${S.ses[k]?' checked':''}><i style="background:${c}"></i>${n}<span class="v">${f(w[0])}–${f(w[1])} IST</span></label>`}).join('')
+   +`<label><input type="checkbox" data-s="brk"${S.ses.brk?' checked':''}><i style="background:#5a616b"></i>Day break line (raat 12 baje)<span class="v"></span></label>`
+   +`<label><input type="checkbox" data-s="hl"${S.ses.hl?' checked':''}><i style="background:#e9eaec"></i>Session High / Low mark<span class="v"></span></label>`;
+}
+$('sSes').onchange=e=>{const k=e.target.dataset.s;if(!k)return;S.ses[k]=e.target.checked?1:0;saveS();fsum();ver++};
 function fsum(){
   $('fTf').textContent=S.tfs.slice(0,S.lay).map(tfLbl).join(' · ');
   $('fCs').textContent=S.lay+' chart · '+ctLbl();
   $('fVp').textContent=S.vp.on?({vis:'Visible',day:'Aaj ka din',pday:'Kal ka din',sess:'Har din',n100:'100 bars'}[S.vp.mode]+' · '+S.vp.rows+' rows'):'off';
   $('fLv').textContent=(S.lv.length?S.lv.join(', '):'off')+(S.mp.on?' · Max Pain':'');
   $('fOb').textContent=S.ob.length?S.ob.map(tfLbl).join(', '):'off';
+  $('fSes').textContent=SES.filter(x=>S.ses[x[0]]).map(x=>({syd:'Sydney',asia:'Asia',ldn:'London',ny:'NY'})[x[0]]).join(', ')||'off';
 }
-function panel(){fsum();
+function panel(){fsum();sesPanel();
   $('sLay').innerHTML=[1,2,4].map(n=>`<button data-v="${n}" class="${S.lay===n?'on':''}">${n} Chart</button>`).join('');
   $('sHa').innerHTML=CT.map(([v,t])=>`<button data-v="${v}" class="${S.ct===v?'on':''}">${t}</button>`).join('');
   $('sVol').innerHTML=[['1','On'],['0','Off']].map(([v,t])=>`<button data-v="${v}" class="${String(+S.vol)===v?'on':''}">${t}</button>`).join('');
@@ -459,7 +495,7 @@ function hit(r,pt){const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceSc
 function paint(r){
   if(!r.ch||!r.data)return;const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
   const lr=r.ch.timeScale().getVisibleLogicalRange(),sig=[lr&&lr.from,lr&&lr.to,y(r.data[r.data.length-1].close),W,H,ver,Math.floor(Date.now()/1000)].join();
-  if(sig===r.sig)return;r.sig=sig;let o='';
+  if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H);
   S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
     const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c);
     o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${Math.max(1,Math.abs(c-a))}" fill="rgba(${col},.12)" stroke="rgba(${col},.55)"/><text x="${R-4}" y="${top+11}" text-anchor="end" fill="rgb(${col})" font-size="12">${b.dir>0?'Bull':'Bear'} OB ${tfLbl(tf)}</text>`}));
