@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -306,6 +306,7 @@ const TFS=[['1','1m','1m',1],['2','2m','1m',2],['3','3m','3m',1],['5','5m','5m',
 const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['PWH','Prev Week High','#4da3ff'],['PWL','Prev Week Low','#ff9f43'],['CWH','Current Week High','#7fd1ff'],['CWL','Current Week Low','#ffc27a'],['PMH','Prev Month High','#c08bff'],['PML','Prev Month Low','#ff7ab6'],['CMH','Current Month High','#e2c9ff'],['CML','Current Month Low','#ffb3d1']];
 let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:'',src:'delta'},ses:{asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1},vol:1},get('td_cs',{}));
 if(!S.ct)S.ct=S.ha?'ha':'c';
+if(!S.vp3){if(S.vp.mode==='vis')S.vp.mode='day';S.vp3=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
 if(!S.ses)S.ses={asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1};
 if(!S.mp.src){S.mp.src='delta';S.mp.exp=''}
 if(S.vol==null)S.vol=1;if(!S.vp2){S.vp.on=1;S.vp2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
@@ -324,8 +325,8 @@ async function kl(sym,iv,lim){
   throw new Error('no data');
 }
 async function bars(sym,c,lim){const r=tfRow(c),d=await kl(sym,r[2],r[3]>1?1000:lim);if(r[3]===1)return d;
-  const sec=SEC[c],o=[];for(const b of d){const t=Math.floor(b.time/sec)*sec,l=o[o.length-1];
-    if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume=(l.volume||0)+(b.volume||0)}else o.push({...b,time:t})}return o}
+  const sec=SEC[c],o=[];o.base=d;for(const b of d){const t=Math.floor(b.time/sec)*sec,l=o[o.length-1];
+    if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume=(l.volume||0)+(b.volume||0)}else o.push({...b,time:t})}o.base=d;return o}
 function toHA(d){const o=[];d.forEach((c,i)=>{const cl=(c.open+c.high+c.low+c.close)/4,op=i?(o[i-1].open+o[i-1].close)/2:(c.open+c.close)/2;
   o.push({volume:c.volume,time:c.time,open:op,close:cl,high:Math.max(c.high,op,cl),low:Math.min(c.low,op,cl)})});return o}
 
@@ -481,7 +482,7 @@ function vprof(B,rows){
   while(va<T*S.vp.va/100&&(l>0||h<rows-1)){const nl=l>0?tot[l-1]:-1,nh=h<rows-1?tot[h+1]:-1;if(nh>=nl){h++;va+=nh}else{l--;va+=nl}}
   return{lo,hi,st,rows,up,dn,tot,mx,poc,val:l,vah:h};
 }
-function vpSVG(r,p,xa,xb,wmax,right,lite){
+function vpSVG(r,p,xa,xb,wmax,right,lite,tag){
   /* right=true: bars grow leftward from xb; else grow rightward from xa */
   const y=v=>r.se.priceToCoordinate(v);let o='';
   for(let i=0;i<p.rows;i++){const y1=y(p.lo+(i+1)*p.st),y2=y(p.lo+i*p.st);if(y1==null||y2==null)continue;const h=Math.max(1,Math.abs(y2-y1)-1),top=Math.min(y1,y2)+.5;
@@ -490,7 +491,7 @@ function vpSVG(r,p,xa,xb,wmax,right,lite){
     else o+=`<rect x="${xa}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/><rect x="${xa+wu}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/>`;
     if(!lite&&(h>=9||i===p.poc)&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
   {const yt=y(p.hi);if(yt!=null){const T0=p.tot.reduce((a,b)=>a+b,0),U=p.up.reduce((a,b)=>a+b,0),bu=Math.round(U/T0*100);
-    o+=T(right?xb-4:xa+2,Math.max(12,yt-6),(lite?lite+' · ':'')+'Vol '+fv(T0)+' '+(mpCur()||'')+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
+    o+=T(right?xb-4:xa+2,Math.max(12,yt-6),(lite?lite+' · ':tag?tag+' · ':'')+'Vol '+fv(T0)+' '+(mpCur()||'')+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
   const ln=(v,c,t,dash)=>{const yy=y(v);if(yy==null)return'';return L({x:xa,y:yy},{x:xb,y:yy},c,1.3,dash)+T(right?Math.max(xa,0)+46:xb-4,yy-3,t+' '+pf(v),c,right?'start':'end')};
   if(lite){const yy=y(p.lo+(p.poc+.5)*p.st);if(yy!=null)o+=L({x:xa,y:yy},{x:xb,y:yy},'#ff4f00',1.3)+T(xa+3,yy-3,'POC '+pf(p.lo+(p.poc+.5)*p.st),'#ff4f00')}
   else o+=ln(p.lo+(p.poc+.5)*p.st,'#ff4f00','POC','')+ln(p.lo+(p.vah+1)*p.st,'#c08bff','VAH','4 3')+ln(p.lo+p.val*p.st,'#c08bff','VAL','4 3');
@@ -516,13 +517,13 @@ function paint(r){
         o+=`<line x1="${xa}" y1="0" x2="${xa}" y2="${H}" stroke="#2a2f37" stroke-dasharray="2 4"/>`+vpSVG(r,p,x1,x2,(x2-x1)*.6,false,new Date((k-19800)*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))})}
     else if(S.vp.mode==='n100')B=raw.slice(-100);
     else{let f=Math.max(0,Math.floor(lr?lr.from:0)),t=Math.min(n-1,Math.ceil(lr?lr.to:n-1));if(t-f<5){t=Math.min(n-1,Math.max(t,5));f=Math.max(0,t-100)}B=raw.slice(f,t+1)}
-    const p=B&&vprof(B,S.vp.rows);if(p){const xs=Math.max(0,t2x(r,B[0].time)??0);o+=vpSVG(r,p,xs,R,R*.25,true)}}
+    const p=B&&vprof(B,S.vp.rows);if(p){const xs=Math.max(0,t2x(r,B[0].time)??0);o+=vpSVG(r,p,xs,R,R*.25,true,'',{vis:'Visible',day:'Aaj ka din',pday:'Kal ka din',n100:'Last 100'}[S.vp.mode])}}
   {const e=S.mp.on&&mpExp();if(e&&MP.by[e]){const v=MP.by[e].mp,yv=y(v),lc=r.data[r.data.length-1].close,pc=((v-lc)/lc*100).toFixed(2);
     if(yv!=null&&(yv<4||yv>H-34)){const up=yv<4,yy=up?16:H-40,t=(up?'▲':'▼')+' Max Pain '+pf(v)+' ('+(pc>0?'+':'')+pc+'%)',bw=t.length*6.6+12;
       o+=`<rect x="${R-bw-4}" y="${yy-12}" width="${bw}" height="18" rx="3" fill="#ffd166"/><text x="${R-bw/2-4}" y="${yy+1}" class="nb" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`}}}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
-  {const lb=r.data[r.data.length-1],rem=Math.max(0,Math.round(lb.time+r.sec-(Date.now()/1000+19800))),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
+  {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round(lb.time+r.sec*Math.max(1,Math.ceil((nw-lb.time+.001)/r.sec))-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
     const txt=(hh?(hh>=24?Math.floor(hh/24)+'d '+p2(hh%24):hh)+':':'')+p2(mm)+':'+p2(ss),yc=y(lb.close),col=lb.close>=lb.open?'#16c784':'#ea3943',bw=txt.length*7+14;
     if(yc!=null)o+=`<rect x="${R-bw-2}" y="${yc+12}" width="${bw}" height="18" rx="3" fill="${col}"/><text x="${R-bw/2-2}" y="${yc+25}" class="nb" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${txt}</text>`;
     if(r.cd)r.cd.textContent='⏱ '+txt+' baaki';}
@@ -584,9 +585,28 @@ function lw(bd,tfc,rec,id){
     ver++});
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
-  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?'rgba(22,199,132,.45)':'rgba(234,57,67,.45)'})));if(!rec.loop){rec.loop=1;loop()}ver++}
-    catch(e){if(id!==run)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
-  upd();timers.push(setInterval(upd,['1','2','3','5','10','15'].includes(tfc)?15000:60000));tools();
+  const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?'rgba(22,199,132,.45)':'rgba(234,57,67,.45)'}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
+  const full=()=>{const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));if(!rec.loop){rec.loop=1;loop()}ver++};
+  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;
+      if(TR[3]>1){rec.bm=new Map();(d.base||[]).slice(-TR[3]*2).forEach(x=>rec.bm.set(x.time,{...x}))}full()}
+    catch(e){if(id!==run||rec.raw)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
+  /* live tick: Binance websocket */
+  const onK=k=>{const raw=rec.raw;if(!raw||!raw.length||!rec.ch)return;let bar={time:k.t/1000+19800,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
+    if(TR[3]>1){if(!rec.bm)return;rec.bm.set(bar.time,bar);const sec=SEC[tfc],bt=Math.floor(bar.time/sec)*sec;
+      for(const t of [...rec.bm.keys()])if(t<bt-sec)rec.bm.delete(t);
+      const P=[...rec.bm.values()].filter(x=>x.time>=bt&&x.time<bt+sec).sort((x,y)=>x.time-y.time);
+      bar={time:bt,open:P[0].open,high:Math.max(...P.map(x=>x.high)),low:Math.min(...P.map(x=>x.low)),close:P[P.length-1].close,volume:P.reduce((a,x)=>a+x.volume,0)}}
+    const last=raw[raw.length-1];if(bar.time<last.time)return;const nb=bar.time>last.time;if(nb)raw.push(bar);else raw[raw.length-1]=bar;
+    if(S.ct==='ha'){const prev=rec.data.length>1?rec.data[nb?rec.data.length-1:rec.data.length-2]:null,cl=(bar.open+bar.high+bar.low+bar.close)/4,op=prev?(prev.open+prev.close)/2:(bar.open+bar.close)/2;
+      const h={time:bar.time,open:op,close:cl,high:Math.max(bar.high,op,cl),low:Math.min(bar.low,op,cl),volume:bar.volume};if(nb)rec.data.push(h);else rec.data[rec.data.length-1]=h;se.update(h)}
+    else se.update(sbar(bar));
+    if(vs)vs.update(vbar(bar));ver++};
+  const wsOpen=(h=0)=>{if(id!==run||!rec.ch)return;const hosts=['wss://data-stream.binance.vision/ws/','wss://stream.binance.com:9443/ws/'];
+    try{const ws=new WebSocket(hosts[h%2]+binSym(cur).toLowerCase()+'@kline_'+TR[2]);rec.ws=ws;let ok=false;
+      ws.onmessage=e=>{ok=true;try{const m=JSON.parse(e.data);if(m.k)onK(m.k)}catch(x){}};
+      ws.onclose=()=>{if(id===run&&rec.ch)setTimeout(()=>wsOpen(ok?h:h+1),3000)};}catch(e){}};
+  wsOpen();
+  upd();timers.push(setInterval(upd,30000));tools();
 }
 function findOB(d,L=3){
   const out=[];let sh=null,sl=null;
@@ -669,7 +689,7 @@ function drawLv(){
     const e=mpExp();if(S.mp.on&&e&&MP.by[e])r.lines.push(r.se.createPriceLine({price:MP.by[e].mp,color:'#ffd166',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Max Pain '+e+' ('+((S.mp.src||'delta')==='delta'?'Delta':'Deribit')+')'}))});
 }
 function chart(){
-  const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;
+  const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;
   $('sym').value=cur;$('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(cur);
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
@@ -680,7 +700,7 @@ function chart(){
   $('lvNote').textContent=own?'Levels Binance BTC/USDT data se auto-calculate hote hain (din/hafta/mahina UTC ke hisaab se = 5:30 AM IST se).':
     'Auto levels abhi sirf crypto (BTC/USDT) par. NSE/MCX ke liye free live data nahi milta — wahan "TradingView mein kholo" karke apna COMBO indicator lagayein (usme PDH/PDL/PWH/PWL hai).';
   $('chHint').textContent=own?'Crypto chart: apna chart engine, Heikin Ashi + levels ke saath, har 15–60 sec mein update.':'TradingView chart: RSI, VWAP, BB, EMA lage hain. Kuch NSE/MCX symbols embed mein nahi dikhte — tab full chart kholein.';
-  panel();obPanel();renderWL();mpPanel();if(own){levels(id);obLoad(id);DAYV=[];dayLoad(id);mpLoad(id);timers.push(setInterval(()=>dayLoad(id),60000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),300000))}
+  panel();obPanel();renderWL();mpPanel();if(own){levels(id);obLoad(id);DAYV=[];dayLoad(id);mpLoad(id);timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),300000))}
 }
 function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Minimise':'⤢ Maximise'}
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
