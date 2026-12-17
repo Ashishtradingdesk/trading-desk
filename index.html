@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -103,6 +103,9 @@ body.noscroll{overflow:hidden}
 #dprop input[type=color]{width:30px;height:28px;min-height:28px;padding:0;border:0;background:none}
 #dprop #dpTxt{min-height:32px;height:32px;width:170px;font-size:13px}
 #dprop .rm{color:var(--dn)}
+#dprop .pp{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+#dprop .pp input{min-height:32px;height:32px;width:104px;font-size:13px;padding:2px 6px}
+#dprop .pp input[type=datetime-local]{width:190px}
 .oib{margin:10px 0;display:grid;gap:6px;font-size:13px;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:10px}
 .oib span{display:block;font-size:11px;color:var(--mut)}
 .bar2{display:flex;height:8px;border-radius:4px;overflow:hidden}.bar2 i.dn{background:var(--dn)}.bar2 i.up{background:var(--up)}
@@ -656,6 +659,10 @@ function dprop(){
     b.addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(!t)return;const d=DR.find(x=>x.id===DS);if(!d)return;const k=t.dataset.p,v=t.dataset.v;
       if(k==='col'){d.col=v;S.col=v}if(k==='w'){d.w=+v;S.dww=+v}if(k==='ds'){d.ds=v;S.dwd=v}
       if(k==='del'){DR=DR.filter(x=>x.id!==DS);DS=null}if(k==='x')DS=null;saveS();saveDR();dprop()});
+    b.addEventListener('change',e=>{const d=DR.find(x=>x.id===DS);if(!d)return;const t=e.target;
+      if(t.dataset.pt!=null){const v=parseFloat(t.value);if(isFinite(v)&&d.pts[+t.dataset.pt]){d.pts[+t.dataset.pt].price=v;saveDR();flash('Line '+pf(v)+' par shift ho gayi')}}
+      if(t.dataset.vt!=null){const v=Date.parse(t.value+':00Z');if(isFinite(v)){d.pts[0].time=v/1000;saveDR();flash('Line shift ho gayi')}}});
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-pt],input[data-vt]'))e.target.blur()});
     b.addEventListener('input',e=>{const d=DR.find(x=>x.id===DS);if(!d)return;if(e.target.id==='dpTxt'){if(d.type==='text')d.text=e.target.value;else d.txt=e.target.value;saveDR()}
       if(e.target.id==='dpCol'){d.col=e.target.value;S.col=d.col;saveS();saveDR()}})}
   b.style.display='flex';
@@ -663,6 +670,12 @@ function dprop(){
    +`<span class="g">${PCOL.map(c=>`<button data-p="col" data-v="${c}" class="sw${d.col===c?' on':''}" style="background:${c}" aria-label="Rang ${c}"></button>`).join('')}<input type="color" id="dpCol" value="${/^#[0-9a-f]{6}$/i.test(d.col||'')?d.col:'#4da3ff'}" aria-label="Apna rang"></span>`
    +`<span class="g">${[[1,'Patla'],[1.5,'Normal'],[2.5,'Mota'],[4,'Bahut mota']].map(([v,t])=>`<button data-p="w" data-v="${v}" class="${(+d.w||1.5)===v?'on':''}" title="${t}"><i style="display:block;width:22px;height:${v}px;background:currentColor;border-radius:2px"></i></button>`).join('')}</span>`
    +`<span class="g">${[['','───','Solid'],['6 4','─ ─','Dashed'],['2 3','┈┈┈','Dotted']].map(([v,t,n])=>`<button data-p="ds" data-v="${v}" class="${(d.ds||'')===v?'on':''}" title="${n}">${t}</button>`).join('')}</span>`
+   +(()=>{const pin=(lbl,i)=>`<label class="pp">${lbl}<input type="number" step="any" data-pt="${i}" value="${+(+d.pts[i].price).toFixed(2)}" aria-label="${lbl} price"></label>`;
+      if(d.type==='hline'||d.type==='hray')return`<span class="g">${pin('Price',0)}</span>`;
+      if(d.type==='long'||d.type==='short')return`<span class="g">${pin('Entry',0)}${d.pts[1]?pin('SL',1):''}${d.pts[2]?pin('Target',2):''}</span>`;
+      if(d.type==='vline')return`<span class="g"><label class="pp">Time (IST)<input type="datetime-local" data-vt="0" value="${new Date(d.pts[0].time*1000).toISOString().slice(0,16)}"></label></span>`;
+      if(d.type==='rect'||d.type==='fib'||d.type==='trend'||d.type==='ray'||d.type==='ext'||d.type==='range')return`<span class="g">${pin(d.type==='fib'?'Shuru':'Price 1',0)}${d.pts[1]?pin(d.type==='fib'?'Ant':'Price 2',1):''}</span>`;
+      return''})()
    +`<input id="dpTxt" placeholder="Text / marking likho" value="${esc(d.type==='text'?d.text||'':d.txt||'')}">`
    +`<button data-p="del" class="rm">🗑 Hatao</button><button data-p="x" aria-label="Band karo">✕</button>`;
 }
