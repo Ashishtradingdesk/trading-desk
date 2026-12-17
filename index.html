@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -849,7 +849,7 @@ let CAL=[],CALERR='',CALWARN=new Set(get('td_calw',[]));
 const FFU='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 if(!S.cal)S.cal={on:1,usd:1,imp:'High',lines:1};
 async function calLoad(){
-  const SRC=[FFU,'https://api.codetabs.com/v1/proxy?quest='+FFU,'https://api.allorigins.win/get?url='+encodeURIComponent(FFU),'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU)];
+  const SRC=['calendar.json?t='+Math.floor(Date.now()/600000),FFU,'https://api.codetabs.com/v1/proxy?quest='+FFU,'https://api.allorigins.win/get?url='+encodeURIComponent(FFU),'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU)];
   for(const u of SRC){
     try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;let j=await r.json();if(j&&typeof j.contents==='string')j=JSON.parse(j.contents);if(!Array.isArray(j)||!j.length)continue;
       try{localStorage.setItem('td_cal',JSON.stringify({t:Date.now(),j}))}catch(e){}

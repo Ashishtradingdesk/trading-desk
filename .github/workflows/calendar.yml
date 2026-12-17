@@ -1,0 +1,33 @@
+name: Update Forex Factory calendar
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/calendar.yml']
+permissions:
+  contents: write
+concurrency: calendar
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch calendar
+        run: |
+          for u in https://nfs.faireconomy.media/ff_calendar_thisweek.json https://cdn-nfs.faireconomy.media/ff_calendar_thisweek.json; do
+            if curl -sfL -A "Mozilla/5.0 (TradingDesk calendar)" "$u" -o tmp.json && python3 -c "import json,sys;d=json.load(open('tmp.json'));sys.exit(0 if isinstance(d,list) and d else 1)"; then
+              mv tmp.json calendar.json; echo "ok from $u"; break
+            fi
+          done
+          rm -f tmp.json
+      - name: Commit if changed
+        run: |
+          git config user.name "calendar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f calendar.json ] || exit 0
+          git add calendar.json
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "Forex Factory calendar update"
+          git push
