@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.0</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -97,6 +97,9 @@ body.noscroll{overflow:hidden}
 .ohlc{position:absolute;left:44px;top:4px;z-index:6;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#8b919a;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 120px)}
 .ohlc b{margin-left:3px;font-weight:700;color:#e9eaec}.ohlc .od{color:#c9ccd1}
 #tv.light .ohlc b{color:#111}
+.ohlc{color:var(--ctx,#8b919a)}.ohlc .od{opacity:.75}.lgi span{color:var(--ctx,#e9eaec)}
+#tv.light .lgi{background:rgba(255,255,255,.88);border:1px solid #e0e3eb}#tv.light .lgi button{color:#131722}#tv.light .leg .lgt{background:rgba(255,255,255,.9);color:#131722;border-color:#e0e3eb}
+#tv.light .ohlc{text-shadow:none}#tv.light .tb button{background:rgba(255,255,255,.95);color:#131722;border-color:#d1d4dc}#tv.light .tb button.on{background:var(--acc);color:#fff}
 .leg{position:absolute;left:44px;top:26px;z-index:5;display:grid;gap:2px;max-width:calc(100% - 140px);font-size:12px}
 .leg .lgt{justify-self:start;min-height:22px;height:22px;padding:0 6px;font-size:11px;background:rgba(23,26,31,.85)}
 .lgi{display:flex;align-items:center;gap:6px;background:rgba(11,13,16,.72);border-radius:4px;padding:1px 4px;width:max-content;max-width:100%}
@@ -849,7 +852,7 @@ function ccPanel(){
     <label class="pp"><input type="checkbox" id="ccOl"${S.cc.ol?' checked':''}> Border</label></div><div class="seg">${CCP.map(([n,u,d],i)=>`<button data-cp="${i}" class="${S.cc.up===u&&S.cc.dn===d?'on':''}"><i class="cdot" style="background:${u}"></i><i class="cdot" style="background:${d};outline:1px solid #9aa0a6"></i>${n}</button>`).join('')}</div>`;
 }
 $('sCc').addEventListener('change',e=>{const t=e.target;if(t.id==='ccUp')S.cc.up=t.value;if(t.id==='ccDn')S.cc.dn=t.value;if(t.id==='ccOl')S.cc.ol=t.checked?1:0;saveS();ccPanel();applyCC();document.querySelectorAll('.hcu').forEach(x=>x.value=S.cc.up);document.querySelectorAll('.hcd').forEach(x=>x.value=S.cc.dn)});
-$('sCc').addEventListener('click',e=>{const th=e.target.closest('[data-th]');if(th){S.th=th.dataset.th;saveS();ccPanel();chart();return}const b=e.target.closest('[data-cp]');if(!b)return;const p=CCP[+b.dataset.cp];S.cc.up=p[1];S.cc.dn=p[2];saveS();ccPanel();applyCC();document.querySelectorAll('.hcu').forEach(x=>x.value=S.cc.up);document.querySelectorAll('.hcd').forEach(x=>x.value=S.cc.dn)});
+$('sCc').addEventListener('click',e=>{const th=e.target.closest('[data-th]');if(th){S.th=th.dataset.th;if(S.st)['bg','bg2','txt','vgC','hgC','psC','wmC'].forEach(x=>delete S.st[x]);saveS();ccPanel();chart();return}const b=e.target.closest('[data-cp]');if(!b)return;const p=CCP[+b.dataset.cp];S.cc.up=p[1];S.cc.dn=p[2];saveS();ccPanel();applyCC();document.querySelectorAll('.hcu').forEach(x=>x.value=S.cc.up);document.querySelectorAll('.hcd').forEach(x=>x.value=S.cc.dn)});
 function legCols(k){const I=S.ind;
   if(/^ema\d$/.test(k))return[['ema:'+k[3],I.ema[+k[3]][2],'']];if(k==='sma')return[['sma:0',I.sma[2],'']];if(k==='vwap')return[['vwapC',I.vwapC||'#e2c9ff','']];
   if(k==='bb')return[['bbU',I.bbU||'#7fd1ff','Upar'],['bbC',I.bbC||'#4da3ff','Beech'],['bbL',I.bbL||'#7fd1ff','Neeche']];if(k==='st')return[['stU',I.stU||'#16c784','Up'],['stD',I.stD||'#ea3943','Down']];
@@ -1185,7 +1188,7 @@ function seOpts(){
   const b=ccOpts(),T='rgba(0,0,0,0)';
   return{...b,upColor:+stG('body')?b.upColor:T,downColor:+stG('body')?b.downColor:T,borderVisible:!!+stG('bord')||!+stG('body')||b.borderVisible,
     borderUpColor:stG('bU')||b.borderUpColor,borderDownColor:stG('bD')||b.borderDownColor,wickVisible:!!+stG('wick'),wickUpColor:stG('wU')||b.wickUpColor,wickDownColor:stG('wD')||b.wickDownColor,...com}}
-function applySt(){cells.forEach(r=>{if(!r.ch)return;try{r.ch.applyOptions(chartOpts(r));r.se.applyOptions(seOpts())}catch(e){console.warn('st',e)}
+function applySt(){const tv=$('tv');if(tv)tv.classList.toggle('light',S.th==='light');document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());cells.forEach(r=>{if(!r.ch)return;try{r.ch.applyOptions(chartOpts(r));r.se.applyOptions(seOpts())}catch(e){console.warn('st',e)}
     if(r.ohlc){r.ohlc.style.display=+stG('ohlc')?'':'none';r.ohlc.style.fontSize=stG('sfs')+'px';r.ohlc.classList.toggle('nochg',!+stG('chg'));r.ohlc.classList.toggle('novol',!+stG('vol'))}
     if(r.leg)r.leg.style.display=+stG('leg')?'':'none';if(r.svg)r.svg.style.fontFamily=stG('ff');r._bcK=null});
   document.documentElement.style.setProperty('--cff',stG('ff'));ver++;cells.forEach(r=>{if(r.cb)cbBarCol(r)})}
@@ -1206,7 +1209,9 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     st:H('Status line (upar-left)')+B('ohlc','OHLC values dikhao')+B('chg','Change (+/- %) dikhao')+B('vol','Volume dikhao')+N('sfs','Font size',9,20)+H('Indicators')+B('leg','Indicator legend (naam + 👁 ✕) dikhao'),
     sc:H('Price scale')+Sel('psM','Scale mode',[[0,'Normal'],[1,'Logarithmic'],[2,'Percent %'],[3,'Indexed to 100']])+B('inv','Scale ulta (invert)')+B('lv','Last price label dikhao')+B('pl','Last price line dikhao')+C('plC','Last price line ka rang','#4da3ff')+Sel('plS','Line style',LS)
       +H('Scale ka text')+C('txt','Text ka rang',thTx())+N('fs','Font size',9,20)+Sel('ff','Font style',FFS.map(([v,t])=>[v,t]))+B('psB','Scale border dikhao')+C('psC','Border ka rang',thBd()),
-    cv:H('Background')+Sel('bgT','Type',[['solid','Solid'],['grad','Gradient (upar → neeche)']])+C('bg','Background rang',thBg())+(stG('bgT')==='grad'?C('bg2','Neeche ka rang',thBg()):'')
+    cv:H('Jaldi chuno')+`<div class="cps"><button data-qbg="w"><i style="background:#fff;border:1px solid #888"></i><i style="background:#111"></i>White background + Black text</button><button data-qbg="b"><i style="background:#131722"></i><i style="background:#fff"></i>Black background + White text</button></div>`
+      +H('Background')+Sel('bgT','Type',[['solid','Solid'],['grad','Gradient (upar → neeche)']])+C('bg','Background rang',thBg())+(stG('bgT')==='grad'?C('bg2','Neeche ka rang',thBg()):'')
+      +H('Text')+C('txt','Text ka rang (price, time, OHLC, labels)',thTx())+`<p class="hint">↺ dabane par text ka rang background ke hisaab se apne aap (white par kaala, black par safed).</p>`
       +H('Grid lines')+B('vg','Vertical grid')+C('vgC','Vertical ka rang',thGr())+B('hg','Horizontal grid')+C('hgC','Horizontal ka rang',thGr())+Sel('gs','Grid style',LS)
       +H('Crosshair')+Sel('chM','Mode',[[0,'Normal'],[1,'Magnet (candle par chipke)'],[2,'Chhupa do']])+C('chC','Rang','#758696')+Sel('chS','Style',LS)+N('chW','Width',1,4)+B('chL','Axis par label'),
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
@@ -1217,7 +1222,10 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     <div class="stw"><nav>${STT.map(([k,t])=>`<button data-stt="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</nav><div class="stb">${body[tab]}</div></div>
     <div class="stf"><button data-sx="reset">↺ Sab reset</button><span>Har badlaav turant lagta hai aur save rehta hai</span><button data-sx="close" class="pri">Theek hai</button></div>`}
 const toHex=c=>{if(/^#[0-9a-f]{6}$/i.test(c||''))return c;const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||'');return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#808080'};
-function stSet(k,v){S.st=S.st||{};if(v===''||v==null)delete S.st[k];else S.st[k]=v;saveS();applySt()}
+const isLt=h=>{h=toHex(h);const n=parseInt(h.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>150};
+function stSet(k,v){S.st=S.st||{};if(v===''||v==null)delete S.st[k];else S.st[k]=v;
+  if(k==='bg'){const th=v&&isLt(v)?'light':'dark';if(th!==S.th){S.th=th;['txt','vgC','hgC','psC','wmC'].forEach(x=>delete S.st[x])}}
+  saveS();applySt()}
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#stDlg'))return;if(t.type==='color'){if(t.dataset.cc){S.cc[t.dataset.cc]=t.value;saveS();applySt();try{applyCC()}catch(x){}}else if(t.dataset.sk)stSet(t.dataset.sk,t.value)}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#stDlg'))return;
   if(t.dataset.tpl!=null){const v=t.value;if(v==='tvd'){S.th='dark';S.st={bg:'#131722',txt:'#d1d4dc',vgC:'#1e222d',hgC:'#1e222d',psC:'#2a2e39',chC:'#9598a1'};S.cc.up='#26a69a';S.cc.dn='#ef5350'}
@@ -1227,8 +1235,9 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
   if(k==='_ct'){S.ct=t.value;S.ha=S.ct==='ha'?1:0;saveS();chart();setTimeout(()=>stDlg(stDlgTab()),50);return}
   if(t.type==='color')return;const v=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?(isFinite(+t.value)?+t.value:''):t.value;stSet(k,v);if(k==='bgT')stDlg(stDlgTab())});
 const stDlgTab=()=>($('stDlg')||{dataset:{}}).dataset.tab||'sym';
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stt],[data-sx],[data-sr],[data-cp],[data-sto]');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stt],[data-sx],[data-sr],[data-cp],[data-sto],[data-qbg]');if(!b)return;
   if(b.dataset.sto!=null){stDlg();return}
+  if(b.dataset.qbg){S.st=S.st||{};['bg','bg2','txt','vgC','hgC','psC','wmC'].forEach(x=>delete S.st[x]);S.st.bgT='solid';if(b.dataset.qbg==='w'){S.th='light';S.st.bg='#ffffff';S.st.txt='#000000'}else{S.th='dark';S.st.bg='#131722';S.st.txt='#ffffff'}saveS();chart();setTimeout(()=>stDlg(stDlgTab()),50);return}
   if(b.dataset.stt){stDlg(b.dataset.stt);return}
   if(b.dataset.sr){stSet(b.dataset.sr,'');stDlg(stDlgTab());return}
   if(b.dataset.cp){const [u,dn]=b.dataset.cp.split('|');S.cc.up=u;S.cc.dn=dn;['bU','bD','wU','wD'].forEach(k=>{if(S.st)delete S.st[k]});saveS();applySt();try{applyCC()}catch(x){}stDlg(stDlgTab());return}
@@ -1276,7 +1285,7 @@ function lw(bd,tfc,rec,id){
   const ohlc=document.createElement('div');ohlc.className='ohlc';bd.appendChild(ohlc);rec.ohlc=ohlc;
   const leg=document.createElement('div');leg.className='leg';bd.appendChild(leg);if(vs)try{vs.applyOptions({visible:!S.hid.vol})}catch(e){}
   Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});
-  ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');
+  ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());
   tb.onclick=e=>{const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
     if(g){const w=g.parentElement,op=w.classList.contains('open');document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'));if(!op)w.classList.add('open');return}
     if(d){DM=DM===d.dataset.d?null:d.dataset.d;DS=null;cells.forEach(c=>{c.pts=[];c.tmp=null});const tg=d.closest('.tg');if(tg)tg.classList.remove('open');tools();ver++;return}
