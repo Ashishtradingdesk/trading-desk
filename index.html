@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -198,7 +198,7 @@ body.noscroll{overflow:hidden}
 .tb button{width:30px;height:28px;min-height:28px;padding:0;font-size:13px;background:rgba(23,26,31,.94);border-radius:6px}
 .tb button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .tb .sep{height:4px}
-.te .emf{min-width:300px}.emt{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.te{position:static}.te .emf{min-width:300px}.emt{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .emt button{height:42px;min-height:42px;padding:2px 0;flex-direction:column;gap:0;justify-content:center;align-items:center;font-size:18px;border:1px solid transparent;border-radius:6px}.emt button small{font-size:9px;color:var(--mut)}.emt button.on{border-color:var(--acc);background:#1d2633}
 .emg{max-height:240px;overflow:auto}.emg{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.emg button{width:36px;height:34px;min-height:34px;font-size:20px;padding:0;justify-content:center;background:none;border:0}
 .emg button:hover{background:#252a31}.ems{display:flex;gap:3px;align-items:center;font-size:11px;color:var(--mut);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
@@ -770,7 +770,7 @@ function dprop(){
   if(!d){if(b)b.style.display='none';return}
   if(!b){b=document.createElement('div');b.id='dprop';document.body.appendChild(b);
     b.addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(!t)return;const d=DR.find(x=>x.id===DS);if(!d)return;const k=t.dataset.p,v=t.dataset.v;
-      if(k==='col'){d.col=v;S.col=v}if(k==='w'){d.w=+v;S.dww=+v}if(k==='ds'){d.ds=v;S.dwd=v}
+      if(k==='col'){d.col=v;S.col=v}if(k==='sz'){d.sz=+v;S.emsz=+v}if(k==='w'){d.w=+v;S.dww=+v}if(k==='ds'){d.ds=v;S.dwd=v}
       if(k==='del'){DR=DR.filter(x=>x.id!==DS);DS=null}if(k==='x')DS=null;saveS();saveDR();dprop()});
     b.addEventListener('change',e=>{const d=DR.find(x=>x.id===DS);if(!d)return;const t=e.target;
       if(t.dataset.pt!=null){const v=parseFloat(t.value);if(isFinite(v)&&d.pts[+t.dataset.pt]){d.pts[+t.dataset.pt].price=v;saveDR();flash('Line '+pf(v)+' par shift ho gayi')}}
@@ -781,8 +781,9 @@ function dprop(){
   b.style.display='flex';
   b.innerHTML=`<b>${esc((TOOLS[d.type]||[])[3]||'Drawing')}</b>`
    +`<span class="g">${PCOL.map(c=>`<button data-p="col" data-v="${c}" class="sw${d.col===c?' on':''}" style="background:${c}" aria-label="Rang ${c}"></button>`).join('')}<input type="color" id="dpCol" value="${/^#[0-9a-f]{6}$/i.test(d.col||'')?d.col:'#4da3ff'}" aria-label="Apna rang"></span>`
-   +`<span class="g">${[[1,'Patla'],[1.5,'Normal'],[2.5,'Mota'],[4,'Bahut mota']].map(([v,t])=>`<button data-p="w" data-v="${v}" class="${(+d.w||1.5)===v?'on':''}" title="${t}"><i style="display:block;width:22px;height:${v}px;background:currentColor;border-radius:2px"></i></button>`).join('')}</span>`
-   +`<span class="g">${[['','───','Solid'],['6 4','─ ─','Dashed'],['2 3','┈┈┈','Dotted']].map(([v,t,n])=>`<button data-p="ds" data-v="${v}" class="${(d.ds||'')===v?'on':''}" title="${n}">${t}</button>`).join('')}</span>`
+   +(d.type==='emoji'?`<span class="g">${[[20,'Chhota'],[30,'Medium'],[44,'Bada'],[64,'XL'],[90,'XXL']].map(([v,t])=>`<button data-p="sz" data-v="${v}" class="${(+d.sz||30)===v?'on':''}">${t}</button>`).join('')}</span><span class="g" style="font-size:11px;color:var(--mut)">Pakad kar kheencho = move</span>`:
+    `<span class="g">${[[1,'Patla'],[1.5,'Normal'],[2.5,'Mota'],[4,'Bahut mota']].map(([v,t])=>`<button data-p="w" data-v="${v}" class="${(+d.w||1.5)===v?'on':''}" title="${t}"><i style="display:block;width:22px;height:${v}px;background:currentColor;border-radius:2px"></i></button>`).join('')}</span>`
+   +`<span class="g">${[['','───','Solid'],['6 4','─ ─','Dashed'],['2 3','┈┈┈','Dotted']].map(([v,t,n])=>`<button data-p="ds" data-v="${v}" class="${(d.ds||'')===v?'on':''}" title="${n}">${t}</button>`).join('')}</span>`)
    +(()=>{const pin=(lbl,i)=>`<label class="pp">${lbl}<input type="number" step="any" data-pt="${i}" value="${+(+d.pts[i].price).toFixed(2)}" aria-label="${lbl} price"></label>`;
       if(d.type==='hline'||d.type==='hray')return`<span class="g">${pin('Price',0)}</span>`;
       if(d.type==='long'||d.type==='short')return`<span class="g">${pin('Entry',0)}${d.pts[1]?pin('SL',1):''}${d.pts[2]?pin('Target',2):''}</span>`;
