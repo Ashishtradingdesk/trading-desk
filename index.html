@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.9.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -414,7 +414,7 @@ async function deltaKl(iv,lim){
   if(iv==='1M'){const d=await deltaKl('1d',Math.min(2000,lim*31+5)),o=[];d.forEach(b=>{const t=bkt('1M',b.time),l=o[o.length-1];if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else o.push({...b,time:t})});return o.slice(-lim)}
   const sec=DSEC[iv]||900,end=Math.floor(Date.now()/1000)+sec,n=Math.min(lim,2000),start=end-sec*(n+1);
   const r=await fetch('https://api.india.delta.exchange/v2/history/candles?resolution='+iv+'&symbol='+encodeURIComponent(dSym())+'&start='+start+'&end='+end);if(!r.ok)throw new Error('delta');
-  const j=await r.json(),k=S.vu==='btc'?0.001:1;return(j.result||[]).map(c=>({time:+c.time+19800,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:(+c.volume||0)*k})).sort((a,b)=>a.time-b.time);
+  const j=await r.json(),k=S.vu==='btc'?0.001:1;return(j.result||[]).filter(c=>+c.time<=Date.now()/1000+1).map(c=>({time:+c.time+19800,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:(+c.volume||0)*k})).sort((a,b)=>a.time-b.time);
 }
 const vUnit=()=>isDelta()?(S.vu==='btc'?'BTC':'contracts'):(mpCur()||'');
 async function kl(sym,iv,lim){
@@ -705,7 +705,7 @@ function paint(r){
       o+=`<rect class="nb" x="${R-bw-4}" y="${yy-12}" width="${bw}" height="18" rx="3" fill="#ffd166"/><text x="${R-bw/2-4}" y="${yy+1}" class="nb" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`}}}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
-  {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round((r.tf&&MONTF[r.tf]?(()=>{let e=bktEnd(r.tf,lb.time);while(e<=nw)e=bktEnd(r.tf,e);return e})():lb.time+r.sec*Math.max(1,Math.ceil((nw-lb.time+.001)/r.sec)))-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
+  {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round((r.tf&&MONTF[r.tf]?(()=>{let e=bktEnd(r.tf,bkt(r.tf,nw));while(e<=nw)e=bktEnd(r.tf,e);return e})():(()=>{const u=nw-19800,off=r.tf==='W'?345600:0;return u-((u-off)%r.sec+r.sec)%r.sec+r.sec+19800})())-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
     const txt=(hh?(hh>=24?Math.floor(hh/24)+'d '+p2(hh%24):hh)+':':'')+p2(mm)+':'+p2(ss),yc=y(lb.close),col=lb.close>=lb.open?ccU():ccD(true),bw=txt.length*7+14;
     if(yc!=null)o+=`<rect x="${R-bw-2}" y="${yc+12}" width="${bw}" height="18" rx="3" fill="${col}"/><text x="${R-bw/2-2}" y="${yc+25}" class="nb" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${txt}</text>`;
     if(r.cd)r.cd.textContent='⏱ '+txt+' baaki';}
