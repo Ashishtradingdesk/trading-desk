@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.9.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -682,7 +682,7 @@ function dseg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x
 function hit(r,pt){const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width();
   for(let i=DR.length-1;i>=0;i--){const g=geom(r,DR[i],R,H,DR[i].pts);if(g.segs.some(([a,b])=>dseg(pt,a,b)<7))return DR[i].id}return null}
 function paint(r){
-  if(!r.ch||!r.data)return;const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
+  if(!r.ch||!r.data||!r.data.length)return;const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
   const lr=r.ch.timeScale().getVisibleLogicalRange(),sig=[lr&&lr.from,lr&&lr.to,y(r.data[r.data.length-1].close),W,H,ver,Math.floor(Date.now()/1000)].join();
   if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H)+calSVG(r,R,H);
   if(!S.hid.ob)S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
@@ -700,7 +700,7 @@ function paint(r){
     else{let f=Math.max(0,Math.floor(lr?lr.from:0)),t=Math.min(n-1,Math.ceil(lr?lr.to:n-1));if(t-f<5){t=Math.min(n-1,Math.max(t,5));f=Math.max(0,t-100)}B=raw.slice(f,t+1)}
     const p=B&&vprof(B,S.vp.rows);if(p){const xs=Math.max(0,t2x(r,B[0].time)??0);o+=vpSVG(r,p,xs,R,R*.25,true,'',{vis:'Visible',day:'Aaj ka din',pday:'Kal ka din',n100:'Last 100'}[S.vp.mode])}}
   {const e=S.mp.on&&!S.hid.lv&&mpExp();if(e&&MP.by[e]){const v=MP.by[e].mp,yv=y(v),lc=r.data[r.data.length-1].close,pc=((v-lc)/lc*100).toFixed(2);
-    if(yv!=null&&yv>=4&&yv<=H-34){const q=MP.by[e];o+=`<text x="48" y="${yv-5}" fill="#ffd166" font-size="12">Max Pain ${pf(v)} · Call ${fv(q.cmp)} / Put ${fv(q.pmp)} · PCR ${q.c?(q.p/q.c).toFixed(2):'—'}</text>`}
+    if(yv!=null&&yv>=4&&yv<=H-34){const q=MP.by[e];o+=`<text x="48" y="${yv-5}" fill="#ffd166" font-size="12">Max Pain ${pf(v)} · Call ${oiF(q.cmp)} / Put ${oiF(q.pmp)} · PCR ${q.c?(q.p/q.c).toFixed(2):'—'}</text>`}
     if(yv!=null&&(yv<4||yv>H-34)){const up=yv<4,yy=up?16:H-40,t=(up?'▲':'▼')+' Max Pain '+pf(v)+' ('+(pc>0?'+':'')+pc+'%)',bw=t.length*6.6+12;
       o+=`<rect class="nb" x="${R-bw-4}" y="${yy-12}" width="${bw}" height="18" rx="3" fill="#ffd166"/><text x="${R-bw/2-4}" y="${yy+1}" class="nb" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`}}}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
@@ -929,27 +929,28 @@ function maxPain(rows){
 }
 const MN=Object.keys(MON);
 async function mpFetch(src,c){
-  const g={},at={};
+  const g={},at={};let sp=0;
   if(src==='deribit'){const r=await fetch('https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency='+c+'&kind=option');if(!r.ok)throw 0;
-    ((await r.json()).result||[]).forEach(x=>{const p=String(x.instrument_name).split('-');if(p.length<4)return;at[p[1]]=expDate(p[1]);(g[p[1]]=g[p[1]]||[]).push({k:+p[2],c:p[3]==='C',oi:+x.open_interest||0})})}
+    ((await r.json()).result||[]).forEach(x=>{const p=String(x.instrument_name).split('-');if(p.length<4)return;at[p[1]]=expDate(p[1]);if(!sp&&+x.underlying_price)sp=+x.underlying_price;(g[p[1]]=g[p[1]]||[]).push({k:+p[2],c:p[3]==='C',oi:+x.open_interest||0})})}
   else{const r=await fetch('https://api.india.delta.exchange/v2/tickers?contract_types=call_options,put_options&underlying_asset_symbols='+c);if(!r.ok)throw 0;
     ((await r.json()).result||[]).forEach(x=>{const p=String(x.symbol).split('-');if(p.length<4)return;const m=/^(\d\d)(\d\d)(\d\d)$/.exec(p[3]);if(!m)return;
-      const key=m[1]+MN[+m[2]-1]+m[3];at[key]=Date.UTC(2000+ +m[3],+m[2]-1,+m[1],12);(g[key]=g[key]||[]).push({k:+x.strike_price||+p[2],c:p[0]==='C',oi:+x.oi||0})})}
-  return{g,at};
+      const key=m[1]+MN[+m[2]-1]+m[3];at[key]=Date.UTC(2000+ +m[3],+m[2]-1,+m[1],12);if(!sp&&+x.spot_price)sp=+x.spot_price;(g[key]=g[key]||[]).push({k:+x.strike_price||+p[2],c:p[0]==='C',oi:+x.oi||0})})}
+  return{g,at,sp};
 }
 async function mpLoad(id){
   const c=mpCur();if(!c){MP={list:[],by:{},at:{},t:0,err:''};mpPanel();return}
   const src=S.mp.src||'delta';
-  try{const {g,at}=await mpFetch(src,c);if(id!==run)return;
+  try{const {g,at,sp}=await mpFetch(src,c);if(id!==run)return;
     const now=Date.now(),list=Object.keys(g).filter(e=>at[e]>now).sort((a,b)=>at[a]-at[b]);
     const by={};list.forEach(e=>{const rows=g[e],oi=rows.reduce((a,b)=>a+b.oi,0);if(oi<=0)return;const mp=maxPain(rows),C={},P={};
       rows.forEach(r=>{(r.c?C:P)[r.k]=((r.c?C:P)[r.k]||0)+r.oi});const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||[0,0];
       const c=Object.values(C).reduce((a,b)=>a+b,0),p=Object.values(P).reduce((a,b)=>a+b,0),cw=top(C),pw=top(P);
       by[e]={mp,oi,c,p,cmp:C[mp]||0,pmp:P[mp]||0,cw:+cw[0],cwo:cw[1],pw:+pw[0],pwo:pw[1]}});
-    MP={list:list.filter(e=>by[e]),by,at,t:Date.now(),err:''};
+    MP={list:list.filter(e=>by[e]),by,at,sp,t:Date.now(),err:''};
   }catch(e){if(id!==run)return;MP={list:[],by:{},at:{},t:0,err:(src==='deribit'?'Deribit':'Delta Exchange')+' se options data nahi mila (internet / block). 5 min baad dobara try hoga.'}}
   mpPanel();drawLv();
 }
+const oiF=v=>{const u=S.oiu||'usd';if(u==='usd'&&MP.sp)return'$'+fv(v*MP.sp);if(u==='cont'&&mpCur()==='BTC')return fv(v*1000)+' cont';return fv(v)+' '+(mpCur()||'')};
 function mpExp(){const e=S.mp.exp;if(e&&MP.by[e])return e;if(e==='month'){const l=MP.list,n=new Date();const m=l.filter(x=>{const d=new Date(MP.at[x]||0);return d.getUTCMonth()===n.getUTCMonth()&&d.getUTCFullYear()===n.getUTCFullYear()});return m[m.length-1]||l[0]}return MP.list[0]}
 function mpPanel(){
   const el=$('sMp');if(!el)return;const c=mpCur();
@@ -957,15 +958,17 @@ function mpPanel(){
   const e=mpExp(),v=e&&MP.by[e];
   el.innerHTML=`<div class="seg" id="mpSrc">${[['delta','Delta Exchange India'],['deribit','Deribit']].map(([v,t])=>`<button data-v="${v}" class="${(S.mp.src||'delta')===v?'on':''}">${t}</button>`).join('')}</div><div class="lv"><label><input type="checkbox" id="mpOn"${S.mp.on?' checked':''}><i style="background:#ffd166"></i>Max Pain line<span class="v">${v?pf(v.mp):'—'}</span></label></div>`
     +`<label style="margin-top:8px">Expiry<select id="mpExp"><option value="">Sabse paas wali (nearest)</option><option value="month"${S.mp.exp==='month'?' selected':''}>Is mahine ki monthly</option>${MP.list.slice(0,14).map(x=>`<option value="${esc(x)}"${S.mp.exp===x?' selected':''}>${esc(x)} · ${pf(MP.by[x].mp)}</option>`).join('')}</select></label>`
-    +(v&&!MP.err?`<div class="oib"><div><span>Max Pain ${pf(v.mp)} strike par</span><b class="dn">Call ${fv(v.cmp)}</b> / <b class="up">Put ${fv(v.pmp)}</b></div>
-      <div><span>Poori expiry ka OI</span><b class="dn">Call ${fv(v.c)}</b> / <b class="up">Put ${fv(v.p)}</b> · PCR <b>${v.c?(v.p/v.c).toFixed(2):'—'}</b></div>
+    +(v&&!MP.err?`<div class="oib"><div><span>Max Pain ${pf(v.mp)} strike par</span><b class="dn">Call ${oiF(v.cmp)}</b> / <b class="up">Put ${oiF(v.pmp)}</b></div>
+      <div><span>Poori expiry ka OI</span><b class="dn">Call ${oiF(v.c)}</b> / <b class="up">Put ${oiF(v.p)}</b> · PCR <b>${v.c?(v.p/v.c).toFixed(2):'—'}</b></div>
       <div class="bar2"><i class="dn" style="width:${v.c/(v.c+v.p)*100}%"></i><i class="up" style="width:${v.p/(v.c+v.p)*100}%"></i></div>
-      <div><span>Sabse zyada Call OI (resistance / call wall)</span><b class="dn">${pf(v.cw)}</b> · ${fv(v.cwo)} ${c}</div>
-      <div><span>Sabse zyada Put OI (support / put wall)</span><b class="up">${pf(v.pw)}</b> · ${fv(v.pwo)} ${c}</div>
+      <div><span>Sabse zyada Call OI (resistance / call wall)</span><b class="dn">${pf(v.cw)}</b> · ${oiF(v.cwo)}</div>
+      <div><span>Sabse zyada Put OI (support / put wall)</span><b class="up">${pf(v.pw)}</b> · ${oiF(v.pwo)}</div>
       <p class="hint">PCR 1 se upar = Put zyada (neeche support majboot / bullish jhukaav). 1 se neeche = Call zyada (upar resistance / bearish jhukaav). Har contract ka ek buyer aur ek seller hota hai — isliye yahan Call vs Put dikhaya hai.</p></div>`:'')
+    +`<div class="seg" id="oiU" style="margin-top:6px">${[['usd','OI: USD ($) — Delta jaisa'],['btc','BTC'],['cont','Contracts']].map(([k,t])=>`<button data-u="${k}" class="${(S.oiu||'usd')===k?'on':''}">${t}</button>`).join('')}</div>`
     +`<label><input type="checkbox" id="mpWalls"${S.mp.walls?' checked':''}> Chart par Call wall / Put wall line</label>`
     +`<p class="hint">${MP.err?esc(MP.err):v?`${esc(e)} expiry · OI ${Math.round(v.oi).toLocaleString('en-IN')} ${c} · har 5 min update${MP.t?' · last '+new Date(MP.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}`:'Load ho raha hai…'}</p>`;
   $('mpSrc').onclick=x=>{const b=x.target.closest('button');if(!b)return;S.mp.src=b.dataset.v;S.mp.exp='';saveS();MP={list:[],by:{},at:{},t:0,err:''};mpPanel();mpLoad(run)};
+  $('oiU').onclick=x=>{const b=x.target.closest('[data-u]');if(!b)return;S.oiu=b.dataset.u;saveS();mpPanel();drawLv();ver++};
   $('mpWalls').onchange=x=>{S.mp.walls=x.target.checked?1:0;saveS();drawLv()};
   $('mpOn').onchange=x=>{S.mp.on=x.target.checked?1:0;saveS();drawLv();fsum()};
   $('mpExp').onchange=x=>{S.mp.exp=x.target.value;saveS();mpPanel();drawLv()};
@@ -974,7 +977,7 @@ function drawLv(){
   cells.forEach(r=>{if(!r.ch)return;r.lines.forEach(l=>r.se.removePriceLine(l));r.lines=[];if(S.hid.lv)return;
     r.lines=LV.filter(([k])=>S.lv.includes(k)&&LVL[k]!=null).map(([k,,c])=>r.se.createPriceLine({price:LVL[k],color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:k}));
     const e=mpExp();if(S.mp.on&&e&&MP.by[e])r.lines.push(r.se.createPriceLine({price:MP.by[e].mp,color:S.th==='light'?'#a66f00':'#ffd166',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Max Pain '+e+' ('+((S.mp.src||'delta')==='delta'?'Delta':'Deribit')+')'}));
-    if(S.mp.walls&&e&&MP.by[e]){const v=MP.by[e];r.lines.push(r.se.createPriceLine({price:v.cw,color:'#ea3943',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Call wall '+fv(v.cwo)}),r.se.createPriceLine({price:v.pw,color:'#16c784',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Put wall '+fv(v.pwo)}))}});
+    if(S.mp.walls&&e&&MP.by[e]){const v=MP.by[e];r.lines.push(r.se.createPriceLine({price:v.cw,color:'#ea3943',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Call wall '+oiF(v.cwo)}),r.se.createPriceLine({price:v.pw,color:'#16c784',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Put wall '+oiF(v.pwo)}))}});
 }
 let VIEW={sym:null,max:-1,rng:[]};
 function chart(){
