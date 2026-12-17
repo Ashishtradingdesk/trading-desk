@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -121,6 +121,19 @@ body.noscroll{overflow:hidden}
 #cbDlg fieldset{border:1px solid #262a31;border-radius:6px;padding:6px 8px;margin:0}#cbDlg legend{font-weight:700;font-size:13px;padding:0 4px}#cbDlg legend label{display:flex;gap:5px;align-items:center}
 #cbDlg .cbf{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;margin:4px 0}#cbDlg .cbf span{color:#a9adb3}
 #cbDlg .cbf input{width:78px;min-height:24px;height:24px;padding:0 5px;font-size:12px;background:#0b0d10;color:#e9eaec;border:1px solid #3a3f47;border-radius:4px}#cbDlg .cbf input.chg{border-color:#ff9800;color:#ffb74d}
+.ohlc.nochg .och,.ohlc.novol .ovl{display:none}.ov text{font-family:inherit}
+.stbtn{width:100%;margin-bottom:8px;background:#1d2633;border-color:var(--acc);font-weight:700}
+#stDlg{position:fixed;z-index:61;top:50%;left:50%;transform:translate(-50%,-50%);width:min(640px,96vw);height:min(560px,90vh);display:flex;flex-direction:column;background:#1e222d;border:1px solid #363a45;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.6);color:#d1d4dc;font-size:13px}
+#stDlg .cbh{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid #2a2e39}#stDlg .cbh b{flex:1;font-size:15px}#stDlg .cbh select{min-height:30px;height:30px;font-size:12px}#stDlg .cbh button{min-height:30px;height:30px;padding:0 10px}
+#stDlg .stw{flex:1;display:flex;min-height:0}#stDlg nav{width:150px;border-right:1px solid #2a2e39;padding:6px;display:flex;flex-direction:column;gap:2px}
+#stDlg nav button{text-align:left;justify-content:flex-start;border:0;background:none;min-height:34px;padding:0 10px;font-size:13px;color:#d1d4dc}#stDlg nav button.on{background:#2a2e39;color:#fff;font-weight:700}
+#stDlg .stb{flex:1;overflow:auto;padding:6px 16px 14px}#stDlg .sh{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#787b86;font-weight:700}
+#stDlg .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}#stDlg .sr>span:first-child{color:#d1d4dc}
+#stDlg .sr select,#stDlg .sr input[type=number],#stDlg .sr input[type=text]{min-height:30px;height:30px;font-size:12px;background:#131722;color:#d1d4dc;border:1px solid #363a45;border-radius:4px;padding:0 6px;max-width:220px}#stDlg .sr input[type=number]{width:70px}
+#stDlg .sr input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:#2962ff}#stDlg .cw{display:flex;gap:4px;align-items:center}#stDlg .cw input[type=color]{width:34px;height:26px;min-height:26px;padding:0;border:1px solid #363a45;border-radius:4px;background:none}
+#stDlg .cw button{min-height:26px;height:26px;width:26px;padding:0;font-size:12px}#stDlg .cps{display:grid;grid-template-columns:1fr 1fr;gap:4px}#stDlg .cps button{min-height:30px;justify-content:flex-start;gap:4px;font-size:12px}#stDlg .cps i{width:12px;height:12px;border-radius:2px;display:inline-block}
+#stDlg .stf{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid #2a2e39}#stDlg .stf span{flex:1;font-size:11px;color:#787b86;text-align:center}#stDlg .stf .pri{background:#2962ff;border-color:#2962ff;color:#fff;font-weight:700}
+@media(max-width:560px){#stDlg nav{width:96px}#stDlg nav button{font-size:11px;padding:0 4px}}
 .hses button.on{color:var(--c);border-color:var(--c);font-weight:700}
 .lgs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;background:rgba(11,13,16,.72);border-radius:4px;padding:2px 4px;width:max-content;max-width:100%}
 .lgs span{color:#8b919a;font-size:11px;margin-right:2px}
@@ -250,6 +263,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="tf"><summary><span class="fi">◷</span>Timeframe<em id="fTf"></em></summary><div class="fb">
         <div class="seg" id="sTf"></div><p class="hint">Yeh Chart 1 ka timeframe hai. Baaki charts ka timeframe unke upar wale box se badlo.</p></div></details>
       <details class="fd" data-f="cs"><summary><span class="fi">▦</span>Chart Settings<em id="fCs"></em></summary><div class="fb">
+        <button data-sto class="stbtn">⚙ Chart Settings kholo (TradingView jaisa — rang, font, time, watermark)</button>
         <p class="sl">Layout (kitne chart)</p><div class="seg" id="sLay"></div>
         <p class="sl">Candle type</p><div class="seg" id="sHa"></div>
         <p class="sl">Candle ka rang</p><div id="sCc"></div>
@@ -801,7 +815,7 @@ function ctxMenu(r,e){
     window.addEventListener('scroll',()=>m.style.display='none',true)}
   const rc=r.bd.getBoundingClientRect(),py=e.clientY-rc.top,price=r.se.coordinateToPrice(py),cell=r.bd.closest('.cell'),mx=cell&&cell.classList.contains('max');
   const items=[['reset','⟲ Chart reset (zoom / position theek karo)'],['live','⏭ Abhi ke price par jao'],['ref','⟳ Data refresh'],
-    price!=null?['hl','― Horizontal line yahan ('+pf(price)+')']:null,['max',mx?'⤡ Minimise':'⤢ Maximise'],['hide',S.hide?'◐ Drawings dikhao':'◐ Drawings chhupao'],['clr','🗑 Sab drawings hatao']].filter(Boolean);
+    price!=null?['hl','― Horizontal line yahan ('+pf(price)+')']:null,['max',mx?'⤡ Minimise':'⤢ Maximise'],['hide',S.hide?'◐ Drawings dikhao':'◐ Drawings chhupao'],['clr','🗑 Sab drawings hatao'],['st','⚙ Chart Settings…']].filter(Boolean);
   m.innerHTML=items.map(([k,t])=>`<button data-c="${k}">${t}</button>`).join('');
   m.style.display='grid';const W=m.offsetWidth||260,H=m.offsetHeight||300;
   m.style.left=Math.min(e.clientX,innerWidth-W-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-H-8)+'px';
@@ -813,6 +827,7 @@ function ctxMenu(r,e){
     if(k==='ref')refreshAll();
     if(k==='hl'){DR.push({id:Date.now(),type:'hline',pts:[{time:r.data[r.data.length-1].time,price}],col:S.col,w:S.dww||1.5,ds:S.dwd||''});saveDR()}
     if(k==='max'&&cell)cell.querySelector('[data-m]').click();
+    if(k==='st')stDlg();
     if(k==='hide'){S.hide=S.hide?0:1;saveS();tools();ver++}
     if(k==='clr'){DR=[];DS=null;saveDR();dprop()}};
 }
@@ -828,7 +843,7 @@ const DK=()=>S.th!=='light',ccU=()=>S.cc.up,ccD=vis=>vis&&DK()&&isDark(S.cc.dn)?
 const ccOpts=()=>{const g=c=>DK()&&isDark(c)?'#9aa0a6':c,o=S.cc.ol||(DK()&&(isDark(S.cc.dn)||isDark(S.cc.up)));return{upColor:S.cc.up,downColor:S.cc.dn,borderVisible:!!o,
   borderUpColor:g(S.cc.up),borderDownColor:g(S.cc.dn),wickUpColor:g(S.cc.up),wickDownColor:g(S.cc.dn)}};
 const CCP=[['Dark Blue / Black','#0d47a1','#000000'],['Blue / Black','#2962ff','#000000'],['Green / Red','#16c784','#ea3943'],['TradingView','#26a69a','#ef5350'],['Blue / Red','#2962ff','#ef5350'],['White / Black','#ffffff','#000000']];
-function applyCC(){let need=false;cells.forEach(r=>{if(!r.se||!r.ch){need=true;return}try{r.se.applyOptions(S.ct==='bar'?{upColor:ccU(),downColor:ccD(true)}:S.ct==='line'?{color:ccU()}:ccOpts());if(r.full&&r.raw)r.full()}catch(e){need=true}});if(need&&!cells.some(r=>r.ch))chart();ver++}
+function applyCC(){let need=false;cells.forEach(r=>{if(!r.se||!r.ch){need=true;return}try{r.se.applyOptions(seOpts());if(r.full&&r.raw)r.full()}catch(e){need=true}});if(need&&!cells.some(r=>r.ch))chart();ver++}
 function ccPanel(){
   $('sCc').innerHTML=`<p class="sl">Chart ka background</p><div class="seg">${[['light','⬜ White'],['dark','⬛ Dark']].map(([v,t])=>`<button data-th="${v}" class="${(S.th||'dark')===v?'on':''}">${t}</button>`).join('')}</div><div class="ccr"><label class="pp">Badhti (up)<input type="color" id="ccUp" value="${S.cc.up}"></label><label class="pp">Girti (down)<input type="color" id="ccDn" value="${S.cc.dn}"></label>
     <label class="pp"><input type="checkbox" id="ccOl"${S.cc.ol?' checked':''}> Border</label></div><div class="seg">${CCP.map(([n,u,d],i)=>`<button data-cp="${i}" class="${S.cc.up===u&&S.cc.dn===d?'on':''}"><i class="cdot" style="background:${u}"></i><i class="cdot" style="background:${d};outline:1px solid #9aa0a6"></i>${n}</button>`).join('')}</div>`;
@@ -854,9 +869,9 @@ function showOHLC(r,t){
   const raw=r.raw;if(!raw||!raw.length||!r.ohlc)return;let i=raw.length-1;
   if(t!=null){let lo=0,hi=raw.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(raw[m].time<=t)lo=m;else hi=m-1}i=lo}
   const b=raw[i],h=S.ct==='ha'&&r.data&&r.data[i]?r.data[i]:b,pv=i?raw[i-1].close:b.open,ch=b.close-pv,pc=pv?ch/pv*100:0,up=b.close>=b.open,col=up?ccU():ccD(true);
-  const dt=new Date(b.time*1000),ds=dt.toISOString().slice(0,16).replace('T',' ');
+  const ds=stDate(b.time,'full');
   r.ohlc.innerHTML=`<span class="od">${t==null?'Live':ds}</span>`+[['O',h.open],['H',h.high],['L',h.low],['C',h.close]].map(([k,v])=>`<span>${k}<b style="color:${col}">${pf(v)}</b></span>`).join('')
-    +`<span><b style="color:${ch>=0?ccU():ccD(true)}">${ch>=0?'+':''}${pf(ch)} (${ch>=0?'+':''}${pc.toFixed(2)}%)</b></span><span>Vol<b>${fv(b.volume||0)}</b></span>`;
+    +`<span class="och"><b style="color:${ch>=0?ccU():ccD(true)}">${ch>=0?'+':''}${pf(ch)} (${ch>=0?'+':''}${pc.toFixed(2)}%)</b></span><span class="ovl">Vol<b>${fv(b.volume||0)}</b></span>`;
 }
 /* ════════ COMBO 3in1 (port of user's Pine Script) ════════ */
 if(!S.cb)S.cb={on:1,rev:1,ribbon:1,orb:1,bbv:1,lob:1,bp:1,news:1,sd:1,pr:1,alert:1};if(S.cb.barcol==null)S.cb.barcol=1;
@@ -1042,7 +1057,7 @@ function comboCalc(B,sec){
 }
 const i_last=(i,n)=>i>=n-3;
 /* SVG drawing of combo results */
-function cbBarCol(rec){const bc=rec.cb&&rec.cb.barc;if(S.ct==='line'||!rec.data||rec.data.length!==rec.raw.length){return}
+function cbBarCol(rec){const bc=rec.cb&&!S.hid.combo&&rec.cb.barc;if(S.ct==='line'||!rec.data||rec.data.length!==rec.raw.length){return}
   if(!bc){if(rec._bcK){rec._bcK=null;try{rec.se.setData(rec.data)}catch(e){}}return}
   const dk=S.th!=='light',BL={color:'#000000',borderColor:dk?'#8b919a':'#000000',wickColor:dk?'#8b919a':'#000000'},WH={color:'#ffffff',borderColor:dk?'#ffffff':'#555555',wickColor:dk?'#ffffff':'#555555'};
   const cl=rec.data.map((b,i)=>bc.LB[i]!=null&&b.close<bc.LB[i]?1:bc.HB[i]!=null&&b.close>bc.HB[i]?2:0),key=cl.join('')+'|'+rec.data[0].time+'|'+S.th+'|'+S.ct;
@@ -1134,6 +1149,93 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.cbs!=null){cbDlg();return}
   if(b.dataset.cbx==='close')$('cbDlg').remove();
   if(b.dataset.cbx==='def'){S.cbv={};saveS();cbRe();$('cbDlg').remove();cbDlg()}});
+/* ════════ Chart Settings (TradingView jaisa) ════════ */
+const FFS=[["-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif",'TradingView (Trebuchet)'],['Arial,Helvetica,sans-serif','Arial'],["Roboto,'Segoe UI',sans-serif",'Roboto'],["'Segoe UI',Tahoma,sans-serif",'Segoe UI'],['Verdana,Geneva,sans-serif','Verdana'],['Tahoma,Geneva,sans-serif','Tahoma'],["Georgia,'Times New Roman',serif",'Georgia (serif)'],["'Courier New',Consolas,monospace",'Courier (mono)'],["Consolas,'Lucida Console',monospace",'Consolas (mono)']];
+const TZS=[['Asia/Kolkata','(UTC+5:30) Kolkata / IST'],['UTC','UTC'],['Europe/London','London'],['America/New_York','New York'],['America/Chicago','Chicago'],['Asia/Dubai','Dubai'],['Asia/Singapore','Singapore'],['Asia/Tokyo','Tokyo'],['Asia/Hong_Kong','Hong Kong'],['Australia/Sydney','Sydney'],['Europe/Berlin','Berlin']];
+const ST0={bgT:'solid',bg:'',bg2:'',txt:'',fs:12,ff:FFS[0][0],vg:1,vgC:'',hg:1,hgC:'',gs:0,chC:'#758696',chS:3,chW:1,chM:0,chL:1,
+  body:1,bord:1,wick:1,bU:'',bD:'',wU:'',wD:'',pl:1,plC:'',plS:2,lv:1,prec:'auto',psM:0,inv:0,psB:1,psC:'',
+  ohlc:1,chg:1,vol:1,leg:1,sfs:12,tz:'Asia/Kolkata',h12:0,secs:0,df:'dmy',ro:5,wm:0,wmT:'',wmC:'',wmS:48,wmH:'center',wmV:'center'};
+const stG=k=>{const v=(S.st||{})[k];return v==null||v===''?ST0[k]:v};
+const thBg=()=>S.th==='light'?'#ffffff':'#0b0d10',thTx=()=>S.th==='light'?'#222222':'#c9ccd1',thGr=()=>S.th==='light'?'#eef0f3':'#181b20',thBd=()=>S.th==='light'?'#c9ccd1':'#262a31';
+function stDate(t,mode){ /* t = IST-shifted seconds → chosen time zone */
+  const d=new Date((t-19800)*1000),tz=stG('tz'),h12=!!+stG('h12');let p;
+  try{p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]))}
+  catch(e){p={year:''+d.getUTCFullYear(),month:'',day:'',hour:'00',minute:'00',second:'00'}}
+  const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mi=mn.indexOf(p.month)+1,yy=p.year.slice(2);
+  let H=+p.hour,ap='';if(h12){ap=H>=12?' PM':' AM';H=H%12||12}
+  const tm=(h12?H:String(H).padStart(2,'0'))+':'+p.minute+(mode==='sec'||(mode==='full'&&+stG('secs'))?':'+p.second:'')+ap;
+  const df=stG('df'),dt=df==='ymd'?`${p.year}-${String(mi).padStart(2,'0')}-${p.day}`:df==='mdy'?`${p.month} ${p.day}, '${yy}`:df==='dmy2'?`${p.day}-${String(mi).padStart(2,'0')}-${p.year}`:`${p.day} ${p.month} '${yy}`;
+  if(mode==='time'||mode==='sec')return tm;if(mode==='date')return dt;if(mode==='day')return p.day;if(mode==='month')return p.month;if(mode==='year')return p.year;return dt+'  '+tm}
+function chartOpts(rec){
+  const bg=stG('bg')||thBg(),tx=stG('txt')||thTx(),gr=thGr(),bd=stG('psC')||thBd(),ls=+stG('gs');
+  const o={layout:{background:stG('bgT')==='grad'?{type:'gradient',topColor:bg,bottomColor:stG('bg2')||bg}:{type:'solid',color:bg},textColor:tx,fontSize:+stG('fs'),fontFamily:stG('ff')},
+    grid:{vertLines:{visible:!!+stG('vg'),color:stG('vgC')||gr,style:ls},horzLines:{visible:!!+stG('hg'),color:stG('hgC')||gr,style:ls}},
+    crosshair:{mode:+stG('chM'),vertLine:{color:stG('chC'),style:+stG('chS'),width:+stG('chW'),labelVisible:!!+stG('chL'),labelBackgroundColor:'#363a45'},horzLine:{color:stG('chC'),style:+stG('chS'),width:+stG('chW'),labelVisible:!!+stG('chL'),labelBackgroundColor:'#363a45'}},
+    rightPriceScale:{borderVisible:!!+stG('psB'),borderColor:bd,mode:+stG('psM'),invertScale:!!+stG('inv')},
+    timeScale:{timeVisible:true,secondsVisible:!!+stG('secs'),borderVisible:!!+stG('psB'),borderColor:bd,rightOffset:+stG('ro'),
+      tickMarkFormatter:(t,ty)=>ty===0?stDate(t,'year'):ty===1?stDate(t,'month'):ty===2?stDate(t,'day'):stDate(t,ty===4?'sec':'time')},
+    localization:{timeFormatter:t=>stDate(t,'full')}};
+  const wt=stG('wmT')||(rec?(cur.replace(/^.*:/,'')+(rec.tf?' · '+tfLbl(rec.tf):'')):cur);
+  o.watermark={visible:!!+stG('wm'),text:wt,color:stG('wmC')||(S.th==='light'?'rgba(0,0,0,.08)':'rgba(255,255,255,.08)'),fontSize:+stG('wmS'),fontFamily:stG('ff'),fontStyle:'bold',horzAlign:stG('wmH'),vertAlign:stG('wmV')};
+  return o}
+function seOpts(){
+  const pr=stG('prec'),pfm=pr==='auto'?{}:{priceFormat:{type:'price',precision:+pr,minMove:Math.pow(10,-pr)}};
+  const com={priceLineVisible:!!+stG('pl'),lastValueVisible:!!+stG('lv'),priceLineStyle:+stG('plS'),...(stG('plC')?{priceLineColor:stG('plC')}:{}),...pfm};
+  if(S.ct==='line')return{color:ccU(),...com};if(S.ct==='bar')return{upColor:ccU(),downColor:ccD(true),...com};
+  const b=ccOpts(),T='rgba(0,0,0,0)';
+  return{...b,upColor:+stG('body')?b.upColor:T,downColor:+stG('body')?b.downColor:T,borderVisible:!!+stG('bord')||!+stG('body')||b.borderVisible,
+    borderUpColor:stG('bU')||b.borderUpColor,borderDownColor:stG('bD')||b.borderDownColor,wickVisible:!!+stG('wick'),wickUpColor:stG('wU')||b.wickUpColor,wickDownColor:stG('wD')||b.wickDownColor,...com}}
+function applySt(){cells.forEach(r=>{if(!r.ch)return;try{r.ch.applyOptions(chartOpts(r));r.se.applyOptions(seOpts())}catch(e){console.warn('st',e)}
+    if(r.ohlc){r.ohlc.style.display=+stG('ohlc')?'':'none';r.ohlc.style.fontSize=stG('sfs')+'px';r.ohlc.classList.toggle('nochg',!+stG('chg'));r.ohlc.classList.toggle('novol',!+stG('vol'))}
+    if(r.leg)r.leg.style.display=+stG('leg')?'':'none';if(r.svg)r.svg.style.fontFamily=stG('ff');r._bcK=null});
+  document.documentElement.style.setProperty('--cff',stG('ff'));ver++;cells.forEach(r=>{if(r.cb)cbBarCol(r)})}
+const STT=[['sym','🕯 Symbol'],['st','📋 Status line'],['sc','📏 Scales'],['cv','🎨 Canvas'],['tm','🕐 Time'],['wm','💧 Watermark']];
+function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=document.createElement('div');d.id='stDlg';document.body.appendChild(d)}
+  tab=tab||d.dataset.tab||'sym';d.dataset.tab=tab;
+  const C=(k,l,def)=>`<label class="sr"><span>${l}</span><span class="cw"><input type="color" data-sk="${k}" value="${toHex(stG(k)||def)}"><button data-sr="${k}" title="Default rang">↺</button></span></label>`,
+    B=(k,l)=>`<label class="sr"><span>${l}</span><input type="checkbox" data-sk="${k}"${+stG(k)?' checked':''}></label>`,
+    Sel=(k,l,opts)=>`<label class="sr"><span>${l}</span><select data-sk="${k}">${opts.map(([v,t])=>`<option value="${esc(String(v))}"${String(stG(k))===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
+    N=(k,l,mn,mx)=>`<label class="sr"><span>${l}</span><input type="number" data-sk="${k}" min="${mn}" max="${mx}" value="${stG(k)}"></label>`,
+    Tx=(k,l,ph)=>`<label class="sr"><span>${l}</span><input type="text" data-sk="${k}" value="${esc(stG(k))}" placeholder="${ph}"></label>`,H=t=>`<p class="sh">${t}</p>`;
+  const LS=[[0,'━━ Solid'],[1,'┈┈ Dotted'],[2,'╌╌ Dashed'],[3,'─ ─ Large dash']],b=ccOpts();
+  const body={
+    sym:H('Candle type')+Sel('_ct','Type',CT)+H('Candles')+`<label class="sr"><span>Body (Up / Down)</span><span class="cw"><input type="color" data-cc="up" value="${toHex(S.cc.up)}"><input type="color" data-cc="dn" value="${toHex(S.cc.dn)}"></span></label>`+B('body','Body dikhao (band = hollow)')
+      +B('bord','Border dikhao')+C('bU','Border Up',b.borderUpColor)+C('bD','Border Down',b.borderDownColor)+B('wick','Wick dikhao')+C('wU','Wick Up',b.wickUpColor)+C('wD','Wick Down',b.wickDownColor)
+      +H('Ready colour sets')+`<div class="cps">${CCP.map(([n,u,dn])=>`<button data-cp="${u}|${dn}"><i style="background:${u}"></i><i style="background:${dn}"></i>${n}</button>`).join('')}</div>`
+      +H('Price')+Sel('prec','Decimal (precision)',[['auto','Default'],[0,'0'],[1,'0.1'],[2,'0.01'],[3,'0.001'],[4,'0.0001']]),
+    st:H('Status line (upar-left)')+B('ohlc','OHLC values dikhao')+B('chg','Change (+/- %) dikhao')+B('vol','Volume dikhao')+N('sfs','Font size',9,20)+H('Indicators')+B('leg','Indicator legend (naam + 👁 ✕) dikhao'),
+    sc:H('Price scale')+Sel('psM','Scale mode',[[0,'Normal'],[1,'Logarithmic'],[2,'Percent %'],[3,'Indexed to 100']])+B('inv','Scale ulta (invert)')+B('lv','Last price label dikhao')+B('pl','Last price line dikhao')+C('plC','Last price line ka rang','#4da3ff')+Sel('plS','Line style',LS)
+      +H('Scale ka text')+C('txt','Text ka rang',thTx())+N('fs','Font size',9,20)+Sel('ff','Font style',FFS.map(([v,t])=>[v,t]))+B('psB','Scale border dikhao')+C('psC','Border ka rang',thBd()),
+    cv:H('Background')+Sel('bgT','Type',[['solid','Solid'],['grad','Gradient (upar → neeche)']])+C('bg','Background rang',thBg())+(stG('bgT')==='grad'?C('bg2','Neeche ka rang',thBg()):'')
+      +H('Grid lines')+B('vg','Vertical grid')+C('vgC','Vertical ka rang',thGr())+B('hg','Horizontal grid')+C('hgC','Horizontal ka rang',thGr())+Sel('gs','Grid style',LS)
+      +H('Crosshair')+Sel('chM','Mode',[[0,'Normal'],[1,'Magnet (candle par chipke)'],[2,'Chhupa do']])+C('chC','Rang','#758696')+Sel('chS','Style',LS)+N('chW','Width',1,4)+B('chL','Axis par label'),
+    tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
+      +`<p class="hint">Time zone sirf dikhne wala time badalta hai — candles wahi rehti hain.</p>`,
+    wm:H('Watermark')+B('wm','Watermark dikhao')+Tx('wmT','Text (khaali = symbol + TF)','BTCUSD · 1m')+C('wmC','Rang',S.th==='light'?'#dddddd':'#2a2e36')+N('wmS','Font size',12,160)
+      +Sel('wmH','Left / Right',[['left','Left'],['center','Beech'],['right','Right']])+Sel('wmV','Upar / Neeche',[['top','Upar'],['center','Beech'],['bottom','Neeche']])};
+  d.innerHTML=`<div class="cbh"><b>▦ Chart Settings</b><select data-tpl><option value="">Template…</option><option value="tvd">TradingView Dark</option><option value="tvl">TradingView Light</option><option value="def">App default</option></select><button data-sx="close">✕</button></div>
+    <div class="stw"><nav>${STT.map(([k,t])=>`<button data-stt="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</nav><div class="stb">${body[tab]}</div></div>
+    <div class="stf"><button data-sx="reset">↺ Sab reset</button><span>Har badlaav turant lagta hai aur save rehta hai</span><button data-sx="close" class="pri">Theek hai</button></div>`}
+const toHex=c=>{if(/^#[0-9a-f]{6}$/i.test(c||''))return c;const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||'');return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#808080'};
+function stSet(k,v){S.st=S.st||{};if(v===''||v==null)delete S.st[k];else S.st[k]=v;saveS();applySt()}
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#stDlg'))return;if(t.type==='color'){if(t.dataset.cc){S.cc[t.dataset.cc]=t.value;saveS();applySt();try{applyCC()}catch(x){}}else if(t.dataset.sk)stSet(t.dataset.sk,t.value)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#stDlg'))return;
+  if(t.dataset.tpl!=null){const v=t.value;if(v==='tvd'){S.th='dark';S.st={bg:'#131722',txt:'#d1d4dc',vgC:'#1e222d',hgC:'#1e222d',psC:'#2a2e39',chC:'#9598a1'};S.cc.up='#26a69a';S.cc.dn='#ef5350'}
+    else if(v==='tvl'){S.th='light';S.st={bg:'#ffffff',txt:'#131722',vgC:'#f0f3fa',hgC:'#f0f3fa',psC:'#e0e3eb',chC:'#9598a1'};S.cc.up='#089981';S.cc.dn='#f23645'}else if(v==='def'){S.st={}}
+    if(v){saveS();chart();setTimeout(()=>stDlg(stDlgTab()),50)}return}
+  const k=t.dataset.sk;if(!k)return;
+  if(k==='_ct'){S.ct=t.value;S.ha=S.ct==='ha'?1:0;saveS();chart();setTimeout(()=>stDlg(stDlgTab()),50);return}
+  if(t.type==='color')return;const v=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?(isFinite(+t.value)?+t.value:''):t.value;stSet(k,v);if(k==='bgT')stDlg(stDlgTab())});
+const stDlgTab=()=>($('stDlg')||{dataset:{}}).dataset.tab||'sym';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stt],[data-sx],[data-sr],[data-cp],[data-sto]');if(!b)return;
+  if(b.dataset.sto!=null){stDlg();return}
+  if(b.dataset.stt){stDlg(b.dataset.stt);return}
+  if(b.dataset.sr){stSet(b.dataset.sr,'');stDlg(stDlgTab());return}
+  if(b.dataset.cp){const [u,dn]=b.dataset.cp.split('|');S.cc.up=u;S.cc.dn=dn;['bU','bD','wU','wD'].forEach(k=>{if(S.st)delete S.st[k]});saveS();applySt();try{applyCC()}catch(x){}stDlg(stDlgTab());return}
+  if(b.dataset.sx==='close'){$('stDlg').remove();return}
+  if(b.dataset.sx==='reset'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Pakka? dobara dabao';return}S.st={};saveS();applySt();stDlg(stDlgTab())}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg').remove()});
+
 try{window.TD={get cells(){return cells},get S(){return S},get DM(){return DM},get DR(){return DR},bump(){ver++}}}catch(e){}
 function legRender(){hdrSes();const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
   el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span>${k==='combo'?'<button data-cbs title="Settings / values">⚙</button>':''}<button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
@@ -1164,11 +1266,9 @@ function askText(r,pt,p){
   DM=null;tools();
 }
 function lw(bd,tfc,rec,id){
-  const LTH=S.th==='light',ch=LightweightCharts.createChart(bd,{autoSize:true,layout:{background:{color:LTH?'#ffffff':'#0b0d10'},textColor:LTH?'#222222':'#c9ccd1',fontSize:12},
-    grid:{vertLines:{color:LTH?'#eef0f3':'#181b20'},horzLines:{color:LTH?'#eef0f3':'#181b20'}},timeScale:{timeVisible:true,secondsVisible:false,borderColor:LTH?'#c9ccd1':'#262a31'},
-    rightPriceScale:{borderColor:LTH?'#c9ccd1':'#262a31'},crosshair:{mode:0}});
-  const se=S.ct==='bar'?ch.addBarSeries({upColor:ccU(),downColor:ccD(true),thinBars:false}):S.ct==='line'?ch.addLineSeries({color:ccU(),lineWidth:2})
-    :ch.addCandlestickSeries(ccOpts());
+  const ch=LightweightCharts.createChart(bd,{autoSize:true,...chartOpts({tf:tfc})});
+  const se=S.ct==='bar'?ch.addBarSeries({thinBars:false,...seOpts()}):S.ct==='line'?ch.addLineSeries({lineWidth:2,...seOpts()})
+    :ch.addCandlestickSeries(seOpts());
   let vs=null;if(S.vol){vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
     ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');bd.appendChild(svg);
@@ -1176,6 +1276,7 @@ function lw(bd,tfc,rec,id){
   const ohlc=document.createElement('div');ohlc.className='ohlc';bd.appendChild(ohlc);rec.ohlc=ohlc;
   const leg=document.createElement('div');leg.className='leg';bd.appendChild(leg);if(vs)try{vs.applyOptions({visible:!S.hid.vol})}catch(e){}
   Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});
+  ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');
   tb.onclick=e=>{const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
     if(g){const w=g.parentElement,op=w.classList.contains('open');document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'));if(!op)w.classList.add('open');return}
     if(d){DM=DM===d.dataset.d?null:d.dataset.d;DS=null;cells.forEach(c=>{c.pts=[];c.tmp=null});const tg=d.closest('.tg');if(tg)tg.classList.remove('open');tools();ver++;return}
@@ -1343,7 +1444,7 @@ function chart(){
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
   $('tv').className='l'+S.lay+(S.th==='light'?' light':'');
-  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span><span class="hses"></span><select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc) — header par double-click bhi">⤢ Max</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
+  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span><span class="hses"></span><select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-sto title="Chart Settings (rang, font, time, watermark…)">⚙</button><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc) — header par double-click bhi">⤢ Max</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
   [...$('tv').querySelectorAll('.cell')].forEach((c,i)=>{const bd=c.querySelector('.bd'),rec={msg:c.querySelector('.msg'),cd:c.querySelector('.cd')};cells.push(rec);
     if(own)lw(bd,S.tfs[i],rec,id);else iframe(bd,S.tfs[i])});
   $('lvNote').textContent=own?'Levels Binance BTC/USDT data se auto-calculate hote hain (din/hafta/mahina UTC ke hisaab se = 5:30 AM IST se).':
