@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -65,6 +65,8 @@ header h1 b{color:var(--acc)}
 body.noscroll{overflow:hidden}
 .ov text{paint-order:stroke;stroke:#0b0d10;stroke-width:3.5px;stroke-linejoin:round;font-weight:700;letter-spacing:.01em}
 .ov text.nb{stroke:none}
+#tv.light .ov text{stroke:#ffffff}
+#tv.light .cell{background:#fff}
 .ov{position:absolute;top:0;left:0;pointer-events:none;z-index:2;overflow:hidden}
 .cell .msg{position:absolute;inset:auto 8px 8px 8px;font-size:12px;color:var(--mut);z-index:3;pointer-events:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -509,7 +511,7 @@ $('sLv').onchange=e=>{const k=e.target.dataset.k;if(!k)return;S.lv=e.target.chec
 function iframe(bd,tfc){
   const st=tvStudies().map(encodeURIComponent).join('%1F');
   const src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(cur)+'&interval='+encodeURIComponent(tfc)
-    +'&theme=dark&style='+({c:1,ha:8,bar:0,line:2}[S.ct])+'&timezone=Asia%2FKolkata&locale=in&withdateranges=1&allow_symbol_change=1&hide_side_toolbar=0&studies='+st;
+    +'&theme='+(S.th==='light'?'light':'dark')+'&style='+({c:1,ha:8,bar:0,line:2}[S.ct])+'&timezone=Asia%2FKolkata&locale=in&withdateranges=1&allow_symbol_change=1&hide_side_toolbar=0&studies='+st;
   bd.innerHTML='<iframe title="TradingView chart" src="'+src+'" style="width:100%;height:100%;border:0" allowfullscreen></iframe>';
 }
 /* ---- own chart: drawings + order blocks ---- */
@@ -641,13 +643,14 @@ function paint(r){
   {const e=S.mp.on&&mpExp();if(e&&MP.by[e]){const v=MP.by[e].mp,yv=y(v),lc=r.data[r.data.length-1].close,pc=((v-lc)/lc*100).toFixed(2);
     if(yv!=null&&yv>=4&&yv<=H-34){const q=MP.by[e];o+=`<text x="48" y="${yv-5}" fill="#ffd166" font-size="12">Max Pain ${pf(v)} · Call ${fv(q.cmp)} / Put ${fv(q.pmp)} · PCR ${q.c?(q.p/q.c).toFixed(2):'—'}</text>`}
     if(yv!=null&&(yv<4||yv>H-34)){const up=yv<4,yy=up?16:H-40,t=(up?'▲':'▼')+' Max Pain '+pf(v)+' ('+(pc>0?'+':'')+pc+'%)',bw=t.length*6.6+12;
-      o+=`<rect x="${R-bw-4}" y="${yy-12}" width="${bw}" height="18" rx="3" fill="#ffd166"/><text x="${R-bw/2-4}" y="${yy+1}" class="nb" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`}}}
+      o+=`<rect class="nb" x="${R-bw-4}" y="${yy-12}" width="${bw}" height="18" rx="3" fill="#ffd166"/><text x="${R-bw/2-4}" y="${yy+1}" class="nb" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`}}}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
   {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round((r.tf&&MONTF[r.tf]?(()=>{let e=bktEnd(r.tf,lb.time);while(e<=nw)e=bktEnd(r.tf,e);return e})():lb.time+r.sec*Math.max(1,Math.ceil((nw-lb.time+.001)/r.sec)))-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
     const txt=(hh?(hh>=24?Math.floor(hh/24)+'d '+p2(hh%24):hh)+':':'')+p2(mm)+':'+p2(ss),yc=y(lb.close),col=lb.close>=lb.open?ccU():ccD(true),bw=txt.length*7+14;
     if(yc!=null)o+=`<rect x="${R-bw-2}" y="${yc+12}" width="${bw}" height="18" rx="3" fill="${col}"/><text x="${R-bw/2-2}" y="${yc+25}" class="nb" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${txt}</text>`;
     if(r.cd)r.cd.textContent='⏱ '+txt+' baaki';}
+  if(S.th==='light')o=lightSVG(o);
   r.svg.setAttribute('width',Math.max(0,R));r.svg.setAttribute('height',H);r.svg.innerHTML=o;
 }
 function tbHTML(){
@@ -705,19 +708,23 @@ function ctxMenu(r,e){
     if(k==='hide'){S.hide=S.hide?0:1;saveS();tools();ver++}
     if(k==='clr'){DR=[];DS=null;saveDR();dprop()}};
 }
+/* ---- chart theme ---- */
+if(!S.th2){S.th='light';S.th2=1;S.cc={up:'#0d47a1',dn:'#000000',ol:0};saveS()}
+const LTMAP={'#e9eaec':'#111111','#c9ccd1':'#333333','#ffd166':'#a66f00','#8b919a':'#555555','#ffffff':'#111111','#fff':'#111111','#ff8a8a':'#c62828','#f6c343':'#9a7400','#7fd1ff':'#0277bd','#e2c9ff':'#7b1fa2','#ffc27a':'#c75000','#5a616b':'#9aa0a6','#2a2f37':'#d5d9de','#3a3f47':'#c0c4c9','#0b0d10':'#ffffff','#c08bff':'#7e3ff2','#9b8cff':'#5e48d6','#ff9f43':'#d35400','#4da3ff':'#1565c0','#ff6b8b':'#d81b60','#16c784':'#0a8f5a'};
+const lightSVG=o=>o.replace(/<(text|line|rect|polygon|circle|ellipse)\b[^>]*>/g,t=>t.includes('class="nb"')?t:t.replace(/(fill|stroke)="(#[0-9a-fA-F]{3,6})"/g,(m,a,c)=>a+'="'+(LTMAP[c.toLowerCase()]||c)+'"'));
 /* ---- candle colours ---- */
 if(!S.cc){S.cc={up:'#2962ff',dn:'#000000',ol:1};saveS()}
 const isDark=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)<60};
-const ccU=()=>S.cc.up,ccD=vis=>vis&&isDark(S.cc.dn)?'#9aa0a6':S.cc.dn;
-const ccOpts=()=>{const o=S.cc.ol||isDark(S.cc.dn)||isDark(S.cc.up);return{upColor:S.cc.up,downColor:S.cc.dn,borderVisible:!!o,
-  borderUpColor:isDark(S.cc.up)?'#9aa0a6':S.cc.up,borderDownColor:isDark(S.cc.dn)?'#9aa0a6':S.cc.dn,wickUpColor:isDark(S.cc.up)?'#9aa0a6':S.cc.up,wickDownColor:isDark(S.cc.dn)?'#9aa0a6':S.cc.dn}};
-const CCP=[['Blue / Black','#2962ff','#000000'],['Green / Red','#16c784','#ea3943'],['TradingView','#26a69a','#ef5350'],['Blue / Red','#2962ff','#ef5350'],['White / Black','#ffffff','#000000']];
+const DK=()=>S.th!=='light',ccU=()=>S.cc.up,ccD=vis=>vis&&DK()&&isDark(S.cc.dn)?'#9aa0a6':S.cc.dn;
+const ccOpts=()=>{const g=c=>DK()&&isDark(c)?'#9aa0a6':c,o=S.cc.ol||(DK()&&(isDark(S.cc.dn)||isDark(S.cc.up)));return{upColor:S.cc.up,downColor:S.cc.dn,borderVisible:!!o,
+  borderUpColor:g(S.cc.up),borderDownColor:g(S.cc.dn),wickUpColor:g(S.cc.up),wickDownColor:g(S.cc.dn)}};
+const CCP=[['Dark Blue / Black','#0d47a1','#000000'],['Blue / Black','#2962ff','#000000'],['Green / Red','#16c784','#ea3943'],['TradingView','#26a69a','#ef5350'],['Blue / Red','#2962ff','#ef5350'],['White / Black','#ffffff','#000000']];
 function ccPanel(){
-  $('sCc').innerHTML=`<div class="ccr"><label class="pp">Badhti (up)<input type="color" id="ccUp" value="${S.cc.up}"></label><label class="pp">Girti (down)<input type="color" id="ccDn" value="${S.cc.dn}"></label>
+  $('sCc').innerHTML=`<p class="sl">Chart ka background</p><div class="seg">${[['light','⬜ White'],['dark','⬛ Dark']].map(([v,t])=>`<button data-th="${v}" class="${(S.th||'dark')===v?'on':''}">${t}</button>`).join('')}</div><div class="ccr"><label class="pp">Badhti (up)<input type="color" id="ccUp" value="${S.cc.up}"></label><label class="pp">Girti (down)<input type="color" id="ccDn" value="${S.cc.dn}"></label>
     <label class="pp"><input type="checkbox" id="ccOl"${S.cc.ol?' checked':''}> Border</label></div><div class="seg">${CCP.map(([n,u,d],i)=>`<button data-cp="${i}" class="${S.cc.up===u&&S.cc.dn===d?'on':''}"><i class="cdot" style="background:${u}"></i><i class="cdot" style="background:${d};outline:1px solid #9aa0a6"></i>${n}</button>`).join('')}</div>`;
 }
 $('sCc').addEventListener('change',e=>{const t=e.target;if(t.id==='ccUp')S.cc.up=t.value;if(t.id==='ccDn')S.cc.dn=t.value;if(t.id==='ccOl')S.cc.ol=t.checked?1:0;saveS();ccPanel();chart()});
-$('sCc').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const p=CCP[+b.dataset.cp];S.cc.up=p[1];S.cc.dn=p[2];saveS();ccPanel();chart()});
+$('sCc').addEventListener('click',e=>{const th=e.target.closest('[data-th]');if(th){S.th=th.dataset.th;saveS();ccPanel();chart();return}const b=e.target.closest('[data-cp]');if(!b)return;const p=CCP[+b.dataset.cp];S.cc.up=p[1];S.cc.dn=p[2];saveS();ccPanel();chart()});
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{
     tb.querySelectorAll('[data-g]').forEach(b=>{b.classList.toggle('on',!!DM&&TOOLS[DM][0]===b.dataset.g);if(DM&&TOOLS[DM][0]===b.dataset.g)b.textContent=TOOLS[DM][2];else b.textContent=GROUPS.find(g=>g[0]===b.dataset.g)[1]});
@@ -737,9 +744,9 @@ function askText(r,pt,p){
   DM=null;tools();
 }
 function lw(bd,tfc,rec,id){
-  const ch=LightweightCharts.createChart(bd,{autoSize:true,layout:{background:{color:'#0b0d10'},textColor:'#c9ccd1',fontSize:12},
-    grid:{vertLines:{color:'#181b20'},horzLines:{color:'#181b20'}},timeScale:{timeVisible:true,secondsVisible:false,borderColor:'#262a31'},
-    rightPriceScale:{borderColor:'#262a31'},crosshair:{mode:0}});
+  const LTH=S.th==='light',ch=LightweightCharts.createChart(bd,{autoSize:true,layout:{background:{color:LTH?'#ffffff':'#0b0d10'},textColor:LTH?'#222222':'#c9ccd1',fontSize:12},
+    grid:{vertLines:{color:LTH?'#eef0f3':'#181b20'},horzLines:{color:LTH?'#eef0f3':'#181b20'}},timeScale:{timeVisible:true,secondsVisible:false,borderColor:LTH?'#c9ccd1':'#262a31'},
+    rightPriceScale:{borderColor:LTH?'#c9ccd1':'#262a31'},crosshair:{mode:0}});
   const se=S.ct==='bar'?ch.addBarSeries({upColor:ccU(),downColor:ccD(true),thinBars:false}):S.ct==='line'?ch.addLineSeries({color:ccU(),lineWidth:2})
     :ch.addCandlestickSeries(ccOpts());
   let vs=null;if(S.vol){vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
@@ -881,7 +888,7 @@ function mpPanel(){
 function drawLv(){
   cells.forEach(r=>{if(!r.ch)return;r.lines.forEach(l=>r.se.removePriceLine(l));
     r.lines=LV.filter(([k])=>S.lv.includes(k)&&LVL[k]!=null).map(([k,,c])=>r.se.createPriceLine({price:LVL[k],color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:k}));
-    const e=mpExp();if(S.mp.on&&e&&MP.by[e])r.lines.push(r.se.createPriceLine({price:MP.by[e].mp,color:'#ffd166',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Max Pain '+e+' ('+((S.mp.src||'delta')==='delta'?'Delta':'Deribit')+')'}));
+    const e=mpExp();if(S.mp.on&&e&&MP.by[e])r.lines.push(r.se.createPriceLine({price:MP.by[e].mp,color:S.th==='light'?'#a66f00':'#ffd166',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Max Pain '+e+' ('+((S.mp.src||'delta')==='delta'?'Delta':'Deribit')+')'}));
     if(S.mp.walls&&e&&MP.by[e]){const v=MP.by[e];r.lines.push(r.se.createPriceLine({price:v.cw,color:'#ea3943',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Call wall '+fv(v.cwo)}),r.se.createPriceLine({price:v.pw,color:'#16c784',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Put wall '+fv(v.pwo)}))}});
 }
 function chart(){
@@ -889,7 +896,7 @@ function chart(){
   $('sym').value=cur;$('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(cur);
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
-  $('tv').className='l'+S.lay;
+  $('tv').className='l'+S.lay+(S.th==='light'?' light':'');
   $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span>${S.ct!=='c'?' · '+ctLbl():''}<select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc)">⤢ Maximise</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
   [...$('tv').querySelectorAll('.cell')].forEach((c,i)=>{const bd=c.querySelector('.bd'),rec={msg:c.querySelector('.msg'),cd:c.querySelector('.cd')};cells.push(rec);
     if(own)lw(bd,S.tfs[i],rec,id);else iframe(bd,S.tfs[i])});
