@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.3.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -765,6 +765,7 @@ function paint(r){
   if(r.bbF&&r.bbF[0]&&!S.hid.bb){try{const [U,Lo]=r.bbF,lr2=r.ch.timeScale().getVisibleLogicalRange(),f=Math.max(0,Math.floor(lr2?lr2.from:0)-1),t=Math.min(U.length-1,Math.ceil(lr2?lr2.to:U.length)+1),up=[],dn=[];
     for(let i=f;i<=t;i++){if(U[i].value==null||Lo[i].value==null)continue;const xx=t2x(r,U[i].time),a=y(U[i].value),b=y(Lo[i].value);if(xx==null||a==null||b==null)continue;up.push(xx+','+a);dn.unshift(xx+','+b)}
     if(up.length>1)o+=`<polygon class="nb" points="${up.join(' ')} ${dn.join(' ')}" fill="${hexA(S.ind.bbFC||'#2196f3',S.th==='light'?.08:.1)}"/>`}catch(e){}}
+  try{o+=tlSVG(r,R,H)}catch(e){console.warn('tlSVG',e)}
   try{o+=comboSVG(r,R,H)}catch(e){console.warn('comboSVG',e)}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
@@ -870,12 +871,12 @@ function legItems(){const I=S.ind,a=[];
   I.ema.forEach(([on,n,c],i)=>{if(on)a.push(['ema'+i,'EMA '+n,c])});if(I.sma[0])a.push(['sma','SMA '+I.sma[1],I.sma[2]]);if(I.vwap)a.push(['vwap','VWAP',I.vwapC||'#e2c9ff']);
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#2962ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
   if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
-  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);
+  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.tl&&S.tl.on)a.push(['tl','Auto Trend Channel','#16c784']);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
   +`<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6" title="Day break line on/off">Day</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec" title="Session High/Low on/off">H/L</button>`}
-function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips()+`<span class="hsep"></span><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
+function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips()+`<span class="hsep"></span><button data-tlt class="${S.tl&&S.tl.on?'on':''}" style="--c:#16c784" title="Auto Trend Channel (2-3 swing) ON/OFF — settings ⚙ Chart Settings → 📐 Trend">📐 Trend</button><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
 function showOHLC(r,t){
   const raw=r.raw;if(!raw||!raw.length||!r.ohlc)return;let i=raw.length-1;
   if(t!=null){let lo=0,hi=raw.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(raw[m].time<=t)lo=m;else hi=m-1}i=lo}
@@ -1202,7 +1203,7 @@ function applySt(){const tv=$('tv');if(tv)tv.classList.toggle('light',S.th==='li
     if(r.ohlc){r.ohlc.style.display=+stG('ohlc')?'':'none';r.ohlc.style.fontSize=stG('sfs')+'px';r.ohlc.classList.toggle('nochg',!+stG('chg'));r.ohlc.classList.toggle('novol',!+stG('vol'))}
     if(r.leg)r.leg.style.display=+stG('leg')?'':'none';if(r.svg)r.svg.style.fontFamily=stG('ff');r._bcK=null});
   document.documentElement.style.setProperty('--cff',stG('ff'));ver++;cells.forEach(r=>{if(r.cb)cbBarCol(r)})}
-const STT=[['sym','🕯 Symbol'],['st','📋 Status line'],['sc','📏 Scales'],['cv','🎨 Canvas'],['tm','🕐 Time'],['wm','💧 Watermark']];
+const STT=[['tl','📐 Trend'],['sym','🕯 Symbol'],['st','📋 Status line'],['sc','📏 Scales'],['cv','🎨 Canvas'],['tm','🕐 Time'],['wm','💧 Watermark']];
 const DLGP={};
 function dragDlg(d){if(d._drg)return;d._drg=1;const p=DLGP[d.id];if(p){d.style.left=p.l+'px';d.style.top=p.t+'px';d.style.transform='none'}
   d.addEventListener('pointerdown',e=>{const h=e.target.closest('.cbh');if(!h||e.target.closest('button,select,input,label,a'))return;e.preventDefault();
@@ -1233,6 +1234,13 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +H('Crosshair')+Sel('chM','Mode',[[0,'Normal'],[1,'Magnet (candle par chipke)'],[2,'Chhupa do']])+C('chC','Rang','#758696')+Sel('chS','Style',LS)+N('chW','Width',1,4)+B('chL','Axis par label'),
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
       +`<p class="hint">Time zone sirf dikhne wala time badalta hai — candles wahi rehti hain.</p>`,
+    tl:H('Auto Trend Channel')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tlk="on"${S.tl.on?' checked':''}></label>`
+      +`<label class="sr"><span>Swing ki takat (dono taraf kitni candle)</span><select data-tlk="len">${[[3,'3 — chhote swing'],[5,'5 — normal'],[8,'8 — bade swing'],[13,'13 — bahut bade']].map(([v,t])=>`<option value="${v}"${+tlG('len')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>Kitne swing jode</span><select data-tlk="max">${[[2,'2 swing'],[3,'3 swing']].map(([v,t])=>`<option value="${v}"${+tlG('max')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>Uptrend ka rang</span><input type="color" data-tlk="cU" value="${tlG('cU')}"></label><label class="sr"><span>Downtrend ka rang</span><input type="color" data-tlk="cD" value="${tlG('cD')}"></label>`
+      +`<label class="sr"><span>Aage kitni candle tak line</span><input type="number" data-tlk="ext" min="0" max="200" value="${tlG('ext')}"></label>`
+      +`<label class="sr"><span>Channel ke beech halka rang</span><input type="checkbox" data-tlk="fill"${+tlG('fill')?' checked':''}></label><label class="sr"><span>Swing points (1, 2, 3) dikhao</span><input type="checkbox" data-tlk="dots"${+tlG('dots')?' checked':''}></label>`
+      +`<p class="hint">Har timeframe par us chart ki candles se apne aap banta hai. Uptrend mein neeche ke swing low (support) jodta hai, downtrend mein upar ke swing high (resistance); doosri line uske parallel sabse door wale high/low se.</p>`,
     wm:H('Watermark')+B('wm','Watermark dikhao')+Tx('wmT','Text (khaali = symbol + TF)','BTCUSD · 1m')+C('wmC','Rang',S.th==='light'?'#dddddd':'#2a2e36')+N('wmS','Font size',12,160)
       +Sel('wmH','Left / Right',[['left','Left'],['center','Beech'],['right','Right']])+Sel('wmV','Upar / Neeche',[['top','Upar'],['center','Beech'],['bottom','Neeche']])};
   d.innerHTML=`<div class="cbh"><b>▦ Chart Settings</b><select data-tpl><option value="">Template…</option><option value="tvd">TradingView Dark</option><option value="tvl">TradingView Light</option><option value="def">App default</option></select><button data-sx="close">✕</button></div>
@@ -1262,6 +1270,45 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.sx==='close'){$('stDlg').remove();return}
   if(b.dataset.sx==='reset'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Pakka? dobara dabao';return}S.st={};saveS();applySt();stDlg(stDlgTab())}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg').remove()});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.tlk||!t.closest('#stDlg'))return;const k=t.dataset.tlk;if(ev==='input'&&t.type!=='color')return;
+  S.tl[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='color'?t.value:+t.value;if(k==='on'&&S.tl.on)delete S.hid.tl;cells.forEach(r=>r._tlK=null);saveS();ver++;hdrSes();legRender()}));
+
+/* ════════ Auto Trend Channel (2-3 swing) ════════ */
+if(!S.tl)S.tl={on:1};
+const TL0={len:5,max:3,cU:'#16c784',cD:'#ea3943',ext:20,fill:1,dots:1};
+const tlG=k=>{const v=S.tl[k];return v==null||v===''?TL0[k]:v};
+function tlCalc(B){
+  const n=B.length,L=+tlG('len'),mx=Math.max(2,Math.min(3,+tlG('max')));if(n<L*4+10)return null;
+  const atr=cbA.atr(B,14),a=atr[n-1]||(B[n-1].high-B[n-1].low)||1,tol=a*.35,PH=[],PL=[];
+  for(let i=L;i<n-L;i++){let h=true,l=true;for(let k=1;k<=L;k++){if(B[i-k].high>=B[i].high||B[i+k].high>B[i].high)h=false;if(B[i-k].low<=B[i].low||B[i+k].low<B[i].low)l=false}
+    if(h)PH.push({i,p:B[i].high});if(l)PL.push({i,p:B[i].low})}
+  const best=(P,sup)=>{const pp=P.slice(-mx-1);if(pp.length<2)return null;let bst=null;
+    for(let x=0;x<pp.length;x++)for(let z=x+1;z<pp.length;z++){const A=pp[x],Z=pp[z],m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);
+      const used=pp.filter(q=>q.i>=A.i&&Math.abs(q.p-ln(q.i))<=tol);if(used.length>mx)used.splice(0,used.length-mx);
+      let vio=0;for(let i=A.i+1;i<n;i++){const c=B[i].close;if(sup?c<ln(i)-tol:c>ln(i)+tol)vio++}
+      const brk=vio>0&&(sup?B[n-1].close<ln(n-1)-tol:B[n-1].close>ln(n-1)+tol);const v2=brk?Math.max(0,vio-L):vio;
+      const sc=used.length*100-v2*15+Z.i*.5+(z===pp.length-1?30:0);if(v2>3)continue;
+      if(!bst||sc>bst.sc)bst={A,Z,m,ln,used,sc,sup,brk}}return bst};
+  const sp=best(PL,true),rs=best(PH,false);if(!sp&&!rs)return null;
+  const hl=PL.length>1&&PL[PL.length-1].p>PL[PL.length-2].p,lh=PH.length>1&&PH[PH.length-1].p<PH[PH.length-2].p;
+  let base=null;if(sp&&rs){base=hl&&!lh?sp:lh&&!hl?rs:(sp.m>0&&rs.m>0?sp:sp.m<0&&rs.m<0?rs:(sp.sc>=rs.sc?sp:rs))}else base=sp||rs;
+  let off=0;for(let i=base.A.i;i<n;i++){const d=base.sup?B[i].high-base.ln(i):B[i].low-base.ln(i);if(base.sup?d>off:d<off)off=d}
+  const up=base.m>0,dir=Math.abs(base.m)*20<a*.25?0:up?1:-1,last=B[n-1].close,lo=Math.min(base.ln(n-1),base.ln(n-1)+off),hi=Math.max(base.ln(n-1),base.ln(n-1)+off);
+  return{...base,off,dir,brk:last<lo-tol?-1:last>hi+tol?1:0,lo,hi}}
+function tlSVG(r,R,H){if(!S.tl.on||S.hid.tl||!r.raw)return'';const B=r.raw,n=B.length,k=n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('max');
+  if(r._tlK!==k){r._tlK=k;try{r.tl=tlCalc(B)}catch(e){r.tl=null}}const T=r.tl;if(!T)return'';
+  const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec),e=n-1+(+tlG('ext')),c=T.dir>0?tlG('cU'):T.dir<0?tlG('cD'):'#f6c343';
+  const x0=x(T.A.i),x1=x(e),a0=y(T.ln(T.A.i)),a1=y(T.ln(e)),b0=y(T.ln(T.A.i)+T.off),b1=y(T.ln(e)+T.off);if([x0,x1,a0,a1,b0,b1].some(v=>v==null||isNaN(v)))return'';
+  let o='';if(+tlG('fill'))o+=`<polygon points="${x0},${a0} ${x1},${a1} ${x1},${b1} ${x0},${b0}" fill="${hexA(c,.07)}"/>`;
+  const mid0=(a0+b0)/2,mid1=(a1+b1)/2;
+  o+=`<line x1="${x0}" y1="${a0}" x2="${x1}" y2="${a1}" stroke="${c}" stroke-width="2.4"/><line x1="${x0}" y1="${b0}" x2="${x1}" y2="${b1}" stroke="${c}" stroke-width="1.6" stroke-dasharray="7 4"/><line x1="${x0}" y1="${mid0}" x2="${x1}" y2="${mid1}" stroke="${hexA(c,.45)}" stroke-width="1" stroke-dasharray="2 4"/>`;
+  if(+tlG('dots'))T.used.forEach((q,j)=>{const qx=x(q.i),qy=y(q.p);if(qx!=null&&qy!=null)o+=`<circle class="nb" cx="${qx}" cy="${qy}" r="5" fill="${c}" stroke="#fff" stroke-width="1.5"/><text class="nb" x="${qx}" y="${T.sup?qy+18:qy-9}" fill="${c}" font-size="11" font-weight="700" text-anchor="middle">${j+1}</text>`});
+  const nm=(T.dir>0?'📈 UPTREND':T.dir<0?'📉 DOWNTREND':'↔ SIDEWAYS')+' channel · '+T.used.length+' swing'+(T.brk?(T.brk<0?' · ⚠ NEECHE TOOTA':' · ⚠ UPAR TOOTA'):''),w=nm.length*6.6+14,lx=Math.min(R-w-4,x1-w),ly=Math.min(a1,b1)-22;
+  o+=`<rect class="nb" x="${lx}" y="${ly}" width="${w}" height="18" rx="3" fill="${T.brk?'#ff9800':c}"/><text class="nb" x="${lx+7}" y="${ly+13}" fill="#fff" font-size="11" font-weight="700">${nm}</text>`;
+  const tag=(v,t)=>{const yy=y(v);if(yy==null)return'';const s=t+' '+pf(v),ww=s.length*6.6+10;return`<rect class="nb" x="${R-ww-2}" y="${yy-9}" width="${ww}" height="17" rx="3" fill="${c}" opacity=".9"/><text class="nb" x="${R-ww+3}" y="${yy+4}" fill="#fff" font-size="11" font-weight="700">${s}</text>`};
+  const ua=T.ln(n-1),ub=ua+T.off;o+=tag(Math.max(ua,ub),'TL↑')+tag(Math.min(ua,ub),'TL↓');
+  return o}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tlt]');if(!b)return;S.tl.on=S.tl.on?0:1;if(S.tl.on)delete S.hid.tl;saveS();ver++;hdrSes();legRender()});
 
 try{window.TD={get cells(){return cells},get S(){return S},get DM(){return DM},get DR(){return DR},bump(){ver++}}}catch(e){}
 function legRender(){hdrSes();setTimeout(()=>cells.forEach(r=>{if(r.raw&&r.ohlc&&!r.hov)try{showOHLC(r,null)}catch(e){}}),0);const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
@@ -1271,7 +1318,7 @@ function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
   const I=S.ind;delete S.hid[k];
   if(/^ema\d$/.test(k))I.ema[+k[3]][0]=0;else if(k==='sma')I.sma[0]=0;else if(k==='vwap')I.vwap=0;else if(k==='bb')I.bb[0]=0;else if(k==='st')I.st[0]=0;else if(k==='osc')I.osc='none';
-  else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
+  else if(k==='tl'){S.tl.on=0;saveS();ver++;legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
   saveS();cells.forEach(indApply);panel();obPanel();mpPanel();ver++;legRender()}
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{
