@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -121,7 +121,7 @@ body.noscroll{overflow:hidden}
 
 .sidecol details{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .sidecol summary{cursor:pointer;font-size:13px;color:var(--ink);font-weight:500;padding:4px 0 8px}
-#wl .gh{font-size:11px;color:var(--mut);padding:10px 2px 4px;letter-spacing:.02em}
+#wl .gh{cursor:pointer;user-select:none;font-size:11px;color:var(--mut);padding:10px 2px 4px;letter-spacing:.02em}
 #wl .wr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 #wl .wr:hover{background:#1e2228}
 #wl .wr.on{border-color:var(--acc);background:rgba(255,79,0,.08)}
@@ -171,6 +171,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
         <div class="bar"><input id="wlIn" list="wlSug" placeholder="Stock ka naam likho, jaise TCS ya RELIANCE → +" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
         <div id="wl"></div>
+        <div class="seg" style="margin-top:8px"><button id="wlN50">+ Nifty 50 sab</button><button id="wlCry">+ Top 50 crypto</button><button id="wlClp">Sab group band/khol</button></div>
         <datalist id="wlSug"></datalist>
         <p class="hint"><b>Stock add kaise karein:</b> upar box mein naam likho (jaise <b>TCS</b>, <b>INFY</b>, <b>TATAMOTORS</b>) → list se chuno ya <b>+</b> dabao. Sirf naam likhoge to apne aap <b>BSE:</b> lag jaata hai (free chart par BSE zyada chalta hai). Exchange khud chuno to aise likho: NSE:TCS, MCX:CRUDEOIL1!, BINANCE:ETHUSDT. Hatane ke liye ✎ Edit.</p></div></details>
       <details class="fd" data-f="news"><summary><span class="fi">📰</span>News & Calendar<em id="fNews"></em><em id="fCal" style="margin-left:6px"></em></summary><div class="fb">
@@ -945,19 +946,31 @@ layRender();
 /* ---- watchlist ---- */
 let ED=false,wl=get('td_wl',['BSE:SENSEX','NSE:NIFTY','NSE:BANKNIFTY','BSE:RELIANCE','BSE:HDFCBANK','BSE:TCS','BSE:SBIN','BSE:INFY']),PX={};
 if(!get('td_wl2',0)){['MCX:GOLD1!','MCX:GOLDM1!','OANDA:XAUUSD','BINANCE:BTCUSDT','BITSTAMP:BTCUSD'].forEach(s=>{if(!wl.includes(s))wl.push(s)});put('td_wl',wl);put('td_wl2',1)}
-const GRP=['Index','Stocks','Gold / Commodity','Crypto'];
-const grp=s=>isCrypto(s)?'Crypto':/GOLD|XAU|SILVER|XAG|CRUDE/.test(s)?'Gold / Commodity':/SENSEX|NIFTY/.test(s)?'Index':'Stocks';
+const N50=['ADANIENT','ADANIPORTS','APOLLOHOSP','ASIANPAINT','AXISBANK','BSE','BAJAJ-AUTO','BAJFINANCE','BAJAJFINSV','BEL','BHARTIARTL','CIPLA','COALINDIA','DRREDDY','EICHERMOT','ETERNAL','GRASIM','HCLTECH','HDFCBANK','HDFCLIFE','HINDALCO','HINDUNILVR','ICICIBANK','ITC','INFY','INDIGO','JSWSTEEL','JIOFIN','KOTAKBANK','LT','M&M','MARUTI','MAXHEALTH','NTPC','NESTLEIND','ONGC','POWERGRID','RELIANCE','SBILIFE','SHRIRAMFIN','SBIN','SUNPHARMA','TCS','TATACONSUM','TMPV','TATASTEEL','TECHM','TITAN','TRENT','ULTRACEMCO'];
+const tvSym=x=>(x==='BSE'?'NSE:':'BSE:')+x.replace(/[&-]/g,'_');
+const N50S=new Set(N50.map(tvSym));
+const GRP=['Index','Nifty 50','Stocks','Gold / Commodity','Crypto'];
+const grp=s=>isCrypto(s)?'Crypto':/GOLD|XAU|SILVER|XAG|CRUDE/.test(s)?'Gold / Commodity':/SENSEX|NIFTY/.test(s)?'Index':N50S.has(s)?'Nifty 50':'Stocks';
+let WLC=get('td_wlc',{});
+const STABLE=/^(USDC|FDUSD|TUSD|DAI|USDP|BUSD|EUR|AEUR|EURI|USDE|USD1|PAXG|XUSD|BFUSD|RLUSD|USDS)USDT$/;
+async function topCrypto(n){for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/ticker/24hr');if(!r.ok)continue;const j=await r.json();
+  return j.filter(t=>t.symbol.endsWith('USDT')&&!STABLE.test(t.symbol)&&!/(UP|DOWN|BULL|BEAR)USDT$/.test(t.symbol)&&+t.count>0).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,n).map(t=>'BINANCE:'+t.symbol)}catch(e){}}return[]}
+function addMany(list){let n=0;list.forEach(x=>{if(!wl.includes(x)){wl.push(x);n++}});put('td_wl',wl);renderWL();return n}
+async function addTopCrypto(){const L=await topCrypto(50);const n=addMany(L);flash(L.length?n+' crypto token add hue (Binance volume ke hisaab se top 50)':'Crypto list load nahi hui, baad mein try karo');prices()}
+if(!get('td_wl3',0)){put('td_wl3',1);setTimeout(()=>{addMany(N50.map(tvSym));addTopCrypto()},1500)}
 function renderWL(){
   const q=$('wlIn').value.trim().toUpperCase(),L=wl.filter(s=>!q||s.includes(q));
   $('wlCount').textContent=wl.length+' scripts';
   $('wl').innerHTML=GRP.map(g=>{const it=L.filter(s=>grp(s)===g);if(!it.length)return'';
-    return`<div class="gh">${g} · ${it.length}</div>`+it.map(s=>{const [ex,nm]=s.includes(':')?s.split(':'):['',s],p=isCrypto(s)?PX[binSym(s)]:null;
+    if(WLC[g])return`<div class="gh" data-g="${g}">▸ ${g} · ${it.length}</div>`;
+    return`<div class="gh" data-g="${g}">▾ ${g} · ${it.length}</div>`+it.map(s=>{const [ex,nm]=s.includes(':')?s.split(':'):['',s],p=isCrypto(s)?PX[binSym(s)]:null;
       return`<div class="wr${s===cur?' on':''}" data-s="${esc(s)}" role="button" tabindex="0"><div class="wn"><b>${esc(nm)}</b><small>${esc(ex)}</small></div>`
         +`<div class="wp">${p?`${pf(p.p)}<small class="${p.c>=0?'up':'dn'}">${p.c>=0?'+':''}${p.c.toFixed(2)}%</small>`:'<small>chart dekho</small>'}</div>`
         .replace(/<div class="wp">[\s\S]*$/,m=>ED?`<div class="ed"><button data-mv="-1" data-s2="${esc(s)}" aria-label="Upar">▲</button><button data-mv="1" data-s2="${esc(s)}" aria-label="Neeche">▼</button><button class="rm" data-x="${esc(s)}">Hatao</button></div>`:m)+`</div>`}).join('')}).join('')
     ||'<p class="hint">Koi script nahi mili. Enter dabakar add karo.</p>';
 }
 $('wl').onclick=e=>{
+  const gh=e.target.closest('.gh[data-g]');if(gh){WLC[gh.dataset.g]=!WLC[gh.dataset.g];put('td_wlc',WLC);renderWL();return}
   const x=e.target.closest('[data-x]');
   if(x){if(!x.classList.contains('ok')){x.classList.add('ok');x.textContent='Pakka?';setTimeout(()=>{if(x.isConnected){x.classList.remove('ok');x.textContent='Hatao'}},3000);return}
     wl=wl.filter(s=>s!==x.dataset.x);put('td_wl',wl);renderWL();return}
@@ -968,13 +981,16 @@ $('wl').onclick=e=>{
 $('wlEd').onclick=()=>{ED=!ED;$('wlEd').classList.toggle('on',ED);$('wlEd').textContent=ED?'✓ Done':'✎ Edit';$('wl').classList.toggle('editing',ED);renderWL()};
 $('wl').onkeydown=e=>{const r=e.target.closest('.wr');if(r&&e.key==='Enter')load(r.dataset.s)};
 
-function addWL(){let v=$('wlIn').value.trim().toUpperCase().replace(/\s+/g,'');if(v&&!v.includes(':'))v=/USDT$|^BTC|^ETH/.test(v)?'BINANCE:'+v:'BSE:'+v;if(v&&!wl.includes(v)){wl.push(v);put('td_wl',wl)}$('wlIn').value='';renderWL()}
-$('wlSug').innerHTML=['RELIANCE','TCS','HDFCBANK','ICICIBANK','INFY','SBIN','BHARTIARTL','ITC','LT','KOTAKBANK','AXISBANK','HINDUNILVR','BAJFINANCE','MARUTI','TATAMOTORS','TATASTEEL','SUNPHARMA','WIPRO','HCLTECH','ADANIENT','ADANIPORTS','ONGC','NTPC','POWERGRID','COALINDIA','ULTRACEMCO','ASIANPAINT','TITAN','M&M','NESTLEIND','JSWSTEEL','HINDALCO','TECHM','DRREDDY','CIPLA','BAJAJ-AUTO','HEROMOTOCO','EICHERMOT','BPCL','IOC','ZOMATO','IRCTC','HAL','BEL','DMART','PIDILITIND','VEDL','PNB','BANKBARODA','YESBANK']
-  .map(x=>`<option value="BSE:${x}">`).join('')+['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','MCX:GOLD1!','MCX:SILVER1!','MCX:CRUDEOIL1!','BINANCE:ETHUSDT','BINANCE:SOLUSDT'].map(x=>`<option value="${x}">`).join('');
+function addWL(){let v=$('wlIn').value.trim().toUpperCase().replace(/\s+/g,'');if(v&&!v.includes(':'))v=/USDT$|^BTC|^ETH/.test(v)?'BINANCE:'+v:tvSym(v);if(v&&!wl.includes(v)){wl.push(v);put('td_wl',wl)}$('wlIn').value='';renderWL()}
+$('wlSug').innerHTML=[...N50.map(tvSym),'BSE:WIPRO','BSE:VEDL','BSE:PNB','BSE:BANKBARODA','BSE:IRCTC','BSE:HAL','BSE:DMART','BSE:TATAMOTORS','BSE:ADANIGREEN','BSE:LTIM','NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','MCX:GOLD1!','MCX:SILVER1!','MCX:CRUDEOIL1!','BINANCE:ETHUSDT','BINANCE:SOLUSDT'].map(x=>`<option value="${x}">`).join('');
+$('wlN50').onclick=()=>{const n=addMany(N50.map(tvSym));flash(n?n+' Nifty 50 stocks add hue':'Nifty 50 ke sab stocks pehle se hain')};
+$('wlCry').onclick=addTopCrypto;
+$('wlClp').onclick=()=>{const any=GRP.some(g=>!WLC[g]);GRP.forEach(g=>WLC[g]=any);put('td_wlc',WLC);renderWL()};
 $('wlAdd').onclick=addWL;$('wlIn').onkeydown=e=>{if(e.key==='Enter')addWL()};$('wlIn').oninput=renderWL;
 async function prices(){
   const syms=[...new Set(wl.filter(isCrypto).map(binSym))];if(!syms.length)return;
-  for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(syms)));
+  for(const h of HOSTS){try{let r=await fetch(h+'/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(syms)));
+    if(r.status===400){const ok=[];await Promise.all(syms.map(async x=>{try{const q=await fetch(h+'/api/v3/ticker/24hr?symbol='+x);if(q.ok){const t=await q.json();PX[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent};ok.push(x)}}catch(e){}}));renderWL();return}
     if(r.ok){(await r.json()).forEach(t=>PX[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent});renderWL();return}}catch(e){}}
 }
 prices();setInterval(prices,10000);
