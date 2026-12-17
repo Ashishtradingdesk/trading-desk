@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -192,7 +192,7 @@ body.noscroll{overflow:hidden}
     <div class="bar" id="quick">
       <button data-q="BSE:SENSEX">Sensex</button><button data-q="NSE:NIFTY">Nifty</button>
       <button data-q="MCX:GOLD1!">MCX Gold</button><button data-q="MCX:GOLDM1!">Gold Mini</button><button data-q="OANDA:XAUUSD">XAU/USD</button>
-      <button data-q="BINANCE:BTCUSDT">BTC/USDT</button><button data-q="BITSTAMP:BTCUSD">BTC/USD</button>
+      <button data-q="DELTA:BTCUSD">Delta BTC Perp</button><button data-q="BINANCE:BTCUSDT">BTC/USDT</button><button data-q="BITSTAMP:BTCUSD">BTC/USD</button>
     </div>
     <div class="bar">
       <input id="sym" placeholder="Symbol, jaise BSE:SENSEX ya BINANCE:BTCUSDT" aria-label="Symbol">
@@ -227,6 +227,7 @@ body.noscroll{overflow:hidden}
         <p class="sl">Layout (kitne chart)</p><div class="seg" id="sLay"></div>
         <p class="sl">Candle type</p><div class="seg" id="sHa"></div>
         <p class="sl">Candle ka rang</p><div id="sCc"></div>
+        <p class="sl">Delta Exchange volume ki unit</p><div class="seg" id="sVu"></div>
         <p class="sl">Volume bars (chart ke neeche)</p><div class="seg" id="sVol"></div>
         <p class="sl">BTC chart engine</p><div class="seg" id="sEng"></div>
         <p class="hint">Apna engine = levels + order blocks + 17 drawing tools. TradingView engine = TradingView ke 100+ drawing tools, par levels/OB nahi.</p></div></details>
@@ -386,6 +387,8 @@ const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['P
 let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:'',src:'delta'},ses:{asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1},vol:1},get('td_cs',{}));
 if(!S.ct)S.ct=S.ha?'ha':'c';
 if(!S.vp3){if(S.vp.mode==='vis')S.vp.mode='day';S.vp3=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
+if(!S.vu)S.vu='cont';
+if(!get('td_dl1',0)){put('td_dl1',1);try{const w0=get('td_wl',null);if(w0){['DELTA:ETHUSD','DELTA:BTCUSD'].forEach(x=>{if(!w0.includes(x))w0.unshift(x)});put('td_wl',w0)}}catch(e){}cur='DELTA:BTCUSD';put('td_sym',cur)}
 if(!S.ses)S.ses={asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1};
 if(!S.mp.src){S.mp.src='delta';S.mp.exp=''}
 if(S.mp.walls==null)S.mp.walls=1;
@@ -399,7 +402,18 @@ const binSym=s=>{const t=s.split(':').pop();return t.endsWith('USDT')?t:t.replac
 const tfRow=c=>TFS.find(t=>t[0]===c)||TFS[5],tfLbl=c=>tfRow(c)[1],tfBin=c=>tfRow(c)[2];
 const pf=v=>v==null?'—':(+v).toLocaleString('en-IN',{maximumFractionDigits:v<10?4:2});
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
+const isDelta=s=>/^DELTA:/.test(s||cur);
+const dSym=()=>cur.split(':')[1].replace(/\.P$/,'');
+const DSEC={'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'1d':86400,'1w':604800};
+async function deltaKl(iv,lim){
+  if(iv==='1M'){const d=await deltaKl('1d',Math.min(2000,lim*31+5)),o=[];d.forEach(b=>{const t=bkt('1M',b.time),l=o[o.length-1];if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else o.push({...b,time:t})});return o.slice(-lim)}
+  const sec=DSEC[iv]||900,end=Math.floor(Date.now()/1000)+sec,n=Math.min(lim,2000),start=end-sec*(n+1);
+  const r=await fetch('https://api.india.delta.exchange/v2/history/candles?resolution='+iv+'&symbol='+encodeURIComponent(dSym())+'&start='+start+'&end='+end);if(!r.ok)throw new Error('delta');
+  const j=await r.json(),k=S.vu==='btc'?0.001:1;return(j.result||[]).map(c=>({time:+c.time+19800,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:(+c.volume||0)*k})).sort((a,b)=>a.time-b.time);
+}
+const vUnit=()=>isDelta()?(S.vu==='btc'?'BTC':'contracts'):(mpCur()||'');
 async function kl(sym,iv,lim){
+  if(isDelta())return deltaKl(iv,lim);
   for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/klines?symbol='+encodeURIComponent(sym)+'&interval='+iv+'&limit='+lim);
     if(r.ok)return(await r.json()).map(k=>({time:k[0]/1000+19800,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}))}catch(e){}}
   throw new Error('no data');
@@ -518,6 +532,7 @@ function panel(){fsum();sesPanel();indPanel();ccPanel();legRender();
   $('sLay').innerHTML=[1,2,4].map(n=>`<button data-v="${n}" class="${S.lay===n?'on':''}">${n} Chart</button>`).join('');
   $('sHa').innerHTML=CT.map(([v,t])=>`<button data-v="${v}" class="${S.ct===v?'on':''}">${t}</button>`).join('');
   $('sVol').innerHTML=[['1','On'],['0','Off']].map(([v,t])=>`<button data-v="${v}" class="${String(+S.vol)===v?'on':''}">${t}</button>`).join('');
+  $('sVu').innerHTML=[['cont','Contracts (TradingView jaisa)'],['btc','BTC']].map(([v,t])=>`<button data-v="${v}" class="${(S.vu||'cont')===v?'on':''}">${t}</button>`).join('');
   $('sVp').innerHTML=`<div class="seg">${[['1','On'],['0','Off']].map(([v,t])=>`<button data-k="on" data-v="${v}" class="${String(+S.vp.on)===v?'on':''}">${t}</button>`).join('')}</div>`
     +`<p class="sl">Range</p><div class="seg">${[['vis','Visible chart'],['day','Aaj ka poora din'],['pday','Kal ka poora din'],['sess','Har din alag (session)'],['n100','Last 100 bars']].map(([v,t])=>`<button data-k="mode" data-v="${v}" class="${S.vp.mode===v?'on':''}">${t}</button>`).join('')}</div>`
     +`<p class="sl">Rows</p><div class="seg">${[12,24,48,72].map(v=>`<button data-k="rows" data-v="${v}" class="${S.vp.rows===v?'on':''}">${v}</button>`).join('')}</div>`
@@ -528,6 +543,7 @@ function panel(){fsum();sesPanel();indPanel();ccPanel();legRender();
 $('sLay').onclick=e=>{const b=e.target.closest('button');if(b){S.lay=+b.dataset.v;saveS();chart()}};
 $('sHa').onclick=e=>{const b=e.target.closest('button');if(b){S.ct=b.dataset.v;S.ha=S.ct==='ha'?1:0;saveS();chart()}};
 $('sVol').onclick=e=>{const b=e.target.closest('button');if(b){S.vol=+b.dataset.v;saveS();chart()}};
+$('sVu').onclick=e=>{const b=e.target.closest('button');if(b){S.vu=b.dataset.v;saveS();panel();chart()}};
 $('sVp').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;S.vp[k]=k==='mode'?v:+v;saveS();panel();ver++};
 $('sTf').onclick=e=>{const b=e.target.closest('button');if(b){S.tfs[0]=b.dataset.v;saveS();chart()}};
 $('sLv').onchange=e=>{const k=e.target.dataset.k;if(!k)return;S.lv=e.target.checked?[...new Set([...S.lv,k])]:S.lv.filter(x=>x!==k);saveS();drawLv()};
@@ -637,7 +653,7 @@ function vpSVG(r,p,xa,xb,wmax,right,lite,tag){
     else o+=`<rect x="${xa}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/><rect x="${xa+wu}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/>`;
     if(!lite&&(h>=9||i===p.poc)&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
   {const yt=y(p.hi);if(yt!=null){const T0=p.tot.reduce((a,b)=>a+b,0),U=p.up.reduce((a,b)=>a+b,0),bu=Math.round(U/T0*100);
-    o+=T(right?xb-4:xa+2,Math.max(12,yt-6),(lite?lite+' · ':tag?tag+' · ':'')+'Vol '+fv(T0)+' '+(mpCur()||'')+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
+    o+=T(right?xb-4:xa+2,Math.max(12,yt-6),(lite?lite+' · ':tag?tag+' · ':'')+'Vol '+fv(T0)+' '+vUnit()+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
   const ln=(v,c,t,dash)=>{const yy=y(v);if(yy==null)return'';return L({x:xa,y:yy},{x:xb,y:yy},c,1.3,dash)+T(right?Math.max(xa,0)+46:xb-4,yy-3,t+' '+pf(v),c,right?'start':'end')};
   if(lite){const yy=y(p.lo+(p.poc+.5)*p.st);if(yy!=null)o+=L({x:xa,y:yy},{x:xb,y:yy},'#ff4f00',1.3)+T(xa+3,yy-3,'POC '+pf(p.lo+(p.poc+.5)*p.st),'#ff4f00')}
   else o+=ln(p.lo+(p.poc+.5)*p.st,'#ff4f00','POC','')+ln(p.lo+(p.vah+1)*p.st,'#c08bff','VAH','4 3')+ln(p.lo+p.val*p.st,'#c08bff','VAL','4 3');
@@ -843,7 +859,7 @@ function lw(bd,tfc,rec,id){
     try{const ws=new WebSocket(hosts[h%2]+binSym(cur).toLowerCase()+'@kline_'+TR[2]);rec.ws=ws;let ok=false;
       ws.onmessage=e=>{ok=true;try{const m=JSON.parse(e.data);if(m.k)onK(m.k)}catch(x){}};
       ws.onclose=()=>{if(id===run&&rec.ch)setTimeout(()=>wsOpen(ok?h:h+1),3000)};}catch(e){}};
-  wsOpen();
+  if(isDelta()){const pl=async()=>{if(id!==run||!rec.ch||!rec.raw)return;try{const d=await deltaKl(TR[2],3);if(id!==run)return;d.forEach(b=>onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}))}catch(e){}};timers.push(setInterval(pl,2500))}else wsOpen();
   upd();timers.push(setInterval(upd,30000));tools();
 }
 function findOB(d,L=3){
@@ -882,7 +898,7 @@ async function dayLoad(id){try{const d=await kl(binSym(cur),'5m',1000);if(id===r
 /* ---- max pain (Deribit options OI, BTC/ETH) ---- */
 let MP={list:[],by:{},at:{},t:0,err:''};
 const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
-const mpCur=()=>{const b=binSym(cur);return b.startsWith('BTC')?'BTC':b.startsWith('ETH')?'ETH':null};
+const mpCur=()=>{const b=isDelta()?dSym():binSym(cur);return b.startsWith('BTC')?'BTC':b.startsWith('ETH')?'ETH':null};
 const expDate=e=>{const m=/^(\d{1,2})([A-Z]{3})(\d{2})$/.exec(e);return m?Date.UTC(2000+ +m[3],MON[m[2]],+m[1],8):0};
 function maxPain(rows){
   const ks=[...new Set(rows.map(r=>r.k))].sort((a,b)=>a-b);let best=null,bp=Infinity;
@@ -1111,7 +1127,7 @@ function renderWL(){
   $('wlCount').textContent=wl.length+' scripts';
   $('wl').innerHTML=GRP.map(g=>{const it=L.filter(s=>grp(s)===g);if(!it.length)return'';
     if(WLC[g])return`<div class="gh" data-g="${g}">▸ ${g} · ${it.length}</div>`;
-    return`<div class="gh" data-g="${g}">▾ ${g} · ${it.length}</div>`+it.map(s=>{const [ex,nm]=s.includes(':')?s.split(':'):['',s],p=isCrypto(s)?PX[binSym(s)]:null;
+    return`<div class="gh" data-g="${g}">▾ ${g} · ${it.length}</div>`+it.map(s=>{const [ex,nm]=s.includes(':')?s.split(':'):['',s],p=isCrypto(s)?PX[isDelta(s)?s:binSym(s)]:null;
       return`<div class="wr${s===cur?' on':''}" data-s="${esc(s)}" role="button" tabindex="0"><div class="wn"><b>${esc(nm)}</b><small>${esc(ex)}</small></div>`
         +`<div class="wp">${p?`${pf(p.p)}<small class="${p.c>=0?'up':'dn'}">${p.c>=0?'+':''}${p.c.toFixed(2)}%</small>`:'<small>chart dekho</small>'}</div>`
         .replace(/<div class="wp">[\s\S]*$/,m=>ED?`<div class="ed"><button data-mv="-1" data-s2="${esc(s)}" aria-label="Upar">▲</button><button data-mv="1" data-s2="${esc(s)}" aria-label="Neeche">▼</button><button class="rm" data-x="${esc(s)}">Hatao</button></div>`:m)+`</div>`}).join('')}).join('')
@@ -1136,7 +1152,9 @@ $('wlCry').onclick=addTopCrypto;
 $('wlClp').onclick=()=>{const any=GRP.some(g=>!WLC[g]);GRP.forEach(g=>WLC[g]=any);put('td_wlc',WLC);renderWL()};
 $('wlAdd').onclick=addWL;$('wlIn').onkeydown=e=>{if(e.key==='Enter')addWL()};$('wlIn').oninput=renderWL;
 async function prices(){
-  const syms=[...new Set(wl.filter(isCrypto).map(binSym))];if(!syms.length)return;
+  wl.filter(s=>isDelta(s)).forEach(async s=>{try{const r=await fetch('https://api.india.delta.exchange/v2/tickers/'+s.split(':')[1].replace(/\.P$/,''));if(!r.ok)return;const t=(await r.json()).result||{};
+    const c=+t.close||+t.mark_price,o=+t.open;if(c)PX[s]={p:c,c:o?(c-o)/o*100:0};renderWL()}catch(e){}});
+  const syms=[...new Set(wl.filter(x=>isCrypto(x)&&!isDelta(x)).map(binSym))];if(!syms.length)return;
   for(const h of HOSTS){try{let r=await fetch(h+'/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(syms)));
     if(r.status===400){const ok=[];await Promise.all(syms.map(async x=>{try{const q=await fetch(h+'/api/v3/ticker/24hr?symbol='+x);if(q.ok){const t=await q.json();PX[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent};ok.push(x)}}catch(e){}}));renderWL();return}
     if(r.ok){(await r.json()).forEach(t=>PX[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent});renderWL();return}}catch(e){}}
