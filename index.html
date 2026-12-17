@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -93,6 +93,11 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
+.lv input.ic,.pp input.ic{width:22px;height:22px;min-height:22px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+.hcc{display:flex;gap:4px;align-items:center;margin-left:auto}
+.hcc select{min-height:28px;height:28px;padding:0 4px;font-size:12px;margin:0!important}
+.hcc input[type=color]{width:24px;height:24px;min-height:24px;padding:0;border:1px solid var(--line);border-radius:4px;background:none}
+.cell .hd select[data-i]{margin-left:0}
 .ccr{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
 .ccr input[type=color]{width:38px;height:30px;min-height:30px;padding:0;border:0;background:none}
 .cdot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:middle}
@@ -438,20 +443,20 @@ function indCalc(B){
   I.ema.forEach(([on,n,col],i)=>{if(on)out.push(['ema'+i,{color:col,lineWidth:2,title:'EMA '+n},pts(B,EMA(c,+n))])});
   if(I.sma[0])out.push(['sma',{color:I.sma[2],lineWidth:2,title:'SMA '+I.sma[1]},pts(B,SMA(c,+I.sma[1]))]);
   if(I.vwap){let pv=0,vv=0,day=null;const v=B.map(b=>{const d=Math.floor(b.time/86400);if(d!==day){day=d;pv=0;vv=0}const tp=(b.high+b.low+b.close)/3;pv+=tp*(b.volume||0);vv+=(b.volume||0);return vv?pv/vv:null});
-    out.push(['vwap',{color:'#e2c9ff',lineWidth:2,title:'VWAP'},pts(B,v)])}
+    out.push(['vwap',{color:I.vwapC||'#e2c9ff',lineWidth:2,title:'VWAP'},pts(B,v)])}
   if(I.bb[0]){const n=+I.bb[1],k=+I.bb[2],m=SMA(c,n),sd=c.map((x,i)=>{if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=(c[j]-m[i])**2;return Math.sqrt(s/n)});
-    out.push(['bbm',{color:'rgba(77,163,255,.8)',lineWidth:1,title:'BB'},pts(B,m)],['bbu',{color:'rgba(77,163,255,.6)',lineWidth:1},pts(B,m.map((x,i)=>x==null?null:x+k*sd[i]))],['bbl',{color:'rgba(77,163,255,.6)',lineWidth:1},pts(B,m.map((x,i)=>x==null?null:x-k*sd[i]))])}
+    out.push(['bbm',{color:hexA(I.bbC||'#4da3ff',.85),lineWidth:1,title:'BB'},pts(B,m)],['bbu',{color:hexA(I.bbC||'#4da3ff',.65),lineWidth:1},pts(B,m.map((x,i)=>x==null?null:x+k*sd[i]))],['bbl',{color:hexA(I.bbC||'#4da3ff',.65),lineWidth:1},pts(B,m.map((x,i)=>x==null?null:x-k*sd[i]))])}
   if(I.st[0]){const n=+I.st[1],f=+I.st[2],tr=B.map((b,i)=>i?Math.max(b.high-b.low,Math.abs(b.high-B[i-1].close),Math.abs(b.low-B[i-1].close)):b.high-b.low),atr=RMA(tr,n);
     const up=[],dn=[];let fu=null,fl=null,dir=1;B.forEach((b,i)=>{if(atr[i]==null){up.push(null);dn.push(null);return}const hl=(b.high+b.low)/2,bu=hl+f*atr[i],bl=hl-f*atr[i],pc=i?B[i-1].close:b.close;
       fu=fu==null||bu<fu||pc>fu?bu:fu;fl=fl==null||bl>fl||pc<fl?bl:fl;if(dir===1&&b.close<fl)dir=-1;else if(dir===-1&&b.close>fu)dir=1;up.push(dir===1?fl:null);dn.push(dir===-1?fu:null)});
-    out.push(['stu',{color:'#16c784',lineWidth:2,title:'ST'},pts(B,up)],['std',{color:'#ea3943',lineWidth:2,title:'ST'},pts(B,dn)])}
+    out.push(['stu',{color:I.stU||'#16c784',lineWidth:2,title:'ST'},pts(B,up)],['std',{color:I.stD||'#ea3943',lineWidth:2,title:'ST'},pts(B,dn)])}
   const osc=[];
-  if(I.osc==='rsi')osc.push(['rsi',{color:'#c08bff',lineWidth:2,title:'RSI 14'},pts(B,RSI(c,14)),'line',[70,30]]);
+  if(I.osc==='rsi')osc.push(['rsi',{color:I.rsiC||'#c08bff',lineWidth:2,title:'RSI 14'},pts(B,RSI(c,14)),'line',[70,30]]);
   if(I.osc==='macd'){const a=EMA(c,12),b2=EMA(c,26),m=a.map((x,i)=>x==null||b2[i]==null?null:x-b2[i]),fm=m.map(x=>x??0),sg=EMA(fm,9).map((x,i)=>m[i]==null||i<34?null:x),h=m.map((x,i)=>x==null||sg[i]==null?null:x-sg[i]);
-    osc.push(['mh',{},B.map((bb,i)=>h[i]==null?{time:bb.time}:{time:bb.time,value:h[i],color:h[i]>=0?'rgba(22,199,132,.6)':'rgba(234,57,67,.6)'}),'hist'],['mm',{color:'#4da3ff',lineWidth:2,title:'MACD'},pts(B,m),'line'],['ms',{color:'#ff9f43',lineWidth:2,title:'Signal'},pts(B,sg),'line'])}
+    osc.push(['mh',{},B.map((bb,i)=>h[i]==null?{time:bb.time}:{time:bb.time,value:h[i],color:h[i]>=0?'rgba(22,199,132,.6)':'rgba(234,57,67,.6)'}),'hist'],['mm',{color:I.macdC||'#4da3ff',lineWidth:2,title:'MACD'},pts(B,m),'line'],['ms',{color:I.sigC||'#ff9f43',lineWidth:2,title:'Signal'},pts(B,sg),'line'])}
   if(I.osc==='srsi'){const r=RSI(c,14),st=r.map((x,i)=>{if(x==null||i<27)return null;let lo=1e9,hi=-1e9;for(let j=i-13;j<=i;j++){if(r[j]==null)return null;lo=Math.min(lo,r[j]);hi=Math.max(hi,r[j])}return hi>lo?(x-lo)/(hi-lo)*100:0}),
     K=SMA(st.map(x=>x??0),3).map((x,i)=>st[i]==null||st[i-2]==null?null:x),D=SMA(K.map(x=>x??0),3).map((x,i)=>K[i]==null||K[i-2]==null?null:x);
-    osc.push(['sk',{color:'#4da3ff',lineWidth:2,title:'Stoch RSI K'},pts(B,K),'line',[80,20]],['sd',{color:'#ff9f43',lineWidth:2,title:'D'},pts(B,D),'line'])}
+    osc.push(['sk',{color:I.macdC||'#4da3ff',lineWidth:2,title:'Stoch RSI K'},pts(B,K),'line',[80,20]],['sd',{color:I.sigC||'#ff9f43',lineWidth:2,title:'D'},pts(B,D),'line'])}
   return{out,osc};
 }
 function indApply(rec){
@@ -466,20 +471,24 @@ function indApply(rec){
     if(S.vol)rec.ch.priceScale('vol').applyOptions({scaleMargins:o?{top:.66,bottom:.22}:{top:.8,bottom:0}})}catch(e){}
 }
 function indPanel(){
-  const I=S.ind,row=(key,i,on,n,col,label)=>`<label><input type="checkbox" data-ik="${key}" data-ii="${i}"${on?' checked':''}><i style="background:${col}"></i>${label}<input class="ip" type="number" min="1" max="500" value="${n}" data-ik="${key}" data-ii="${i}" data-ip="1" aria-label="${label} period"></label>`;
+  const I=S.ind,ci=(k,v)=>`<input type="color" class="ic" data-ck="${k}" value="${v}" aria-label="Rang">`,row=(key,i,on,n,col,label)=>`<label><input type="checkbox" data-ik="${key}" data-ii="${i}"${on?' checked':''}>${ci(key+':'+i,col)}${label}<input class="ip" type="number" min="1" max="500" value="${n}" data-ik="${key}" data-ii="${i}" data-ip="1" aria-label="${label} period"></label>`;
   $('sInd').innerHTML=I.ema.map(([on,n,col],i)=>row('ema',i,on,n,col,'EMA')).join('')+row('sma',0,I.sma[0],I.sma[1],I.sma[2],'SMA')
-    +`<label><input type="checkbox" data-ik="vwap"${I.vwap?' checked':''}><i style="background:#e2c9ff"></i>VWAP (roz reset)<span class="v"></span></label>`
-    +`<label><input type="checkbox" data-ik="bb"${I.bb[0]?' checked':''}><i style="background:#4da3ff"></i>Bollinger Bands<span class="v">${I.bb[1]}, ${I.bb[2]}</span></label>`
-    +`<label><input type="checkbox" data-ik="st"${I.st[0]?' checked':''}><i style="background:#16c784"></i>Supertrend<span class="v">${I.st[1]}, ${I.st[2]}</span></label>`;
-  $('sOsc').innerHTML=[['none','Koi nahi'],['rsi','RSI 14'],['macd','MACD'],['srsi','Stoch RSI']].map(([v,t])=>`<button data-v="${v}" class="${I.osc===v?'on':''}">${t}</button>`).join('');
+    +`<label><input type="checkbox" data-ik="vwap"${I.vwap?' checked':''}>${ci('vwapC',I.vwapC||'#e2c9ff')}VWAP (roz reset)<span class="v"></span></label>`
+    +`<label><input type="checkbox" data-ik="bb"${I.bb[0]?' checked':''}>${ci('bbC',I.bbC||'#4da3ff')}Bollinger Bands<span class="v">${I.bb[1]}, ${I.bb[2]}</span></label>`
+    +`<label><input type="checkbox" data-ik="st"${I.st[0]?' checked':''}>${ci('stU',I.stU||'#16c784')}${ci('stD',I.stD||'#ea3943')}Supertrend<span class="v">${I.st[1]}, ${I.st[2]}</span></label>`;
+  $('sOsc').innerHTML=[['none','Koi nahi'],['rsi','RSI 14'],['macd','MACD'],['srsi','Stoch RSI']].map(([v,t])=>`<button data-v="${v}" class="${I.osc===v?'on':''}">${t}</button>`).join('')
+    +(I.osc==='rsi'?`<label class="pp">RSI rang${ci('rsiC',I.rsiC||'#c08bff')}</label>`:I.osc!=='none'?`<label class="pp">${I.osc==='macd'?'MACD':'K'} rang${ci('macdC',I.macdC||'#4da3ff')}</label><label class="pp">${I.osc==='macd'?'Signal':'D'} rang${ci('sigC',I.sigC||'#ff9f43')}</label>`:'');
   const n=I.ema.filter(x=>x[0]).length+(I.sma[0]?1:0)+(I.vwap?1:0)+(I.bb[0]?1:0)+(I.st[0]?1:0)+(I.osc!=='none'?1:0);$('fInd').textContent=n?n+' on':'off';
 }
 const indAll=()=>{cells.forEach(indApply);indPanel();saveS();if(!(isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv'))chart()};
-$('sInd').addEventListener('change',e=>{const t=e.target,k=t.dataset.ik;if(!k)return;const I=S.ind,i=+t.dataset.ii;
+const icSet=t=>{const k=t.dataset.ck,I=S.ind;if(k.includes(':')){const [a,i]=k.split(':');if(a==='ema')I.ema[+i][2]=t.value;else I.sma[2]=t.value}else I[k]=t.value;cells.forEach(indApply);saveS();if(!(isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv'))chart()};
+$('sInd').addEventListener('input',e=>{if(e.target.classList.contains('ic'))icSet(e.target)});
+$('sOsc').addEventListener('input',e=>{if(e.target.classList.contains('ic'))icSet(e.target)});
+$('sInd').addEventListener('change',e=>{const t=e.target;if(t.classList.contains('ic'))return;const k=t.dataset.ik;if(!k)return;const I=S.ind,i=+t.dataset.ii;
   if(t.dataset.ip){const v=Math.max(1,Math.min(500,parseInt(t.value)||1));if(k==='ema')I.ema[i][1]=v;else I.sma[1]=v}
   else if(k==='ema')I.ema[i][0]=t.checked?1:0;else if(k==='sma')I.sma[0]=t.checked?1:0;else if(k==='vwap')I.vwap=t.checked?1:0;else I[k][0]=t.checked?1:0;indAll()});
 $('sInd').addEventListener('click',e=>{if(e.target.matches('.ip'))e.preventDefault()});
-$('sOsc').onclick=e=>{const b=e.target.closest('button');if(b){S.ind.osc=b.dataset.v;indAll()}};
+$('sOsc').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){S.ind.osc=b.dataset.v;indAll()}};
 const tvStudies=()=>{const I=S.ind,s=[];if(I.ema.some(x=>x[0]))s.push('MAExp@tv-basicstudies');if(I.sma[0])s.push('MASimple@tv-basicstudies');if(I.vwap)s.push('VWAP@tv-basicstudies');if(I.bb[0])s.push('BB@tv-basicstudies');
   if(I.osc==='rsi')s.push('RSI@tv-basicstudies');if(I.osc==='macd')s.push('MACD@tv-basicstudies');if(I.osc==='srsi')s.push('StochasticRSI@tv-basicstudies');return s.length?s:['Volume@tv-basicstudies']};
 function fsum(){
@@ -898,7 +907,7 @@ function chart(){
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
   $('tv').className='l'+S.lay+(S.th==='light'?' light':'');
-  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span>${S.ct!=='c'?' · '+ctLbl():''}<select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc)">⤢ Maximise</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
+  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span>${S.ct!=='c'?' · '+ctLbl():''}<select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc)">⤢ Maximise</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
   [...$('tv').querySelectorAll('.cell')].forEach((c,i)=>{const bd=c.querySelector('.bd'),rec={msg:c.querySelector('.msg'),cd:c.querySelector('.cd')};cells.push(rec);
     if(own)lw(bd,S.tfs[i],rec,id);else iframe(bd,S.tfs[i])});
   $('lvNote').textContent=own?'Levels Binance BTC/USDT data se auto-calculate hote hain (din/hafta/mahina UTC ke hisaab se = 5:30 AM IST se).':
@@ -914,7 +923,8 @@ function refreshAll(){const b=$('qRef');b.disabled=true;b.textContent='⟳ Ho ra
 $('qRef').onclick=e=>{if(e.shiftKey){location.reload();return}refreshAll()};
 $('tv').addEventListener('click',e=>{if(e.target.closest('[data-rf]'))refreshAll()});
 $('tv').ondblclick=e=>{const h=e.target.closest('.hd');if(h&&!e.target.closest('select,button'))h.querySelector('[data-m]').click()};
-$('tv').onchange=e=>{const s=e.target.closest('select[data-i]');if(s){S.tfs[+s.dataset.i]=s.value;saveS();chart()}};
+$('tv').onchange=e=>{const t=e.target;if(t.classList.contains('hct')){S.ct=t.value;S.ha=S.ct==='ha'?1:0;saveS();chart();return}if(t.classList.contains('hcu')||t.classList.contains('hcd')){S.cc[t.classList.contains('hcu')?'up':'dn']=t.value;saveS();chart();return}
+  const s=e.target.closest('select[data-i]');if(s){S.tfs[+s.dataset.i]=s.value;saveS();chart()}};
 function load(s){cur=(s||$('sym').value).trim().toUpperCase();if(!cur)return;put('td_sym',cur);chart()}
 $('load').onclick=()=>load();
 $('sym').onkeydown=e=>{if(e.key==='Enter')load()};
