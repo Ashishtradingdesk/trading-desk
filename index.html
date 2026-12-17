@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.0</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -94,7 +94,10 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
-.leg{position:absolute;left:44px;top:6px;z-index:5;display:grid;gap:2px;max-width:calc(100% - 140px);font-size:12px}
+.ohlc{position:absolute;left:44px;top:4px;z-index:6;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#8b919a;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 120px)}
+.ohlc b{margin-left:3px;font-weight:700;color:#e9eaec}.ohlc .od{color:#c9ccd1}
+#tv.light .ohlc b{color:#111}
+.leg{position:absolute;left:44px;top:26px;z-index:5;display:grid;gap:2px;max-width:calc(100% - 140px);font-size:12px}
 .leg .lgt{justify-self:start;min-height:22px;height:22px;padding:0 6px;font-size:11px;background:rgba(23,26,31,.85)}
 .lgi{display:flex;align-items:center;gap:6px;background:rgba(11,13,16,.72);border-radius:4px;padding:1px 4px;width:max-content;max-width:100%}
 .lgi i{width:10px;height:3px;border-radius:2px;flex:none}
@@ -800,6 +803,14 @@ if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
   +`<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6" title="Day break line on/off">Day</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec" title="Session High/Low on/off">H/L</button>`}
 function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips())}
+function showOHLC(r,t){
+  const raw=r.raw;if(!raw||!raw.length||!r.ohlc)return;let i=raw.length-1;
+  if(t!=null){let lo=0,hi=raw.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(raw[m].time<=t)lo=m;else hi=m-1}i=lo}
+  const b=raw[i],h=S.ct==='ha'&&r.data&&r.data[i]?r.data[i]:b,pv=i?raw[i-1].close:b.open,ch=b.close-pv,pc=pv?ch/pv*100:0,up=b.close>=b.open,col=up?ccU():ccD(true);
+  const dt=new Date(b.time*1000),ds=dt.toISOString().slice(0,16).replace('T',' ');
+  r.ohlc.innerHTML=`<span class="od">${t==null?'Live':ds}</span>`+[['O',h.open],['H',h.high],['L',h.low],['C',h.close]].map(([k,v])=>`<span>${k}<b style="color:${col}">${pf(v)}</b></span>`).join('')
+    +`<span><b style="color:${ch>=0?ccU():ccD(true)}">${ch>=0?'+':''}${pf(ch)} (${ch>=0?'+':''}${pc.toFixed(2)}%)</b></span><span>Vol<b>${fv(b.volume||0)}</b></span>`;
+}
 function legRender(){hdrSes();const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
   el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span><button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
 )})}
@@ -837,6 +848,7 @@ function lw(bd,tfc,rec,id){
     ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');bd.appendChild(svg);
   const tb=document.createElement('div');tb.className='tb';tb.innerHTML=tbHTML();bd.appendChild(tb);
+  const ohlc=document.createElement('div');ohlc.className='ohlc';bd.appendChild(ohlc);rec.ohlc=ohlc;
   const leg=document.createElement('div');leg.className='leg';bd.appendChild(leg);if(vs)try{vs.applyOptions({visible:!S.hid.vol})}catch(e){}
   Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});
   tb.onclick=e=>{const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
@@ -858,11 +870,12 @@ function lw(bd,tfc,rec,id){
     rec.pts.push(pt);
     if(rec.pts.length>=TOOLS[DM][1]){DR.push({id:Date.now(),type:DM,pts:rec.pts,col:S.col,w:S.dww||1.5,ds:S.dwd||''});rec.pts=[];rec.tmp=null;DS=null;DM=null;saveDR();tools()}
     ver++});
+  ch.subscribeCrosshairMove(p=>{rec.hov=p&&p.time!=null;showOHLC(rec,rec.hov?p.time:null)});
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   bd.addEventListener('contextmenu',e=>{e.preventDefault();ctxMenu(rec,e)});
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?hexA(ccU(),.5):hexA(ccD(true),.5)}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
-  const full=()=>{const first=!rec.loop;const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);if(first&&rec.keepRng){try{ch.timeScale().setVisibleLogicalRange(rec.keepRng)}catch(e){}rec.keepRng=null}if(!rec.loop){rec.loop=1;loop()}ver++};rec.full=full;
+  const full=()=>{const first=!rec.loop;const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);showOHLC(rec,null);if(first&&rec.keepRng){try{ch.timeScale().setVisibleLogicalRange(rec.keepRng)}catch(e){}rec.keepRng=null}if(!rec.loop){rec.loop=1;loop()}ver++};rec.full=full;
   const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;
       if(TR[3]>1){rec.bm=new Map();(d.base||[]).slice(-TR[3]*2).forEach(x=>rec.bm.set(x.time,{...x}))}full()}
     catch(e){if(id!==run||rec.raw)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
@@ -876,7 +889,7 @@ function lw(bd,tfc,rec,id){
     if(S.ct==='ha'){const prev=rec.data.length>1?rec.data[nb?rec.data.length-1:rec.data.length-2]:null,cl=(bar.open+bar.high+bar.low+bar.close)/4,op=prev?(prev.open+prev.close)/2:(bar.open+bar.close)/2;
       const h={time:bar.time,open:op,close:cl,high:Math.max(bar.high,op,cl),low:Math.min(bar.low,op,cl),volume:bar.volume};if(nb)rec.data.push(h);else rec.data[rec.data.length-1]=h;se.update(h)}
     else se.update(sbar(bar));
-    if(vs)vs.update(vbar(bar));if(!rec.it||Date.now()-rec.it>1500){rec.it=Date.now();indApply(rec)}ver++};
+    if(vs)vs.update(vbar(bar));if(!rec.hov)showOHLC(rec,null);if(!rec.it||Date.now()-rec.it>1500){rec.it=Date.now();indApply(rec)}ver++};
   const wsOpen=(h=0)=>{if(id!==run||!rec.ch)return;const hosts=['wss://data-stream.binance.vision/ws/','wss://stream.binance.com:9443/ws/'];
     try{const ws=new WebSocket(hosts[h%2]+binSym(cur).toLowerCase()+'@kline_'+TR[2]);rec.ws=ws;let ok=false;
       ws.onmessage=e=>{ok=true;try{const m=JSON.parse(e.data);if(m.k)onK(m.k)}catch(x){}};
