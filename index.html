@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.7.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -91,6 +91,8 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
+#asv{font-size:11px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 8px;margin-left:8px;transition:all .2s;vertical-align:middle}
+#asv.on{background:#16c784;color:#000;border-color:#16c784}
 #flash{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16c784;color:#000;font-weight:700;padding:10px 18px;border-radius:10px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
 #flash.on{opacity:1}
 
@@ -313,7 +315,7 @@ if(S.vol==null)S.vol=1;if(!S.vp2){S.vp.on=1;S.vp2=1;try{localStorage.setItem('td
 const fv=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v>=10?v.toFixed(0):v.toFixed(2);
 const CT=[['c','Candle'],['ha','Heikin Ashi'],['bar','Bar (OHLC)'],['line','Line']],ctLbl=()=>CT.find(c=>c[0]===S.ct)[1];
 let cells=[],LVL={},timers=[],run=0;
-const saveS=()=>put('td_cs',S);
+const saveS=()=>{put('td_cs',S);const b=document.getElementById('asv');if(b){b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1500)}};
 const isCrypto=s=>/USDT$|BTCUSD$|ETHUSD$/.test(s);
 const binSym=s=>{const t=s.split(':').pop();return t.endsWith('USDT')?t:t.replace(/USD$/,'USDT')};
 const tfRow=c=>TFS.find(t=>t[0]===c)||TFS[5],tfLbl=c=>tfRow(c)[1],tfBin=c=>tfRow(c)[2];
