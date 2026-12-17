@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -592,6 +592,8 @@ function panel(){fsum();sesPanel();indPanel();ccPanel();legRender();
   $('sVu').innerHTML=[['cont','Contracts (TradingView jaisa)'],['btc','BTC']].map(([v,t])=>`<button data-v="${v}" class="${(S.vu||'cont')===v?'on':''}">${t}</button>`).join('');
   $('sVp').innerHTML=`<div class="seg">${[['1','On'],['0','Off']].map(([v,t])=>`<button data-k="on" data-v="${v}" class="${String(+S.vp.on)===v?'on':''}">${t}</button>`).join('')}</div>`
     +`<p class="sl">Range</p><div class="seg">${[['vis','Visible chart'],['day','Aaj ka poora din'],['pday','Kal ka poora din'],['sess','Har din alag (session)'],['n100','Last 100 bars']].map(([v,t])=>`<button data-k="mode" data-v="${v}" class="${S.vp.mode===v?'on':''}">${t}</button>`).join('')}</div>`
+    +`<p class="sl">Din kab shuru (Aaj / Kal / Har din)</p><div class="seg">${[['utc','05:30 IST (TradingView jaisa)'],['ist','00:00 IST']].map(([v,t])=>`<button data-k="ds" data-v="${v}" class="${(S.vp.ds||'utc')===v?'on':''}">${t}</button>`).join('')}</div>`
+    +`<p class="hint">TradingView crypto ka din 05:30 IST (00:00 UTC) se shuru karta hai — isliye POC/VAH/VAL match karne ke liye 05:30 rakhein. Volume yahan Delta ke asli <b>contracts</b> mein hai; TradingView par Delta ka volume "Ticks" (kitni baar price badla) mein aata hai, isliye wahan ki ginti alag hogi.</p>`
     +`<p class="sl">Rows</p><div class="seg">${[12,24,48,72].map(v=>`<button data-k="rows" data-v="${v}" class="${S.vp.rows===v?'on':''}">${v}</button>`).join('')}</div>`
     +`<p class="sl">Value Area</p><div class="seg">${[68,70,80].map(v=>`<button data-k="va" data-v="${v}" class="${S.vp.va===v?'on':''}">${v}%</button>`).join('')}</div>`;
   $('sTf').innerHTML=TFS.map(t=>`<button data-v="${t[0]}" class="${S.tfs[0]===t[0]?'on':''}">${t[1]}</button>`).join('');
@@ -601,7 +603,7 @@ $('sLay').onclick=e=>{const b=e.target.closest('button');if(b){S.lay=+b.dataset.
 $('sHa').onclick=e=>{const b=e.target.closest('button');if(b){S.ct=b.dataset.v;S.ha=S.ct==='ha'?1:0;saveS();chart()}};
 $('sVol').onclick=e=>{const b=e.target.closest('button');if(b){S.vol=+b.dataset.v;saveS();chart()}};
 $('sVu').onclick=e=>{const b=e.target.closest('button');if(b){S.vu=b.dataset.v;saveS();panel();chart()}};
-$('sVp').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;S.vp[k]=k==='mode'?v:+v;saveS();panel();ver++};
+$('sVp').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;S.vp[k]=k==='mode'||k==='ds'?v:+v;saveS();panel();ver++};
 $('sTf').onclick=e=>{const b=e.target.closest('button');if(b){S.tfs[0]=b.dataset.v;saveS();chart()}};
 $('sLv').onchange=e=>{const k=e.target.dataset.k;if(!k)return;S.lv=e.target.checked?[...new Set([...S.lv,k])]:S.lv.filter(x=>x!==k);saveS();drawLv()};
 
@@ -712,6 +714,7 @@ function geom(r,d,R,H,pts){
   if(d.id===DS)P.forEach(p=>o+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#0b0d10" stroke="${c}" stroke-width="2"/>`);
   return{svg:o,segs:sg};
 }
+const dayK=t=>S.vp.ds==='ist'?Math.floor(t/86400)*86400:Math.floor((t-19800)/86400)*86400+19800;
 function vprof(B,rows){
   let lo=Infinity,hi=-Infinity;B.forEach(b=>{lo=Math.min(lo,b.low);hi=Math.max(hi,b.high)});if(!B.length||!(hi>lo))return null;
   const st=(hi-lo)/rows,up=new Array(rows).fill(0),dn=new Array(rows).fill(0);
@@ -750,9 +753,9 @@ function paint(r){
     o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${Math.max(1,Math.abs(c-a))}" fill="rgba(${col},.12)" stroke="rgba(${col},.55)"/><text x="${R-4}" y="${top+11}" text-anchor="end" fill="rgb(${col})" font-size="12">${b.dir>0?'Bull':'Bear'} OB ${tfLbl(tf)}</text>`}));
   if(S.vp.on&&!S.hid.vp&&r.raw&&r.raw.length){const raw=r.raw,n=raw.length;let B;
     const DD=DAYV.length?DAYV:raw;
-    if(S.vp.mode==='day'){const ds=Math.floor(DD[DD.length-1].time/86400)*86400;B=DD.filter(b=>b.time>=ds)}
-    else if(S.vp.mode==='pday'){const de=Math.floor(DD[DD.length-1].time/86400)*86400;B=DD.filter(b=>b.time>=de-86400&&b.time<de)}
-    else if(S.vp.mode==='sess'){B=null;const g={};DD.forEach(b=>{const k=Math.floor(b.time/86400)*86400;(g[k]=g[k]||[]).push(b)});
+    if(S.vp.mode==='day'){const ds=dayK(DD[DD.length-1].time);B=DD.filter(b=>b.time>=ds)}
+    else if(S.vp.mode==='pday'){const de=dayK(DD[DD.length-1].time);B=DD.filter(b=>b.time>=de-86400&&b.time<de)}
+    else if(S.vp.mode==='sess'){B=null;const g={};DD.forEach(b=>{const k=dayK(b.time);(g[k]=g[k]||[]).push(b)});
       Object.keys(g).map(Number).sort((a,b)=>a-b).forEach(k=>{const xa=t2x(r,k),xe=t2x(r,k+86400);if(xa==null||xe==null||xe<0||xa>R)return;
         const p=vprof(g[k],S.vp.rows);if(!p)return;const x1=Math.max(0,xa),x2=Math.min(R,xe);
         o+=`<line x1="${xa}" y1="0" x2="${xa}" y2="${H}" stroke="#2a2f37" stroke-dasharray="2 4"/>`+vpSVG(r,p,x1,x2,(x2-x1)*.6,false,new Date((k-19800)*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))})}
@@ -1045,7 +1048,7 @@ function comboCalc(B,sec){
     if(up!=null){R.flags.push({y:up,txt:'⬆ CHADH SAKTA HAI'+(sc>0?' (BIAS ✔): ':': ')+upT+'  (+'+pf(up-last)+' / +'+((up-last)/last*100).toFixed(2)+'%)',c:'#00a046'});R.lines.push({i0:n-1,i1:n+40,y0:last,y:up,c:'#00a046',w:sc>0?3:1,dash:sc>0?'':'5 4',arrow:sc>0})}
     R.flags.push({y:last,txt:'🧭 BIAS: '+bias+' ('+sc+')',c:sc<0?'#dc1e1e':sc>0?'#00a046':'#808080'})}
   /* ── ⑨ Smart prediction ── */
-  if(S.cb.pr&&CBX.d1.length>15){const DD=DAYV.length?DAYV:B,d0=Math.floor(DD[DD.length-1].time/86400)*86400,TB=DD.filter(b=>b.time>=d0),p=TB.length>5?vprof(TB,P.rows):null;
+  if(S.cb.pr&&CBX.d1.length>15){const DD=DAYV.length?DAYV:B,d0=dayK(DD[DD.length-1].time),TB=DD.filter(b=>b.time>=d0),p=TB.length>5?vprof(TB,P.rows):null;
     if(p){const poc=p.lo+(p.poc+.5)*p.st,vah=p.lo+(p.vah+1)*p.st,val=p.lo+p.val*p.st,d1=CBX.d1,dAtr=cbA.atr(d1.slice(0,-1),14).pop(),pdH=d1[d1.length-2].high,pdL=d1[d1.length-2].low;
       let dH=-Infinity,dL=Infinity;TB.forEach(b=>{dH=Math.max(dH,b.high);dL=Math.min(dL,b.low)});
       const m15=CBX.m15.slice(0,-1),r15=m15.length>20?cbA.rsi(m15.map(b=>b.close),14).pop():50;let s5=0;{const ph=[],pl=[];for(let i=3;i<m15.length-3;i++){let a=true,b=true;for(let k=1;k<=3;k++){if(m15[i-k].high>=m15[i].high||m15[i+k].high>m15[i].high)a=false;if(m15[i-k].low<=m15[i].low||m15[i+k].low<m15[i].low)b=false}if(a)ph.push(m15[i].high);if(b)pl.push(m15[i].low)}
