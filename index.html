@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.7.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -771,7 +771,7 @@ function paint(r){
     else{let f=Math.max(0,Math.floor(lr?lr.from:0)),t=Math.min(n-1,Math.ceil(lr?lr.to:n-1));if(t-f<5){t=Math.min(n-1,Math.max(t,5));f=Math.max(0,t-100)}B=raw.slice(f,t+1)}
     const p=B&&vprof(B,S.vp.rows);if(p){const xs=Math.max(0,t2x(r,B[0].time)??0);o+=vpSVG(r,p,xs,R,R*.25,true,'',{vis:'Visible',day:'Aaj ka din',pday:'Kal ka din',n100:'Last 100'}[S.vp.mode])}}
   {const e=S.mp.on&&!S.hid.lv&&mpExp();if(e&&MP.by[e]){const v=MP.by[e].mp,yv=y(v),lc=r.data[r.data.length-1].close,pc=((v-lc)/lc*100).toFixed(2);
-    if(yv!=null&&yv>=4&&yv<=H-34){const q=MP.by[e];o+=`<text x="48" y="${yv-5}" fill="#ffd166" font-size="12">Max Pain ${pf(v)} (${e}) · Call ${oiF(q.cmp)} / Put ${oiF(q.pmp)} · PCR ${q.c?(q.p/q.c).toFixed(2):'—'}</text>`}
+    if(yv!=null&&yv>=4&&yv<=H-34){const q=MP.by[e];o+=`<text x="48" y="${yv-5}" fill="#ffd166" font-size="12">Max Pain ${pf(v)} (${e} · ${MP.t?new Date(MP.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''}) · Call ${oiF(q.cmp)} / Put ${oiF(q.pmp)} · PCR ${q.c?(q.p/q.c).toFixed(2):'—'}</text>`}
     if(yv!=null&&(yv<4||yv>H-34)){const up=yv<4,yy=up?16:H-40,t=(up?'▲':'▼')+' Max Pain '+pf(v)+' ('+(pc>0?'+':'')+pc+'%)',bw=t.length*6.6+12;
       o+=`<rect class="nb" x="${R-bw-4}" y="${yy-12}" width="${bw}" height="18" rx="3" fill="#ffd166"/><text x="${R-bw/2-4}" y="${yy+1}" class="nb" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`}}}
   if(r.bbF&&r.bbF[0]&&!S.hid.bb){try{const [U,Lo]=r.bbF,lr2=r.ch.timeScale().getVisibleLogicalRange(),f=Math.max(0,Math.floor(lr2?lr2.from:0)-1),t=Math.min(U.length-1,Math.ceil(lr2?lr2.to:U.length)+1),up=[],dn=[];
@@ -1491,8 +1491,8 @@ async function mpLoad(id){
       const c=Object.values(C).reduce((a,b)=>a+b,0),p=Object.values(P).reduce((a,b)=>a+b,0),cw=top(C),pw=top(P);
       by[e]={mp,oi,c,p,cmp:C[mp]||0,pmp:P[mp]||0,cw:+cw[0],cwo:cw[1],pw:+pw[0],pwo:pw[1]}});
     const prev=MP.by&&MP.by[mpExp()];MP={list:list.filter(e=>by[e]),by,at,sp,t:Date.now(),err:''};const ne=mpExp();if(prev&&ne&&MP.by[ne]&&MP.by[ne].mp!==prev.mp)MP.chg={from:prev.mp,to:MP.by[ne].mp,t:Date.now()};
-    clearTimeout(MP._ex);const ex=at[ne];if(ex&&ex-Date.now()<6*3600e3)MP._ex=setTimeout(()=>mpLoad(run),Math.max(5000,ex-Date.now()+20000));
-  }catch(e){if(id!==run)return;MP={list:[],by:{},at:{},t:0,err:(src==='deribit'?'Deribit':'Delta Exchange')+' se options data nahi mila (internet / block). 1 min baad dobara try hoga.'}}
+    clearTimeout(window._mpEx);const ex=at[ne];if(ex&&ex-Date.now()<6*3600e3)window._mpEx=setTimeout(()=>mpLoad(run),Math.max(5000,ex-Date.now()+20000));
+  }catch(e){if(id!==run)return;MP=Object.assign({},MP,{err:(src==='deribit'?'Deribit':'Delta Exchange')+' se naya options data nahi mila ('+new Date().toLocaleTimeString('en-IN',{hour12:false})+'). Purana data dikh raha hai, 1 min baad dobara try hoga.',errT:Date.now()})}
   mpPanel();drawLv();
 }
 const oiF=v=>{const u=S.oiu||'usd';if(u==='usd'&&MP.sp)return'$'+fv(v*MP.sp);if(u==='cont'&&mpCur()==='BTC')return fv(v*1000)+' cont';return fv(v)+' '+(mpCur()||'')};
@@ -1505,7 +1505,7 @@ function mpPanel(){
     +`<label style="margin-top:8px">Expiry<select id="mpExp"><option value="">Sabse paas wali (nearest)</option><option value="month"${S.mp.exp==='month'?' selected':''}>Is mahine ki monthly</option>${MP.list.slice(0,14).map(x=>`<option value="${esc(x)}"${S.mp.exp===x?' selected':''}>${esc(x)} · ${pf(MP.by[x].mp)}</option>`).join('')}</select></label>`
     +`<div class="mpup"><span>Expiry <b>${esc(e||'—')}</b> · update ${MP.t?new Date(MP.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'—'} · har 1 min</span><button id="mpRf" title="Abhi Delta se naya data lao">⟳ Abhi update</button></div>`
     +(MP.chg&&Date.now()-MP.chg.t<3600e3?`<p class="hint" style="color:#ffd166">Max Pain badla: ${pf(MP.chg.from)} → <b>${pf(MP.chg.to)}</b> (${new Date(MP.chg.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})})</p>`:'')
-    +(v&&!MP.err?`<div class="oib"><div><span>Max Pain ${pf(v.mp)} strike par</span><b class="dn">Call ${oiF(v.cmp)}</b> / <b class="up">Put ${oiF(v.pmp)}</b></div>
+    +(v?`<div class="oib"><div><span>Max Pain ${pf(v.mp)} strike par</span><b class="dn">Call ${oiF(v.cmp)}</b> / <b class="up">Put ${oiF(v.pmp)}</b></div>
       <div><span>Poori expiry ka OI</span><b class="dn">Call ${oiF(v.c)}</b> / <b class="up">Put ${oiF(v.p)}</b> · PCR <b>${v.c?(v.p/v.c).toFixed(2):'—'}</b></div>
       <div class="bar2"><i class="dn" style="width:${v.c/(v.c+v.p)*100}%"></i><i class="up" style="width:${v.p/(v.c+v.p)*100}%"></i></div>
       <div><span>Sabse zyada Call OI (resistance / call wall)</span><b class="dn">${pf(v.cw)}</b> · ${oiF(v.cwo)}</div>
@@ -1513,7 +1513,7 @@ function mpPanel(){
       <p class="hint">PCR 1 se upar = Put zyada (neeche support majboot / bullish jhukaav). 1 se neeche = Call zyada (upar resistance / bearish jhukaav). Har contract ka ek buyer aur ek seller hota hai — isliye yahan Call vs Put dikhaya hai.</p></div>`:'')
     +`<div class="seg" id="oiU" style="margin-top:6px">${[['usd','OI: USD ($) — Delta jaisa'],['btc','BTC'],['cont','Contracts']].map(([k,t])=>`<button data-u="${k}" class="${(S.oiu||'usd')===k?'on':''}">${t}</button>`).join('')}</div>`
     +`<label><input type="checkbox" id="mpWalls"${S.mp.walls?' checked':''}> Chart par Call wall / Put wall line</label>`
-    +`<p class="hint">${MP.err?esc(MP.err):v?`${esc(e)} expiry · OI ${Math.round(v.oi).toLocaleString('en-IN')} ${c} · har 5 min update${MP.t?' · last '+new Date(MP.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}`:'Load ho raha hai…'}</p>`;
+    +`<p class="hint">${(MP.err&&MP.errT>MP.t?esc(MP.err)+' ':'')+(v?`${esc(e)} expiry · OI ${Math.round(v.oi).toLocaleString('en-IN')} ${c} · har 1 min update${MP.t?' · last '+new Date(MP.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}`:'Load ho raha hai…')}</p>`;
   $('mpSrc').onclick=x=>{const b=x.target.closest('button');if(!b)return;S.mp.src=b.dataset.v;S.mp.exp='';saveS();MP={list:[],by:{},at:{},t:0,err:''};mpPanel();mpLoad(run)};
   $('oiU').onclick=x=>{const b=x.target.closest('[data-u]');if(!b)return;S.oiu=b.dataset.u;saveS();mpPanel();drawLv();ver++};
   $('mpWalls').onchange=x=>{S.mp.walls=x.target.checked?1:0;saveS();drawLv()};
