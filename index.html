@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -738,12 +738,13 @@ const DK=()=>S.th!=='light',ccU=()=>S.cc.up,ccD=vis=>vis&&DK()&&isDark(S.cc.dn)?
 const ccOpts=()=>{const g=c=>DK()&&isDark(c)?'#9aa0a6':c,o=S.cc.ol||(DK()&&(isDark(S.cc.dn)||isDark(S.cc.up)));return{upColor:S.cc.up,downColor:S.cc.dn,borderVisible:!!o,
   borderUpColor:g(S.cc.up),borderDownColor:g(S.cc.dn),wickUpColor:g(S.cc.up),wickDownColor:g(S.cc.dn)}};
 const CCP=[['Dark Blue / Black','#0d47a1','#000000'],['Blue / Black','#2962ff','#000000'],['Green / Red','#16c784','#ea3943'],['TradingView','#26a69a','#ef5350'],['Blue / Red','#2962ff','#ef5350'],['White / Black','#ffffff','#000000']];
+function applyCC(){let need=false;cells.forEach(r=>{if(!r.se||!r.ch){need=true;return}try{r.se.applyOptions(S.ct==='bar'?{upColor:ccU(),downColor:ccD(true)}:S.ct==='line'?{color:ccU()}:ccOpts());if(r.full&&r.raw)r.full()}catch(e){need=true}});if(need&&!cells.some(r=>r.ch))chart();ver++}
 function ccPanel(){
   $('sCc').innerHTML=`<p class="sl">Chart ka background</p><div class="seg">${[['light','⬜ White'],['dark','⬛ Dark']].map(([v,t])=>`<button data-th="${v}" class="${(S.th||'dark')===v?'on':''}">${t}</button>`).join('')}</div><div class="ccr"><label class="pp">Badhti (up)<input type="color" id="ccUp" value="${S.cc.up}"></label><label class="pp">Girti (down)<input type="color" id="ccDn" value="${S.cc.dn}"></label>
     <label class="pp"><input type="checkbox" id="ccOl"${S.cc.ol?' checked':''}> Border</label></div><div class="seg">${CCP.map(([n,u,d],i)=>`<button data-cp="${i}" class="${S.cc.up===u&&S.cc.dn===d?'on':''}"><i class="cdot" style="background:${u}"></i><i class="cdot" style="background:${d};outline:1px solid #9aa0a6"></i>${n}</button>`).join('')}</div>`;
 }
-$('sCc').addEventListener('change',e=>{const t=e.target;if(t.id==='ccUp')S.cc.up=t.value;if(t.id==='ccDn')S.cc.dn=t.value;if(t.id==='ccOl')S.cc.ol=t.checked?1:0;saveS();ccPanel();chart()});
-$('sCc').addEventListener('click',e=>{const th=e.target.closest('[data-th]');if(th){S.th=th.dataset.th;saveS();ccPanel();chart();return}const b=e.target.closest('[data-cp]');if(!b)return;const p=CCP[+b.dataset.cp];S.cc.up=p[1];S.cc.dn=p[2];saveS();ccPanel();chart()});
+$('sCc').addEventListener('change',e=>{const t=e.target;if(t.id==='ccUp')S.cc.up=t.value;if(t.id==='ccDn')S.cc.dn=t.value;if(t.id==='ccOl')S.cc.ol=t.checked?1:0;saveS();ccPanel();applyCC();document.querySelectorAll('.hcu').forEach(x=>x.value=S.cc.up);document.querySelectorAll('.hcd').forEach(x=>x.value=S.cc.dn)});
+$('sCc').addEventListener('click',e=>{const th=e.target.closest('[data-th]');if(th){S.th=th.dataset.th;saveS();ccPanel();chart();return}const b=e.target.closest('[data-cp]');if(!b)return;const p=CCP[+b.dataset.cp];S.cc.up=p[1];S.cc.dn=p[2];saveS();ccPanel();applyCC();document.querySelectorAll('.hcu').forEach(x=>x.value=S.cc.up);document.querySelectorAll('.hcd').forEach(x=>x.value=S.cc.dn)});
 function legItems(){const I=S.ind,a=[];
   I.ema.forEach(([on,n,c],i)=>{if(on)a.push(['ema'+i,'EMA '+n,c])});if(I.sma[0])a.push(['sma','SMA '+I.sma[1],I.sma[2]]);if(I.vwap)a.push(['vwap','VWAP',I.vwapC||'#e2c9ff']);
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#4da3ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
@@ -811,7 +812,7 @@ function lw(bd,tfc,rec,id){
   bd.addEventListener('contextmenu',e=>{e.preventDefault();ctxMenu(rec,e)});
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?hexA(ccU(),.5):hexA(ccD(true),.5)}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
-  const full=()=>{const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);if(!rec.loop){rec.loop=1;loop()}ver++};
+  const full=()=>{const first=!rec.loop;const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);if(first&&rec.keepRng){try{ch.timeScale().setVisibleLogicalRange(rec.keepRng)}catch(e){}rec.keepRng=null}if(!rec.loop){rec.loop=1;loop()}ver++};rec.full=full;
   const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;
       if(TR[3]>1){rec.bm=new Map();(d.base||[]).slice(-TR[3]*2).forEach(x=>rec.bm.set(x.time,{...x}))}full()}
     catch(e){if(id!==run||rec.raw)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
@@ -925,7 +926,9 @@ function drawLv(){
     const e=mpExp();if(S.mp.on&&e&&MP.by[e])r.lines.push(r.se.createPriceLine({price:MP.by[e].mp,color:S.th==='light'?'#a66f00':'#ffd166',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Max Pain '+e+' ('+((S.mp.src||'delta')==='delta'?'Delta':'Deribit')+')'}));
     if(S.mp.walls&&e&&MP.by[e]){const v=MP.by[e];r.lines.push(r.se.createPriceLine({price:v.cw,color:'#ea3943',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Call wall '+fv(v.cwo)}),r.se.createPriceLine({price:v.pw,color:'#16c784',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Put wall '+fv(v.pwo)}))}});
 }
+let VIEW={sym:null,max:-1,rng:[]};
 function chart(){
+  {const mc=[...document.querySelectorAll('#tv .cell')].findIndex(c=>c.classList.contains('max'));VIEW={sym:cur+'|'+S.tfs.join(),max:mc,rng:cells.map(r=>{try{return r.ch&&r.ch.timeScale().getVisibleLogicalRange()}catch(e){return null}})}}
   const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;if($('dprop'))$('dprop').style.display='none';
   $('sym').value=cur;$('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(cur);
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
@@ -937,6 +940,8 @@ function chart(){
   $('lvNote').textContent=own?'Levels Binance BTC/USDT data se auto-calculate hote hain (din/hafta/mahina UTC ke hisaab se = 5:30 AM IST se).':
     'Auto levels abhi sirf crypto (BTC/USDT) par. NSE/MCX ke liye free live data nahi milta — wahan "TradingView mein kholo" karke apna COMBO indicator lagayein (usme PDH/PDL/PWH/PWL hai).';
   $('chHint').textContent=own?'Crypto chart: apna chart engine, Heikin Ashi + levels ke saath, har 15–60 sec mein update.':'TradingView chart: RSI, VWAP, BB, EMA lage hain. Kuch NSE/MCX symbols embed mein nahi dikhte — tab full chart kholein.';
+  {const same=VIEW.sym===cur+'|'+S.tfs.join();cells.forEach((r,i)=>{if(same&&VIEW.rng[i])r.keepRng=VIEW.rng[i]});
+   const cs=document.querySelectorAll('#tv .cell');if(VIEW.max>=0&&cs[VIEW.max]&&cs[VIEW.max].querySelector('[data-m]'))maxi(cs[VIEW.max],true)}
   panel();obPanel();renderWL();mpPanel();if(own){levels(id);obLoad(id);DAYV=[];dayLoad(id);mpLoad(id);timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),300000))}
 }
 function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Minimise':'⤢ Maximise'}
@@ -949,7 +954,7 @@ $('tv').addEventListener('click',e=>{if(e.target.closest('[data-rf]'))refreshAll
 $('tv').addEventListener('click',e=>{const h=e.target.closest('[data-lh]'),x=e.target.closest('[data-lx]'),t=e.target.closest('[data-lt]');
   if(h)legAct(h.dataset.lh,false);if(x)legAct(x.dataset.lx,true);if(t){S.legC=S.legC?0:1;saveS();legRender()}});
 $('tv').ondblclick=e=>{const h=e.target.closest('.hd');if(h&&!e.target.closest('select,button'))h.querySelector('[data-m]').click()};
-$('tv').onchange=e=>{const t=e.target;if(t.classList.contains('hct')){S.ct=t.value;S.ha=S.ct==='ha'?1:0;saveS();chart();return}if(t.classList.contains('hcu')||t.classList.contains('hcd')){S.cc[t.classList.contains('hcu')?'up':'dn']=t.value;saveS();chart();return}
+$('tv').onchange=e=>{const t=e.target;if(t.classList.contains('hct')){S.ct=t.value;S.ha=S.ct==='ha'?1:0;saveS();chart();return}if(t.classList.contains('hcu')||t.classList.contains('hcd')){S.cc[t.classList.contains('hcu')?'up':'dn']=t.value;saveS();applyCC();ccPanel();return}
   const s=e.target.closest('select[data-i]');if(s){S.tfs[+s.dataset.i]=s.value;saveS();chart()}};
 function load(s){cur=(s||$('sym').value).trim().toUpperCase();if(!cur)return;put('td_sym',cur);chart()}
 $('load').onclick=()=>load();
