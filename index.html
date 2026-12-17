@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -91,6 +91,17 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
+#nwBell{min-height:30px;height:30px;padding:0 8px;font-size:14px;position:relative;vertical-align:middle;margin-left:8px}
+#nwBell b{position:absolute;top:-6px;right:-6px;background:var(--dn);color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px;display:none}
+#nwBell b.on{display:block}
+.nw{display:block;padding:8px 6px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;line-height:1.35}
+.nw:hover{background:#1e2228}
+.nw small{display:block;color:var(--mut);font-size:11px;margin-top:3px}
+.nw.new{border-left:3px solid var(--acc);padding-left:8px}
+.hi{background:var(--dn);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;margin-right:6px}
+#toasts{position:fixed;top:64px;right:14px;z-index:98;display:grid;gap:8px;width:min(360px,calc(100vw - 28px))}
+.toast{background:#171a1f;border:1px solid var(--acc);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;color:var(--ink);text-decoration:none;display:block}
+.toast small{display:block;color:var(--mut);margin-top:4px;font-size:11px}
 #asv{font-size:11px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 8px;margin-left:8px;transition:all .2s;vertical-align:middle}
 #asv.on{background:#16c784;color:#000;border-color:#16c784}
 #flash{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16c784;color:#000;font-weight:700;padding:10px 18px;border-radius:10px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -149,6 +160,10 @@ body.noscroll{overflow:hidden}
         <div class="bar"><input id="wlIn" placeholder="Search / naya symbol (Enter = add)" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
         <div id="wl"></div>
         <p class="hint">Format: BSE:TCS, NSE:NIFTY, MCX:GOLD1!, BINANCE:ETHUSDT</p></div></details>
+      <details class="fd" data-f="news"><summary><span class="fi">📰</span>BTC News<em id="fNews"></em></summary><div class="fb">
+        <div class="seg" id="nwOpt"></div>
+        <div id="nwList"></div>
+        <p class="hint">Cointelegraph, CoinDesk aur Bitcoin Magazine ki sirf Bitcoin se judi khabrein. Har 5 min check hota hai. Laal "HIGH" = Fed, ETF, SEC, hack, crash jaisi badi khabar. Khabar par click = poori news naye tab mein.</p></div></details>
       <details class="fd" data-f="lay"><summary><span class="fi">▣</span>Saved Layouts<em id="fLay"></em></summary><div class="fb">
         <div class="bar"><input id="layName" placeholder="Layout ka naam (jaise BTC Scalping)" aria-label="Layout naam"><button class="pri" id="laySave">💾 Save</button></div>
         <div id="layList"></div>
@@ -712,7 +727,7 @@ function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle(
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
   $('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false));maxi(c,on)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false))});
-function refreshAll(){const b=$('qRef');b.disabled=true;b.textContent='⟳ Ho raha hai…';chart();prices();setTimeout(()=>{b.disabled=false;b.textContent='⟳ Refresh';flash('Chart refresh ho gaya')},1200)}
+function refreshAll(){const b=$('qRef');b.disabled=true;b.textContent='⟳ Ho raha hai…';chart();prices();newsLoad();setTimeout(()=>{b.disabled=false;b.textContent='⟳ Refresh';flash('Chart refresh ho gaya')},1200)}
 $('qRef').onclick=e=>{if(e.shiftKey){location.reload();return}refreshAll()};
 $('tv').addEventListener('click',e=>{if(e.target.closest('[data-rf]'))refreshAll()});
 $('tv').ondblclick=e=>{const h=e.target.closest('.hd');if(h&&!e.target.closest('select,button'))h.querySelector('[data-m]').click()};
@@ -722,6 +737,45 @@ $('load').onclick=()=>load();
 $('sym').onkeydown=e=>{if(e.key==='Enter')load()};
 $('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)load(b.dataset.q)};
 
+/* ---- BTC news alerts ---- */
+const FEEDS=[['Cointelegraph','https://cointelegraph.com/rss/tag/bitcoin',0],['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/',1],['Bitcoin Magazine','https://bitcoinmagazine.com/.rss/full/',0]];
+const HIRX=/\b(fed|fomc|powell|cpi|inflation|rate (cut|hike)|interest rate|sec\b|etf|blackrock|ban|hack|exploit|liquidat|crash|plunge|surge|soar|record|all-time|ath|trump|tariff|war|halving|microstrategy|strategy buys|mt\.? ?gox|treasury|reserve)/i;
+let NEWS=[],NSEEN=new Set(get('td_nseen',[])),NUNREAD=0;
+if(!S.nw)S.nw={alert:1,sound:1,hi:0};
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<60?m+' min pehle':m<1440?Math.round(m/60)+' ghante pehle':Math.round(m/1440)+' din pehle'};
+function beep(){try{const A=new(window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.15,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.5);o.start();o.stop(A.currentTime+.5)}catch(e){}}
+function toast(n){let c=$('toasts');if(!c){c=document.createElement('div');c.id='toasts';document.body.appendChild(c)}
+  const a=document.createElement('a');a.className='toast';a.href=n.link;a.target='_blank';a.rel='noopener';
+  a.innerHTML=(n.hi?'<span class="hi">HIGH</span>':'')+esc(n.title)+'<small>'+esc(n.src)+' · '+ago(n.t)+'</small>';c.prepend(a);setTimeout(()=>a.remove(),15000);
+  while(c.children.length>3)c.lastChild.remove();
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('BTC News'+(n.hi?' (HIGH)':''),{body:n.title,icon:'icon-192.png'})}catch(e){}}
+async function newsLoad(){
+  const all=[];await Promise.all(FEEDS.map(async([src,u,filt])=>{try{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u));if(!r.ok)return;const j=await r.json();
+    (j.items||[]).forEach(x=>{const title=String(x.title||'').trim();if(!title)return;if(filt&&!/bitcoin|\bbtc\b/i.test(title+' '+(x.description||'').slice(0,300)))return;
+      const t=Date.parse(String(x.pubDate).replace(' ','T')+'Z')||Date.now();all.push({id:x.guid||x.link,title,link:x.link,src,t,hi:HIRX.test(title)})})}catch(e){}}));
+  if(!all.length){nwRender();return}
+  const first=!NEWS.length&&!get('td_nseen',null);
+  all.sort((a,b)=>b.t-a.t);const seenIds=new Set();NEWS=all.filter(n=>!seenIds.has(n.id)&&seenIds.add(n.id)).slice(0,30);
+  const fresh=NEWS.filter(n=>!NSEEN.has(n.id));
+  if(first){NEWS.forEach(n=>NSEEN.add(n.id))}
+  else{const al=fresh.filter(n=>!S.nw.hi||n.hi).filter(n=>Date.now()-n.t<6*3600e3);
+    if(S.nw.alert&&al.length){al.slice(0,3).reverse().forEach(toast);if(S.nw.sound)beep()}
+    fresh.forEach(n=>{n.isNew=1;NSEEN.add(n.id)});NUNREAD+=fresh.length}
+  put('td_nseen',[...NSEEN].slice(-300));nwRender();
+}
+function nwRender(){
+  $('nwOpt').innerHTML=[['alert','Alert'],['sound','Awaaz'],['hi','Sirf HIGH']].map(([k,t])=>`<button data-k="${k}" class="${S.nw[k]?'on':''}">${S.nw[k]?'✓ ':''}${t}</button>`).join('')
+    +(window.Notification&&Notification.permission!=='granted'?'<button data-k="perm">Phone/PC notification on karo</button>':'');
+  $('nwList').innerHTML=NEWS.length?NEWS.slice(0,20).map(n=>`<a class="nw${n.isNew?' new':''}" href="${esc(n.link)}" target="_blank" rel="noopener">${n.hi?'<span class="hi">HIGH</span>':''}${esc(n.title)}<small>${esc(n.src)} · ${ago(n.t)}</small></a>`).join(''):'<p class="hint">News load ho rahi hai…</p>';
+  $('fNews').textContent=NUNREAD?NUNREAD+' nayi':(NEWS.length?NEWS.length+' khabrein':'');
+  const c=$('nwCnt');c.textContent=NUNREAD>9?'9+':NUNREAD;c.classList.toggle('on',NUNREAD>0);
+}
+$('nwOpt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='perm'){try{Notification.requestPermission().then(nwRender)}catch(x){}return}
+  S.nw[k]=S.nw[k]?0:1;saveS();nwRender();if(k==='sound'&&S.nw.sound)beep()};
+$('nwBell').onclick=()=>{const f=document.querySelector('.fd[data-f="news"]');f.open=true;f.dispatchEvent(new Event('toggle'));f.scrollIntoView({block:'nearest'});NUNREAD=0;NEWS.forEach(n=>n.isNew=0);setTimeout(nwRender,4000);nwRender()};
+document.querySelector('.fd[data-f="news"]').addEventListener('toggle',e=>{if(e.target.open){NUNREAD=0;setTimeout(()=>{NEWS.forEach(n=>n.isNew=0);nwRender()},4000);nwRender()}});
+newsLoad();setInterval(newsLoad,300000);
 /* ---- saved layouts ---- */
 let LAYS=get('td_layouts',[]);
 const layInfo=l=>esc(l.cur)+' · '+l.S.lay+' chart · '+(l.S.tfs||[]).slice(0,l.S.lay).map(tfLbl).join('/');
