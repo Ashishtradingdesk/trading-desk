@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.8</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.9</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -91,6 +91,10 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
+.ccr{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+.ccr input[type=color]{width:38px;height:30px;min-height:30px;padding:0;border:0;background:none}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:middle}
+.pp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
 #ctx{position:fixed;z-index:70;display:none;gap:2px;background:#171a1f;border:1px solid var(--line);border-radius:10px;padding:5px;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 #ctx button{display:block;width:100%;text-align:left;border:0;background:none;min-height:36px;padding:6px 12px;font-size:13px;border-radius:6px}
 #ctx button:hover{background:#252a31}
@@ -203,6 +207,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="cs"><summary><span class="fi">▦</span>Chart Settings<em id="fCs"></em></summary><div class="fb">
         <p class="sl">Layout (kitne chart)</p><div class="seg" id="sLay"></div>
         <p class="sl">Candle type</p><div class="seg" id="sHa"></div>
+        <p class="sl">Candle ka rang</p><div id="sCc"></div>
         <p class="sl">Volume bars (chart ke neeche)</p><div class="seg" id="sVol"></div>
         <p class="sl">BTC chart engine</p><div class="seg" id="sEng"></div>
         <p class="hint">Apna engine = levels + order blocks + 17 drawing tools. TradingView engine = TradingView ke 100+ drawing tools, par levels/OB nahi.</p></div></details>
@@ -483,7 +488,7 @@ function fsum(){
   $('fOb').textContent=S.ob.length?S.ob.map(tfLbl).join(', '):'off';
   $('fSes').textContent=SES.filter(x=>S.ses[x[0]]).map(x=>({syd:'Sydney',asia:'Asia',ldn:'London',ny:'NY'})[x[0]]).join(', ')||'off';
 }
-function panel(){fsum();sesPanel();indPanel();
+function panel(){fsum();sesPanel();indPanel();ccPanel();
   $('sLay').innerHTML=[1,2,4].map(n=>`<button data-v="${n}" class="${S.lay===n?'on':''}">${n} Chart</button>`).join('');
   $('sHa').innerHTML=CT.map(([v,t])=>`<button data-v="${v}" class="${S.ct===v?'on':''}">${t}</button>`).join('');
   $('sVol').innerHTML=[['1','On'],['0','Off']].map(([v,t])=>`<button data-v="${v}" class="${String(+S.vol)===v?'on':''}">${t}</button>`).join('');
@@ -640,7 +645,7 @@ function paint(r){
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
   {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round((r.tf&&MONTF[r.tf]?(()=>{let e=bktEnd(r.tf,lb.time);while(e<=nw)e=bktEnd(r.tf,e);return e})():lb.time+r.sec*Math.max(1,Math.ceil((nw-lb.time+.001)/r.sec)))-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
-    const txt=(hh?(hh>=24?Math.floor(hh/24)+'d '+p2(hh%24):hh)+':':'')+p2(mm)+':'+p2(ss),yc=y(lb.close),col=lb.close>=lb.open?'#16c784':'#ea3943',bw=txt.length*7+14;
+    const txt=(hh?(hh>=24?Math.floor(hh/24)+'d '+p2(hh%24):hh)+':':'')+p2(mm)+':'+p2(ss),yc=y(lb.close),col=lb.close>=lb.open?ccU():ccD(true),bw=txt.length*7+14;
     if(yc!=null)o+=`<rect x="${R-bw-2}" y="${yc+12}" width="${bw}" height="18" rx="3" fill="${col}"/><text x="${R-bw/2-2}" y="${yc+25}" class="nb" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${txt}</text>`;
     if(r.cd)r.cd.textContent='⏱ '+txt+' baaki';}
   r.svg.setAttribute('width',Math.max(0,R));r.svg.setAttribute('height',H);r.svg.innerHTML=o;
@@ -700,6 +705,19 @@ function ctxMenu(r,e){
     if(k==='hide'){S.hide=S.hide?0:1;saveS();tools();ver++}
     if(k==='clr'){DR=[];DS=null;saveDR();dprop()}};
 }
+/* ---- candle colours ---- */
+if(!S.cc){S.cc={up:'#2962ff',dn:'#000000',ol:1};saveS()}
+const isDark=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)<60};
+const ccU=()=>S.cc.up,ccD=vis=>vis&&isDark(S.cc.dn)?'#9aa0a6':S.cc.dn;
+const ccOpts=()=>{const o=S.cc.ol||isDark(S.cc.dn)||isDark(S.cc.up);return{upColor:S.cc.up,downColor:S.cc.dn,borderVisible:!!o,
+  borderUpColor:isDark(S.cc.up)?'#9aa0a6':S.cc.up,borderDownColor:isDark(S.cc.dn)?'#9aa0a6':S.cc.dn,wickUpColor:isDark(S.cc.up)?'#9aa0a6':S.cc.up,wickDownColor:isDark(S.cc.dn)?'#9aa0a6':S.cc.dn}};
+const CCP=[['Blue / Black','#2962ff','#000000'],['Green / Red','#16c784','#ea3943'],['TradingView','#26a69a','#ef5350'],['Blue / Red','#2962ff','#ef5350'],['White / Black','#ffffff','#000000']];
+function ccPanel(){
+  $('sCc').innerHTML=`<div class="ccr"><label class="pp">Badhti (up)<input type="color" id="ccUp" value="${S.cc.up}"></label><label class="pp">Girti (down)<input type="color" id="ccDn" value="${S.cc.dn}"></label>
+    <label class="pp"><input type="checkbox" id="ccOl"${S.cc.ol?' checked':''}> Border</label></div><div class="seg">${CCP.map(([n,u,d],i)=>`<button data-cp="${i}" class="${S.cc.up===u&&S.cc.dn===d?'on':''}"><i class="cdot" style="background:${u}"></i><i class="cdot" style="background:${d};outline:1px solid #9aa0a6"></i>${n}</button>`).join('')}</div>`;
+}
+$('sCc').addEventListener('change',e=>{const t=e.target;if(t.id==='ccUp')S.cc.up=t.value;if(t.id==='ccDn')S.cc.dn=t.value;if(t.id==='ccOl')S.cc.ol=t.checked?1:0;saveS();ccPanel();chart()});
+$('sCc').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const p=CCP[+b.dataset.cp];S.cc.up=p[1];S.cc.dn=p[2];saveS();ccPanel();chart()});
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{
     tb.querySelectorAll('[data-g]').forEach(b=>{b.classList.toggle('on',!!DM&&TOOLS[DM][0]===b.dataset.g);if(DM&&TOOLS[DM][0]===b.dataset.g)b.textContent=TOOLS[DM][2];else b.textContent=GROUPS.find(g=>g[0]===b.dataset.g)[1]});
@@ -722,8 +740,8 @@ function lw(bd,tfc,rec,id){
   const ch=LightweightCharts.createChart(bd,{autoSize:true,layout:{background:{color:'#0b0d10'},textColor:'#c9ccd1',fontSize:12},
     grid:{vertLines:{color:'#181b20'},horzLines:{color:'#181b20'}},timeScale:{timeVisible:true,secondsVisible:false,borderColor:'#262a31'},
     rightPriceScale:{borderColor:'#262a31'},crosshair:{mode:0}});
-  const se=S.ct==='bar'?ch.addBarSeries({upColor:'#16c784',downColor:'#ea3943',thinBars:false}):S.ct==='line'?ch.addLineSeries({color:'#4da3ff',lineWidth:2})
-    :ch.addCandlestickSeries({upColor:'#16c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#ea3943'});
+  const se=S.ct==='bar'?ch.addBarSeries({upColor:ccU(),downColor:ccD(true),thinBars:false}):S.ct==='line'?ch.addLineSeries({color:ccU(),lineWidth:2})
+    :ch.addCandlestickSeries(ccOpts());
   let vs=null;if(S.vol){vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
     ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');bd.appendChild(svg);
@@ -751,7 +769,7 @@ function lw(bd,tfc,rec,id){
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   bd.addEventListener('contextmenu',e=>{e.preventDefault();ctxMenu(rec,e)});
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
-  const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?'rgba(22,199,132,.45)':'rgba(234,57,67,.45)'}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
+  const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?hexA(ccU(),.5):hexA(ccD(true),.5)}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
   const full=()=>{const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);if(!rec.loop){rec.loop=1;loop()}ver++};
   const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;
       if(TR[3]>1){rec.bm=new Map();(d.base||[]).slice(-TR[3]*2).forEach(x=>rec.bm.set(x.time,{...x}))}full()}
