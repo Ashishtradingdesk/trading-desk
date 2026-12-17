@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -91,6 +91,9 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
+#ctx{position:fixed;z-index:70;display:none;gap:2px;background:#171a1f;border:1px solid var(--line);border-radius:10px;padding:5px;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#ctx button{display:block;width:100%;text-align:left;border:0;background:none;min-height:36px;padding:6px 12px;font-size:13px;border-radius:6px}
+#ctx button:hover{background:#252a31}
 #dprop{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:60;display:none;flex-wrap:wrap;gap:8px;align-items:center;background:#171a1f;border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100vw - 20px);font-size:13px}
 #dprop .g{display:flex;gap:4px;align-items:center;padding-right:8px;border-right:1px solid var(--line)}
 #dprop button{min-height:32px;height:32px;padding:0 8px;font-size:12px}
@@ -663,6 +666,27 @@ function dprop(){
    +`<input id="dpTxt" placeholder="Text / marking likho" value="${esc(d.type==='text'?d.text||'':d.txt||'')}">`
    +`<button data-p="del" class="rm">🗑 Hatao</button><button data-p="x" aria-label="Band karo">✕</button>`;
 }
+function ctxMenu(r,e){
+  let m=$('ctx');if(!m){m=document.createElement('div');m.id='ctx';document.body.appendChild(m);
+    document.addEventListener('click',x=>{if(!x.target.closest('#ctx'))m.style.display='none'});document.addEventListener('keydown',x=>{if(x.key==='Escape')m.style.display='none'});
+    window.addEventListener('scroll',()=>m.style.display='none',true)}
+  const rc=r.bd.getBoundingClientRect(),py=e.clientY-rc.top,price=r.se.coordinateToPrice(py),cell=r.bd.closest('.cell'),mx=cell&&cell.classList.contains('max');
+  const items=[['reset','⟲ Chart reset (zoom / position theek karo)'],['live','⏭ Abhi ke price par jao'],['ref','⟳ Data refresh'],
+    price!=null?['hl','― Horizontal line yahan ('+pf(price)+')']:null,['max',mx?'⤡ Minimise':'⤢ Maximise'],['hide',S.hide?'◐ Drawings dikhao':'◐ Drawings chhupao'],['clr','🗑 Sab drawings hatao']].filter(Boolean);
+  m.innerHTML=items.map(([k,t])=>`<button data-c="${k}">${t}</button>`).join('');
+  m.style.display='grid';const W=m.offsetWidth||260,H=m.offsetHeight||300;
+  m.style.left=Math.min(e.clientX,innerWidth-W-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-H-8)+'px';
+  m.onclick=x=>{const b=x.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;
+    if(k==='clr'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Pakka? Dobara dabao — sab drawings hategi';return}
+    m.style.display='none';
+    if(k==='reset'){try{r.ch.timeScale().resetTimeScale();r.ch.priceScale('right').applyOptions({autoScale:true});r.ch.timeScale().scrollToRealTime()}catch(z){}ver++;flash('Chart reset ho gaya')}
+    if(k==='live'){try{r.ch.timeScale().scrollToRealTime()}catch(z){}}
+    if(k==='ref')refreshAll();
+    if(k==='hl'){DR.push({id:Date.now(),type:'hline',pts:[{time:r.data[r.data.length-1].time,price}],col:S.col,w:S.dww||1.5,ds:S.dwd||''});saveDR()}
+    if(k==='max'&&cell)cell.querySelector('[data-m]').click();
+    if(k==='hide'){S.hide=S.hide?0:1;saveS();tools();ver++}
+    if(k==='clr'){DR=[];DS=null;saveDR();dprop()}};
+}
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{
     tb.querySelectorAll('[data-g]').forEach(b=>{b.classList.toggle('on',!!DM&&TOOLS[DM][0]===b.dataset.g);if(DM&&TOOLS[DM][0]===b.dataset.g)b.textContent=TOOLS[DM][2];else b.textContent=GROUPS.find(g=>g[0]===b.dataset.g)[1]});
@@ -712,6 +736,7 @@ function lw(bd,tfc,rec,id){
     if(rec.pts.length>=TOOLS[DM][1]){DR.push({id:Date.now(),type:DM,pts:rec.pts,col:S.col,w:S.dww||1.5,ds:S.dwd||''});rec.pts=[];rec.tmp=null;DS=null;DM=null;saveDR();tools()}
     ver++});
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
+  bd.addEventListener('contextmenu',e=>{e.preventDefault();ctxMenu(rec,e)});
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?'rgba(22,199,132,.45)':'rgba(234,57,67,.45)'}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
   const full=()=>{const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);if(!rec.loop){rec.loop=1;loop()}ver++};
