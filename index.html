@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -91,6 +91,15 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
+#dprop{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:60;display:none;flex-wrap:wrap;gap:8px;align-items:center;background:#171a1f;border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100vw - 20px);font-size:13px}
+#dprop .g{display:flex;gap:4px;align-items:center;padding-right:8px;border-right:1px solid var(--line)}
+#dprop button{min-height:32px;height:32px;padding:0 8px;font-size:12px}
+#dprop button.on{border-color:var(--acc);color:var(--acc)}
+#dprop .sw{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;border:2px solid transparent}
+#dprop .sw.on{border-color:#fff}
+#dprop input[type=color]{width:30px;height:28px;min-height:28px;padding:0;border:0;background:none}
+#dprop #dpTxt{min-height:32px;height:32px;width:170px;font-size:13px}
+#dprop .rm{color:var(--dn)}
 .oib{margin:10px 0;display:grid;gap:6px;font-size:13px;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:10px}
 .oib span{display:block;font-size:11px;color:var(--mut)}
 .bar2{display:flex;height:8px;border-radius:4px;overflow:hidden}.bar2 i.dn{background:var(--dn)}.bar2 i.up{background:var(--up)}
@@ -527,9 +536,9 @@ const T=(x,y,s,c,anc='start')=>`<text x="${x}" y="${y}" fill="${c}" font-size="1
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 function geom(r,d,R,H,pts){
   /* returns {svg, segs} for drawing d with pixel points */
-  const y=p=>r.se.priceToCoordinate(p),c=d.col||'#4da3ff',w=d.id===DS?2.6:1.5,P=pts.map(p=>({x:t2x(r,p.time),y:y(p.price)}));
+  const y=p=>r.se.priceToCoordinate(p),c=d.col||'#4da3ff',bw=+d.w||1.5,w=d.id===DS?bw+1.2:bw,dsh=d.ds||'',P=pts.map(p=>({x:t2x(r,p.time),y:y(p.price)}));
   if(P.some(p=>p.x==null||p.y==null))return{svg:'',segs:[]};
-  const A=P[0],B=P[1],C=P[2];let o='',sg=[];const seg=(a,b)=>{sg.push([a,b]);return L(a,b,c,w)};
+  const A=P[0],B=P[1],C=P[2];let o='',sg=[];const seg=(a,b)=>{sg.push([a,b]);return L(a,b,c,w,dsh)};
   switch(d.type){
     case'trend':if(B)o=seg(A,B);break;
     case'ray':if(B)o=seg(A,far(A,B));break;
@@ -546,9 +555,9 @@ function geom(r,d,R,H,pts){
     case'fibx':if(B){o=L(A,B,c,1,'3 3');if(C){o+=L(B,C,c,1,'3 3');const dp=d.pts[1].price-d.pts[0].price;
       FIBX.forEach(l=>{const pr=d.pts[2].price+dp*l,yy=y(pr);o+=seg({x:C.x,y:yy},{x:R,y:yy})+T(C.x+4,yy-3,l+' ('+pf(pr)+')',c)})}}break;
     case'rect':if(B){const x=Math.min(A.x,B.x),yy=Math.min(A.y,B.y),W=Math.abs(B.x-A.x),h=Math.abs(B.y-A.y);
-      o=`<rect x="${x}" y="${yy}" width="${W}" height="${h}" fill="${hexA(c,.12)}" stroke="${c}" stroke-width="${w}"/>`;sg=[[{x,y:yy},{x:x+W,y:yy}],[{x,y:yy+h},{x:x+W,y:yy+h}],[{x,y:yy},{x,y:yy+h}],[{x:x+W,y:yy},{x:x+W,y:yy+h}]]}break;
+      o=`<rect x="${x}" y="${yy}" width="${W}" height="${h}" fill="${hexA(c,.12)}" stroke="${c}" stroke-width="${w}"${dsh?` stroke-dasharray="${dsh}"`:''}/>`;sg=[[{x,y:yy},{x:x+W,y:yy}],[{x,y:yy+h},{x:x+W,y:yy+h}],[{x,y:yy},{x,y:yy+h}],[{x:x+W,y:yy},{x:x+W,y:yy+h}]]}break;
     case'ell':if(B){const cx=(A.x+B.x)/2,cy=(A.y+B.y)/2,rx=Math.abs(B.x-A.x)/2,ry=Math.abs(B.y-A.y)/2;
-      o=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${hexA(c,.1)}" stroke="${c}" stroke-width="${w}"/>`;
+      o=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${hexA(c,.1)}" stroke="${c}" stroke-width="${w}"${dsh?` stroke-dasharray="${dsh}"`:''}/>`;
       for(let i=0;i<16;i++){const a1=i/16*6.283,a2=(i+1)/16*6.283;sg.push([{x:cx+rx*Math.cos(a1),y:cy+ry*Math.sin(a1)},{x:cx+rx*Math.cos(a2),y:cy+ry*Math.sin(a2)}])}}break;
     case'tri':if(B){o=seg(A,B);if(C)o+=seg(B,C)+seg(C,A)+`<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="${hexA(c,.1)}"/>`}break;
     case'long':case'short':{const e=d.pts[0].price,x1=A.x,x2=Math.max((C||B||A).x,A.x+90);
@@ -568,6 +577,8 @@ function geom(r,d,R,H,pts){
       else o=L(A,B,c,1,'3 3');}break;
     case'text':o=`<text x="${A.x}" y="${A.y}" fill="${c}" font-size="14" font-weight="${d.id===DS?700:500}">${esc(d.text||'')}</text>`;sg=[[{x:A.x,y:A.y-6},{x:A.x+(d.text||'').length*8,y:A.y-6}]];break;
   }
+  if(d.txt&&d.type!=='text'&&P[0]){const a=P[0],b=P[1]||P[0],tx=d.type==='hline'?R-90:(a.x+b.x)/2,ty=d.type==='hline'||d.type==='hray'?a.y-6:(a.y+b.y)/2-8;
+    o+=`<text x="${tx}" y="${ty}" fill="${c}" font-size="${12+(+d.w||1.5)}" text-anchor="middle">${esc(d.txt)}</text>`}
   if(d.id===DS)P.forEach(p=>o+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#0b0d10" stroke="${c}" stroke-width="2"/>`);
   return{svg:o,segs:sg};
 }
@@ -634,6 +645,24 @@ function tbHTML(){
   +'<div class="sep"></div>'
   +[['mag','⊓','Magnet (OHLC par chipke)'],['col','●','Rang badlo'],['hide','◐','Drawings chhupao / dikhao'],['undo','↶','Undo'],['del','✕','Selected hatao (koi select nahi to sab)']].map(([k,s,t])=>`<button data-a="${k}" title="${t}" aria-label="${t}">${s}</button>`).join('');
 }
+const PCOL=['#4da3ff','#ffd166','#16c784','#ea3943','#c08bff','#ff9f43','#7fd1ff','#ffffff','#ff6b8b','#8b919a'];
+function dprop(){
+  let b=$('dprop');const d=DR.find(x=>x.id===DS);
+  if(!d){if(b)b.style.display='none';return}
+  if(!b){b=document.createElement('div');b.id='dprop';document.body.appendChild(b);
+    b.addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(!t)return;const d=DR.find(x=>x.id===DS);if(!d)return;const k=t.dataset.p,v=t.dataset.v;
+      if(k==='col'){d.col=v;S.col=v}if(k==='w'){d.w=+v;S.dww=+v}if(k==='ds'){d.ds=v;S.dwd=v}
+      if(k==='del'){DR=DR.filter(x=>x.id!==DS);DS=null}if(k==='x')DS=null;saveS();saveDR();dprop()});
+    b.addEventListener('input',e=>{const d=DR.find(x=>x.id===DS);if(!d)return;if(e.target.id==='dpTxt'){if(d.type==='text')d.text=e.target.value;else d.txt=e.target.value;saveDR()}
+      if(e.target.id==='dpCol'){d.col=e.target.value;S.col=d.col;saveS();saveDR()}})}
+  b.style.display='flex';
+  b.innerHTML=`<b>${esc((TOOLS[d.type]||[])[3]||'Drawing')}</b>`
+   +`<span class="g">${PCOL.map(c=>`<button data-p="col" data-v="${c}" class="sw${d.col===c?' on':''}" style="background:${c}" aria-label="Rang ${c}"></button>`).join('')}<input type="color" id="dpCol" value="${/^#[0-9a-f]{6}$/i.test(d.col||'')?d.col:'#4da3ff'}" aria-label="Apna rang"></span>`
+   +`<span class="g">${[[1,'Patla'],[1.5,'Normal'],[2.5,'Mota'],[4,'Bahut mota']].map(([v,t])=>`<button data-p="w" data-v="${v}" class="${(+d.w||1.5)===v?'on':''}" title="${t}"><i style="display:block;width:22px;height:${v}px;background:currentColor;border-radius:2px"></i></button>`).join('')}</span>`
+   +`<span class="g">${[['','───','Solid'],['6 4','─ ─','Dashed'],['2 3','┈┈┈','Dotted']].map(([v,t,n])=>`<button data-p="ds" data-v="${v}" class="${(d.ds||'')===v?'on':''}" title="${n}">${t}</button>`).join('')}</span>`
+   +`<input id="dpTxt" placeholder="Text / marking likho" value="${esc(d.type==='text'?d.text||'':d.txt||'')}">`
+   +`<button data-p="del" class="rm">🗑 Hatao</button><button data-p="x" aria-label="Band karo">✕</button>`;
+}
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{
     tb.querySelectorAll('[data-g]').forEach(b=>{b.classList.toggle('on',!!DM&&TOOLS[DM][0]===b.dataset.g);if(DM&&TOOLS[DM][0]===b.dataset.g)b.textContent=TOOLS[DM][2];else b.textContent=GROUPS.find(g=>g[0]===b.dataset.g)[1]});
@@ -645,7 +674,7 @@ function tools(){
 document.addEventListener('click',e=>{if(!e.target.closest('.tg'))document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'))});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
   if(e.key==='Escape'&&DM){DM=null;cells.forEach(c=>{c.pts=[];c.tmp=null});tools();ver++}
-  if((e.key==='Delete'||e.key==='Backspace')&&DS){DR=DR.filter(d=>d.id!==DS);DS=null;saveDR()}});
+  if((e.key==='Delete'||e.key==='Backspace')&&DS){DR=DR.filter(d=>d.id!==DS);DS=null;saveDR();dprop()}});
 function askText(r,pt,p){
   const i=document.createElement('input');i.className='txin';i.placeholder='Text likho, Enter';i.style.left=pt.x+'px';i.style.top=(pt.y-15)+'px';r.bd.appendChild(i);i.focus();
   let done=false;const fin=ok=>{if(done)return;done=true;if(ok&&i.value.trim()){DR.push({id:Date.now(),type:'text',pts:[p],col:S.col,text:i.value.trim()});saveDR()}i.remove()};
@@ -671,16 +700,16 @@ function lw(bd,tfc,rec,id){
     if(k==='hide'){S.hide=!S.hide;saveS()}
     if(k==='col'){S.col=COLS[(COLS.indexOf(S.col)+1)%COLS.length];saveS();if(DS){const x=DR.find(q=>q.id===DS);if(x)x.col=S.col;saveDR()}}
     if(k==='undo'){DR.pop();DS=null;saveDR()}
-    if(k==='del'){if(DS){DR=DR.filter(q=>q.id!==DS);DS=null;saveDR()}
+    if(k==='del'){if(DS){DR=DR.filter(q=>q.id!==DS);DS=null;saveDR();dprop()}
       else if(a.dataset.c!=='1'){a.dataset.c='1';a.textContent='?';a.title='Dobara dabao = sab drawing hategi';setTimeout(()=>{a.dataset.c='';a.textContent='✕'},2500);return}
       else{DR=[];saveDR()}}
     tools();ver++};
   ch.subscribeClick(p=>{if(!p.point||!rec.data)return;
-    if(!DM){DS=hit(rec,p.point);ver++;return}
+    if(!DM){DS=hit(rec,p.point);dprop();ver++;return}
     const pt=pick(rec,p.point);if(!pt)return;
     if(DM==='text'){askText(rec,p.point,pt);return}
     rec.pts.push(pt);
-    if(rec.pts.length>=TOOLS[DM][1]){DR.push({id:Date.now(),type:DM,pts:rec.pts,col:S.col});rec.pts=[];rec.tmp=null;DS=null;DM=null;saveDR();tools()}
+    if(rec.pts.length>=TOOLS[DM][1]){DR.push({id:Date.now(),type:DM,pts:rec.pts,col:S.col,w:S.dww||1.5,ds:S.dwd||''});rec.pts=[];rec.tmp=null;DS=null;DM=null;saveDR();tools()}
     ver++});
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
@@ -800,7 +829,7 @@ function drawLv(){
     if(S.mp.walls&&e&&MP.by[e]){const v=MP.by[e];r.lines.push(r.se.createPriceLine({price:v.cw,color:'#ea3943',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Call wall '+fv(v.cwo)}),r.se.createPriceLine({price:v.pw,color:'#16c784',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Put wall '+fv(v.pwo)}))}});
 }
 function chart(){
-  const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;
+  const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;if($('dprop'))$('dprop').style.display='none';
   $('sym').value=cur;$('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(cur);
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
