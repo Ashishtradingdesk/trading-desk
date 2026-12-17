@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.8</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.9</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -68,6 +68,7 @@ body.noscroll{overflow:hidden}
 #tv.light .ov text{stroke:#ffffff}
 #tv.light .cell{background:#fff}
 .ov{position:absolute;top:0;left:0;pointer-events:none;z-index:2;overflow:hidden}
+.inote{position:absolute;left:8px;right:8px;top:8px;z-index:3;background:rgba(255,159,67,.95);color:#111;font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px}
 .cell .msg{position:absolute;inset:auto 8px 8px 8px;font-size:12px;color:var(--mut);z-index:3;pointer-events:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .seg button{min-height:36px;padding:6px 10px;font-size:13px}
@@ -552,12 +553,26 @@ $('sVp').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;con
 $('sTf').onclick=e=>{const b=e.target.closest('button');if(b){S.tfs[0]=b.dataset.v;saveS();chart()}};
 $('sLv').onchange=e=>{const k=e.target.dataset.k;if(!k)return;S.lv=e.target.checked?[...new Set([...S.lv,k])]:S.lv.filter(x=>x!==k);saveS();drawLv()};
 
+const isIN=s=>/^(NSE|BSE):/.test(s||cur);
+const INTRA=['1','2','3','5','10','15','30','60','120','240'];
 function iframe(bd,tfc){
+  let note='';if(isIN()&&INTRA.includes(tfc)){note='Free TradingView chart NSE/BSE ka sirf Daily (1D/1W/1M) data deta hai, isliye yahan 1D dikh raha hai. Intraday ('+tfLbl(tfc)+') ke liye upar "TradingView mein kholo ↗" dabao.';tfc='D'}
   const st=tvStudies().map(encodeURIComponent).join('%1F');
   const src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(cur)+'&interval='+encodeURIComponent(tfc)
     +'&theme='+(S.th==='light'?'light':'dark')+'&style='+({c:1,ha:8,bar:0,line:2}[S.ct])+'&timezone=Asia%2FKolkata&locale=in&withdateranges=1&allow_symbol_change=1&hide_side_toolbar=0&studies='+st;
-  bd.innerHTML='<iframe title="TradingView chart" src="'+src+'" style="width:100%;height:100%;border:0" allowfullscreen></iframe>';
+  bd.innerHTML='<iframe title="TradingView chart" src="'+src+'" style="width:100%;height:100%;border:0" allowfullscreen></iframe>'+(note?'<div class="inote">'+esc(note)+'</div>':'');
 }
+/* countdown for TradingView (NSE/BSE/MCX/forex) charts */
+function mktCd(sym,tf){
+  const nowU=Date.now()/1000,ist=nowU+19800,day=Math.floor(ist/86400)*86400,dow=new Date(day*1000).getUTCDay(),wk=dow>0&&dow<6,m=(ist-day)/60;
+  let o,c;if(/^(NSE|BSE):/.test(sym)){o=555;c=930}else if(/^MCX:/.test(sym)){const y=new Date().getUTCFullYear(),ns=(mo,n)=>{const d=new Date(Date.UTC(y,mo,1));return 1+((7-d.getUTCDay())%7)+(n-1)*7};const dst=Date.now()>=Date.UTC(y,2,ns(2,2))&&Date.now()<Date.UTC(y,10,ns(10,1));o=540;c=dst?1410:1435}
+  else{const sec=SEC[tf]||900,rem=sec-((nowU)%sec);return fmtRem(rem)}
+  if(!wk||m<o||m>=c)return'Market band';
+  if(tf==='D'||tf==='W'||MONTF[tf])return fmtRem((c-m)*60)+' (aaj band hone tak)';
+  const step=(SEC[tf]||900)/60,el=m-o,nx=Math.min(c,o+Math.ceil((el+1e-6)/step)*step);return fmtRem((nx-m)*60);
+}
+const fmtRem=rem=>{rem=Math.max(0,Math.round(rem));const h=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p=n=>String(n).padStart(2,'0');return(h?(h>=24?Math.floor(h/24)+'d '+p(h%24):h)+':':'')+p(mm)+':'+p(ss)};
+setInterval(()=>{if(isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv')return;document.querySelectorAll('#tv .cell').forEach((c,i)=>{const cd=c.querySelector('.cd');if(cd)cd.textContent='⏱ '+mktCd(cur,S.tfs[i]||'15')+(cd.textContent.includes('band')?'':'')})},1000);
 /* ---- own chart: drawings + order blocks ---- */
 const SEC={'1M':2629800,'6M':15778800,'12M':31557600,'24M':63115200,'1':60,'2':120,'3':180,'5':300,'10':600,'15':900,'30':1800,'60':3600,'120':7200,'240':14400,'D':86400,'W':604800};
 const OBTF=['5','15','30','120','240','D'];
