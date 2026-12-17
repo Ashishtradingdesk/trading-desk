@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -849,10 +849,13 @@ let CAL=[],CALERR='',CALWARN=new Set(get('td_calw',[]));
 const FFU='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 if(!S.cal)S.cal={on:1,usd:1,imp:'High',lines:1};
 async function calLoad(){
-  for(const u of [FFU,'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU),'https://corsproxy.io/?url='+encodeURIComponent(FFU)]){
-    try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(!Array.isArray(j))continue;
+  const SRC=[FFU,'https://api.codetabs.com/v1/proxy?quest='+FFU,'https://api.allorigins.win/get?url='+encodeURIComponent(FFU),'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU)];
+  for(const u of SRC){
+    try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;let j=await r.json();if(j&&typeof j.contents==='string')j=JSON.parse(j.contents);if(!Array.isArray(j)||!j.length)continue;
+      try{localStorage.setItem('td_cal',JSON.stringify({t:Date.now(),j}))}catch(e){}
       CAL=j.map(e=>({title:String(e.title||''),cc:String(e.country||''),t:Date.parse(e.date),imp:String(e.impact||''),fc:e.forecast||'',pr:e.previous||''})).filter(e=>e.t).sort((a,b)=>a.t-b.t);CALERR='';calRender();ver++;return}catch(e){}}
-  CALERR='Forex Factory calendar abhi load nahi hua. 30 min baad dobara try hoga.';calRender();
+  {const c=get('td_cal',null);if(c&&c.j&&Date.now()-c.t<7*86400e3){CAL=c.j.map(e=>({title:String(e.title||''),cc:String(e.country||''),t:Date.parse(e.date),imp:String(e.impact||''),fc:e.forecast||'',pr:e.previous||''})).filter(e=>e.t).sort((a,b)=>a.t-b.t);CALERR='';calRender();ver++;return}}
+  CALERR='Forex Factory calendar abhi load nahi hua. Har 10 min dobara try hoga.';calRender();
 }
 const calShow=()=>CAL.filter(e=>(!S.cal.usd||e.cc==='USD')&&(S.cal.imp==='All'||e.imp===S.cal.imp||(S.cal.imp==='Medium'&&e.imp==='High')));
 const flag={USD:'🇺🇸',EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',CNY:'🇨🇳',AUD:'🇦🇺',CAD:'🇨🇦',CHF:'🇨🇭',NZD:'🇳🇿'};
@@ -875,7 +878,7 @@ $('calOpt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const 
   if(k==='imp')S.cal.imp={High:'Medium',Medium:'All',All:'High'}[S.cal.imp];else S.cal[k]=S.cal[k]?0:1;saveS();calRender();ver++};
 $('nwTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.ntab=b.dataset.t;saveS();nwTab()};
 function nwTab(){const t=S.ntab||'news';$('nwTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('nwPane').style.display=t==='news'?'':'none';$('calPane').style.display=t==='cal'?'':'none'}
-nwTab();calLoad();setInterval(calLoad,1800000);setInterval(calTick,20000);setTimeout(calTick,4000);
+nwTab();calLoad();setInterval(calLoad,600000);setInterval(calTick,20000);setTimeout(calTick,4000);
 /* ---- saved layouts ---- */
 let LAYS=get('td_layouts',[]);
 const layInfo=l=>esc(l.cur)+' · '+l.S.lay+' chart · '+(l.S.tfs||[]).slice(0,l.S.lay).map(tfLbl).join('/');
