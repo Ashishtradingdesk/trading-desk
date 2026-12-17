@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.1.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1223,6 +1223,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     <div class="stf"><button data-sx="reset">↺ Sab reset</button><span>Har badlaav turant lagta hai aur save rehta hai</span><button data-sx="close" class="pri">Theek hai</button></div>`}
 const toHex=c=>{if(/^#[0-9a-f]{6}$/i.test(c||''))return c;const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||'');return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#808080'};
 const isLt=h=>{h=toHex(h);const n=parseInt(h.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>150};
+if(S.st&&S.st.bg){const th0=isLt(S.st.bg)?'light':'dark';if(th0!==S.th){S.th=th0;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}}
 function stSet(k,v){S.st=S.st||{};if(v===''||v==null)delete S.st[k];else S.st[k]=v;
   if(k==='bg'){const th=v&&isLt(v)?'light':'dark';if(th!==S.th){S.th=th;['txt','vgC','hgC','psC','wmC'].forEach(x=>delete S.st[x])}}
   saveS();applySt()}
