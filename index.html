@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -198,7 +198,9 @@ body.noscroll{overflow:hidden}
 .tb button{width:30px;height:28px;min-height:28px;padding:0;font-size:13px;background:rgba(23,26,31,.94);border-radius:6px}
 .tb button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .tb .sep{height:4px}
-.te .emf{min-width:250px}.emg{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.emg button{width:36px;height:34px;min-height:34px;font-size:20px;padding:0;justify-content:center;background:none;border:0}
+.te .emf{min-width:300px}.emt{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.emt button{height:42px;min-height:42px;padding:2px 0;flex-direction:column;gap:0;justify-content:center;align-items:center;font-size:18px;border:1px solid transparent;border-radius:6px}.emt button small{font-size:9px;color:var(--mut)}.emt button.on{border-color:var(--acc);background:#1d2633}
+.emg{max-height:240px;overflow:auto}.emg{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.emg button{width:36px;height:34px;min-height:34px;font-size:20px;padding:0;justify-content:center;background:none;border:0}
 .emg button:hover{background:#252a31}.ems{display:flex;gap:3px;align-items:center;font-size:11px;color:var(--mut);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
 .ems button{width:auto;height:24px;min-height:24px;padding:0 6px;font-size:11px;border:1px solid var(--line);justify-content:center}.ems button.on{background:var(--acc);color:#fff}
 .tg{position:relative}
@@ -675,7 +677,7 @@ function geom(r,d,R,H,pts){
       if(p){const ya=y(p.hi),yb=y(p.lo);o=`<rect x="${xa}" y="${ya}" width="${xb-xa}" height="${yb-ya}" fill="${hexA(c,.05)}" stroke="${hexA(c,.5)}" stroke-dasharray="3 3"/>`+vpSVG(r,p,xa,xb,Math.max(40,(xb-xa)*.7),false);
         sg=[[{x:xa,y:ya},{x:xb,y:ya}],[{x:xa,y:yb},{x:xb,y:yb}],[{x:xa,y:ya},{x:xa,y:yb}],[{x:xb,y:ya},{x:xb,y:yb}]]}
       else o=L(A,B,c,1,'3 3');}break;
-    case'emoji':{const z=+d.sz||30;o=`<text x="${A.x}" y="${A.y}" font-size="${z}" text-anchor="middle" dominant-baseline="central" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${esc(d.emo||'😀')}</text>`
+    case'emoji':{const z=+d.sz||30;o=`<text x="${A.x}" y="${A.y}" font-size="${z}" font-weight="700" fill="${/^[₹$€£¥₿]$/.test(d.emo)?(d.col||'#ffd166'):'#fff'}" text-anchor="middle" dominant-baseline="central" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${esc(d.emo||'😀')}</text>`
       +(d.id===DS?`<rect x="${A.x-z*.6}" y="${A.y-z*.6}" width="${z*1.2}" height="${z*1.2}" fill="none" stroke="#4da3ff" stroke-dasharray="3 3"/>`:'');
       sg=[[{x:A.x-z/2,y:A.y-z/2},{x:A.x+z/2,y:A.y+z/2}],[{x:A.x-z/2,y:A.y+z/2},{x:A.x+z/2,y:A.y-z/2}]]}break;
     case'text':o=`<text x="${A.x}" y="${A.y}" fill="${c}" font-size="14" font-weight="${d.id===DS?700:500}">${esc(d.text||'')}</text>`;sg=[[{x:A.x,y:A.y-6},{x:A.x+(d.text||'').length*8,y:A.y-6}]];break;
@@ -710,6 +712,7 @@ function vpSVG(r,p,xa,xb,wmax,right,lite,tag){
   return o;
 }
 function dseg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+function nearPt(r,d,pt){if(!d)return null;let bi=null,bd=10;d.pts.forEach((p,i)=>{const x=t2x(r,p.time),y=r.se.priceToCoordinate(p.price);if(x==null||y==null)return;const q=Math.hypot(x-pt.x,y-pt.y);if(q<bd&&d.pts.length>1){bd=q;bi=i}});return bi}
 function hit(r,pt){const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width();
   for(let i=DR.length-1;i>=0;i--){const g=geom(r,DR[i],R,H,DR[i].pts);if(g.segs.some(([a,b])=>dseg(pt,a,b)<7))return DR[i].id}return null}
 function paint(r){
@@ -749,11 +752,18 @@ function tbHTML(){
   return GROUPS.map(([g,ic,t])=>`<div class="tg"><button data-g="${g}" title="${t}" aria-label="${t}">${ic}</button><div class="fly">${
     Object.entries(TOOLS).filter(([,v])=>v[0]===g).map(([k,v])=>`<button data-d="${k}"><i>${v[2]}</i>${v[3]}</button>`).join('')}</div></div>`).join('')
   +`<button data-d="chan" title="Parallel channel — 3 click: line ke 2 point, phir channel ki chaudai">▱</button><button data-d="range" title="Scale / Measure — 2 click: kitni candle, kitna price up/down, kitna time">📏</button>`
-  +`<div class="tg te"><button data-eg="1" title="Emoji / sticker chart par lagao">${S.emo||'😀'}</button><div class="fly emf"><div class="emg">${EMOS.map(x=>`<button data-emo="${x}">${x}</button>`).join('')}</div><div class="ems">Size: ${[['20','Chhota'],['30','Medium'],['44','Bada'],['64','XL']].map(([v,t])=>`<button data-esz="${v}" class="${(S.emsz||30)==v?'on':''}">${t}</button>`).join('')}</div></div></div>`
+  +`<div class="tg te"><button data-eg="1" title="Emoji / sticker chart par lagao">${S.emo||'😀'}</button><div class="fly emf"><div class="emt">${EMC.map(([i,t],k)=>`<button data-emt="${k}" class="${(S.emt||0)==k?'on':''}" title="${t}">${i}<small>${t}</small></button>`).join('')}</div><div class="emg">${emGrid()}</div><div class="ems">Size: ${[['20','Chhota'],['30','Medium'],['44','Bada'],['64','XL']].map(([v,t])=>`<button data-esz="${v}" class="${(S.emsz||30)==v?'on':''}">${t}</button>`).join('')}</div></div></div>`
   +'<div class="sep"></div>'
   +[['mag','⊓','Magnet (OHLC par chipke)'],['col','●','Rang badlo'],['hide','◐','Drawings chhupao / dikhao'],['undo','↶','Undo'],['del','✕','Selected hatao (koi select nahi to sab)']].map(([k,s,t])=>`<button data-a="${k}" title="${t}" aria-label="${t}">${s}</button>`).join('');
 }
-const EMOS=['🚀','📈','📉','✅','❌','⚠️','🔥','💰','🎯','⭐','👍','👎','🐂','🐻','💥','🛑','⏰','📌','💡','🔔','⬆️','⬇️','➡️','⬅️','🟢','🔴','🟡','💎','🏁','😀','😎','🤔','😱','🙏','👀','💪'];
+const EMC=[['⭐','Trading',['🚀','📈','📉','✅','❌','⚠️','🔥','🎯','⭐','👍','👎','🐂','🐻','💥','🛑','⏰','📌','💡','🔔','⬆️','⬇️','➡️','⬅️','🟢','🔴','🟡','💎','😀','😎','🤔','😱','🙏','👀','💪','🤑','😭']],
+ ['💰','Currency',['₹','$','€','£','¥','₿','💰','💵','💴','💶','💷','💸','💲','🪙','🏦','💳','🧾','🤑','💹','📊','🏧','👛','💼','🔐']],
+ ['🚗','Gaadi',['🚗','🏎️','🚕','🚙','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🏍️','🛵','🚲','🚌','🚆','🚄','✈️','🛫','🛬','🚁','🚀','⛽']],
+ ['🚩','Flag',['🇮🇳','🇺🇸','🇬🇧','🇪🇺','🇯🇵','🇨🇳','🇩🇪','🇫🇷','🇨🇦','🇦🇺','🇷🇺','🇸🇬','🇦🇪','🇨🇭','🇰🇷','🇧🇷','🚩','🏁','🏳️','🏴','🎌','⛳','📍','📌']],
+ ['🏆','Trophy',['🏆','🥇','🥈','🥉','🏅','🎖️','👑','🎗️','🎉','🎊','🥳','👏','💯','🔝','🆗','🆕','🆒','✨','🌟','💫','🎁','🎯','🏹','🧿']],
+ ['🍎','Fruits',['🍎','🍏','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍒','🍑','🥭','🍍','🥥','🥝','🍐','🍈','🥑','🍅','🌶️','🥕','🌽','🥜','🌰']]];
+const EMOS=EMC[0][2];
+function emGrid(){const c=EMC[S.emt||0]||EMC[0];return c[2].map(x=>`<button data-emo="${x}">${x}</button>`).join('')}
 const PCOL=['#4da3ff','#ffd166','#16c784','#ea3943','#c08bff','#ff9f43','#7fd1ff','#ffffff','#ff6b8b','#8b919a'];
 function dprop(){
   let b=$('dprop');const d=DR.find(x=>x.id===DS);
@@ -1156,6 +1166,7 @@ function lw(bd,tfc,rec,id){
   tb.onclick=e=>{const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
     if(g){const w=g.parentElement,op=w.classList.contains('open');document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'));if(!op)w.classList.add('open');return}
     if(d){DM=DM===d.dataset.d?null:d.dataset.d;DS=null;cells.forEach(c=>{c.pts=[];c.tmp=null});const tg=d.closest('.tg');if(tg)tg.classList.remove('open');tools();ver++;return}
+    const et=e.target.closest('[data-emt]');if(et){S.emt=+et.dataset.emt;saveS();const f=et.closest('.emf');f.querySelector('.emg').innerHTML=emGrid();f.querySelectorAll('[data-emt]').forEach(b=>b.classList.toggle('on',b===et));return}
     const eg=e.target.closest('[data-eg]'),em=e.target.closest('[data-emo]'),es=e.target.closest('[data-esz]');
     if(eg){const t=eg.closest('.tg'),o=!t.classList.contains('open');document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'));t.classList.toggle('open',o);return}
     if(es){S.emsz=+es.dataset.esz;saveS();document.querySelectorAll('[data-esz]').forEach(b=>b.classList.toggle('on',b.dataset.esz===es.dataset.esz));if(DS){const q=DR.find(x=>x.id===DS);if(q&&q.type==='emoji'){q.sz=S.emsz;saveDR()}}ver++;return}
@@ -1180,6 +1191,18 @@ function lw(bd,tfc,rec,id){
   ch.subscribeCrosshairMove(p=>{rec.hov=p&&p.time!=null;showOHLC(rec,rec.hov?p.time:null)});
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   bd.addEventListener('contextmenu',e=>{e.preventDefault();ctxMenu(rec,e)});
+  /* drawings ko pakad kar move karna (poori drawing) ya kisi point ko kheenchna */
+  const stopEv=e=>{if(rec._drg){e.stopPropagation();e.preventDefault()}};['mousedown','touchstart','mousemove','touchmove'].forEach(t=>bd.addEventListener(t,stopEv,{capture:true,passive:false}));
+  bd.addEventListener('pointerdown',e=>{if(DM||e.button>0||!rec.ch||!rec.data)return;if(e.target.closest('.tb,.leg,.osh,.ohlc,.txin,button,input,select,.dpr,.ctx'))return;
+    const rc=bd.getBoundingClientRect(),pt={x:e.clientX-rc.left,y:e.clientY-rc.top},id=hit(rec,pt)||(DS&&nearPt(rec,DR.find(q=>q.id===DS),pt)!=null?DS:null);if(!id)return;
+    const d=DR.find(q=>q.id===id);if(!d)return;e.stopPropagation();e.preventDefault();
+    const P0=d.pts.map(p=>({x:t2x(rec,p.time),y:rec.se.priceToCoordinate(p.price)})),ai=nearPt(rec,d,pt),orig=JSON.stringify(d.pts);
+    rec._drg={id};DS=id;dprop();ver++;try{bd.setPointerCapture(e.pointerId)}catch(_){}
+    let moved=false;const mv=ev=>{const dx=ev.clientX-rc.left-pt.x,dy=ev.clientY-rc.top-pt.y;if(!moved&&Math.hypot(dx,dy)<3)return;moved=true;ev.preventDefault();
+      const nw=d.pts.map((p,i)=>{if(ai!=null&&i!==ai)return p;const t=x2t(rec,P0[i].x+dx),pr=rec.se.coordinateToPrice(P0[i].y+dy);return t==null||pr==null?p:{time:t,price:pr}});
+      if(ai!=null&&S.mag){const q=pick(rec,{x:P0[ai].x+dx,y:P0[ai].y+dy});if(q)nw[ai]=q}d.pts=nw;ver++};
+    const up=()=>{bd.removeEventListener('pointermove',mv);bd.removeEventListener('pointerup',up);bd.removeEventListener('pointercancel',up);setTimeout(()=>{rec._drg=null},0);if(moved&&JSON.stringify(d.pts)!==orig)saveDR();ver++;dprop()};
+    bd.addEventListener('pointermove',mv);bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',up)},true);
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?hexA(ccU(),.5):hexA(ccD(true),.5)}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
   const full=()=>{const first=!rec.loop;const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);showOHLC(rec,null);if(first&&rec.keepRng){try{ch.timeScale().setVisibleLogicalRange(rec.keepRng)}catch(e){}rec.keepRng=null}if(!rec.loop){rec.loop=1;loop()}ver++};rec.full=full;
