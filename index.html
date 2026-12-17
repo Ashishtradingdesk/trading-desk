@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -100,6 +100,10 @@ body.noscroll{overflow:hidden}
 .lgi button{min-height:22px;height:22px;width:24px;padding:0;border:0;background:none;font-size:12px;opacity:0;color:#e9eaec}
 .lgi:hover button,.lgi.off button{opacity:1}@media(hover:none){.lgi button{opacity:1}}
 .lgi.off span{text-decoration:line-through;opacity:.5}
+.lgs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;background:rgba(11,13,16,.72);border-radius:4px;padding:2px 4px;width:max-content;max-width:100%}
+.lgs span{color:#8b919a;font-size:11px;margin-right:2px}
+.lgs button{min-height:22px;height:22px;padding:0 6px;font-size:11px;border:1px solid var(--line);background:rgba(23,26,31,.85);color:#8b919a;border-radius:4px}
+.lgs button.on{color:var(--c);border-color:var(--c)}
 .lv input.ic,.pp input.ic{width:22px;height:22px;min-height:22px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
 .hcc{display:flex;gap:4px;align-items:center;margin-left:auto}
 .hcc select{min-height:28px;height:28px;padding:0 4px;font-size:12px;margin:0!important}
@@ -750,9 +754,10 @@ function legItems(){const I=S.ind,a=[];
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#4da3ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
   if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
-  if(['asia','ldn','ny','syd','brk'].some(k=>S.ses[k]))a.push(['ses','Sessions','#4da3ff']);if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
+if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function legRender(){const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
-  el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>`<div class="lgi${S.hid[k]?' off':''}"><i style="background:${c}"></i><span>${esc(n)}</span><button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`).join(''))})}
+  el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>`<div class="lgi${S.hid[k]?' off':''}"><i style="background:${c}"></i><span>${esc(n)}</span><button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`).join('')
+    +`<div class="lgs"><span>Sessions</span>${SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}">${S.ses[k]?'👁':'◌'} ${({syd:'Sydney',asia:'Asia',ldn:'London',ny:'New York'})[k]}</button>`).join('')}<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6">${S.ses.brk?'👁':'◌'} Day break</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec">${S.ses.hl?'👁':'◌'} H/L</button></div>`)})}
 function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
   const I=S.ind;delete S.hid[k];
@@ -952,7 +957,8 @@ function refreshAll(){const b=$('qRef');b.disabled=true;b.textContent='⟳ Ho ra
 $('qRef').onclick=e=>{if(e.shiftKey){location.reload();return}refreshAll()};
 $('tv').addEventListener('click',e=>{if(e.target.closest('[data-rf]'))refreshAll()});
 $('tv').addEventListener('click',e=>{const h=e.target.closest('[data-lh]'),x=e.target.closest('[data-lx]'),t=e.target.closest('[data-lt]');
-  if(h)legAct(h.dataset.lh,false);if(x)legAct(x.dataset.lx,true);if(t){S.legC=S.legC?0:1;saveS();legRender()}});
+  if(h)legAct(h.dataset.lh,false);if(x)legAct(x.dataset.lx,true);if(t){S.legC=S.legC?0:1;saveS();legRender()}
+  const ls=e.target.closest('[data-ls]');if(ls){const k=ls.dataset.ls;S.ses[k]=S.ses[k]?0:1;saveS();sesPanel();fsum();ver++;legRender()}});
 $('tv').ondblclick=e=>{const h=e.target.closest('.hd');if(h&&!e.target.closest('select,button'))h.querySelector('[data-m]').click()};
 $('tv').onchange=e=>{const t=e.target;if(t.classList.contains('hct')){S.ct=t.value;S.ha=S.ct==='ha'?1:0;saveS();chart();return}if(t.classList.contains('hcu')||t.classList.contains('hcd')){S.cc[t.classList.contains('hcu')?'up':'dn']=t.value;saveS();applyCC();ccPanel();return}
   const s=e.target.closest('select[data-i]');if(s){S.tfs[+s.dataset.i]=s.value;saveS();chart()}};
