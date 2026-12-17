@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.8</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.9</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -305,7 +305,10 @@ function tick(){
 tick();setInterval(tick,1000);
 
 /* ---- chart ---- */
-const TFS=[['1','1m','1m',1],['2','2m','1m',2],['3','3m','3m',1],['5','5m','5m',1],['10','10m','5m',2],['15','15m','15m',1],['30','30m','30m',1],['60','1H','1h',1],['120','2H','2h',1],['240','4H','4h',1],['D','1D','1d',1],['W','1W','1w',1]];
+const TFS=[['1','1m','1m',1],['2','2m','1m',2],['3','3m','3m',1],['5','5m','5m',1],['10','10m','5m',2],['15','15m','15m',1],['30','30m','30m',1],['60','1H','1h',1],['120','2H','2h',1],['240','4H','4h',1],['D','1D','1d',1],['W','1W','1w',1],['1M','1M','1M',1],['6M','6M','1M',6],['12M','1Y','1M',12],['24M','2Y','1M',24]];
+const MONTF={'1M':1,'6M':6,'12M':12,'24M':24};
+const bkt=(c,t)=>{const n=MONTF[c];if(!n)return Math.floor(t/SEC[c])*SEC[c];const d=new Date((t-19800)*1000),i=Math.floor((d.getUTCFullYear()*12+d.getUTCMonth())/n)*n;return Date.UTC(Math.floor(i/12),i%12,1)/1000+19800};
+const bktEnd=(c,t)=>{const n=MONTF[c];if(!n)return t+SEC[c];const d=new Date((t-19800)*1000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)/1000+19800};
 const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['PWH','Prev Week High','#4da3ff'],['PWL','Prev Week Low','#ff9f43'],['CWH','Current Week High','#7fd1ff'],['CWL','Current Week Low','#ffc27a'],['PMH','Prev Month High','#c08bff'],['PML','Prev Month Low','#ff7ab6'],['CMH','Current Month High','#e2c9ff'],['CML','Current Month Low','#ffb3d1']];
 let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:'',src:'delta'},ses:{asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1},vol:1},get('td_cs',{}));
 if(!S.ct)S.ct=S.ha?'ha':'c';
@@ -328,7 +331,7 @@ async function kl(sym,iv,lim){
   throw new Error('no data');
 }
 async function bars(sym,c,lim){const r=tfRow(c),d=await kl(sym,r[2],r[3]>1?1000:lim);if(r[3]===1)return d;
-  const sec=SEC[c],o=[];o.base=d;for(const b of d){const t=Math.floor(b.time/sec)*sec,l=o[o.length-1];
+  const o=[];o.base=d;for(const b of d){const t=bkt(c,b.time),l=o[o.length-1];
     if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume=(l.volume||0)+(b.volume||0)}else o.push({...b,time:t})}o.base=d;return o}
 function toHA(d){const o=[];d.forEach((c,i)=>{const cl=(c.open+c.high+c.low+c.close)/4,op=i?(o[i-1].open+o[i-1].close)/2:(c.open+c.close)/2;
   o.push({volume:c.volume,time:c.time,open:op,close:cl,high:Math.max(c.high,op,cl),low:Math.min(c.low,op,cl)})});return o}
@@ -398,7 +401,7 @@ function iframe(bd,tfc){
   bd.innerHTML='<iframe title="TradingView chart" src="'+src+'" style="width:100%;height:100%;border:0" allowfullscreen></iframe>';
 }
 /* ---- own chart: drawings + order blocks ---- */
-const SEC={'1':60,'2':120,'3':180,'5':300,'10':600,'15':900,'30':1800,'60':3600,'120':7200,'240':14400,'D':86400,'W':604800};
+const SEC={'1M':2629800,'6M':15778800,'12M':31557600,'24M':63115200,'1':60,'2':120,'3':180,'5':300,'10':600,'15':900,'30':1800,'60':3600,'120':7200,'240':14400,'D':86400,'W':604800};
 const OBTF=['5','15','30','120','240','D'];
 const TOOLS={
   trend:['line',2,'╱','Trend line'],ray:['line',2,'↗','Ray'],ext:['line',2,'⟷','Extended line'],arrow:['line',2,'→','Arrow'],
@@ -526,7 +529,7 @@ function paint(r){
       o+=`<rect x="${R-bw-4}" y="${yy-12}" width="${bw}" height="18" rx="3" fill="#ffd166"/><text x="${R-bw/2-4}" y="${yy+1}" class="nb" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`}}}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
-  {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round(lb.time+r.sec*Math.max(1,Math.ceil((nw-lb.time+.001)/r.sec))-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
+  {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round((r.tf&&MONTF[r.tf]?(()=>{let e=bktEnd(r.tf,lb.time);while(e<=nw)e=bktEnd(r.tf,e);return e})():lb.time+r.sec*Math.max(1,Math.ceil((nw-lb.time+.001)/r.sec)))-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
     const txt=(hh?(hh>=24?Math.floor(hh/24)+'d '+p2(hh%24):hh)+':':'')+p2(mm)+':'+p2(ss),yc=y(lb.close),col=lb.close>=lb.open?'#16c784':'#ea3943',bw=txt.length*7+14;
     if(yc!=null)o+=`<rect x="${R-bw-2}" y="${yc+12}" width="${bw}" height="18" rx="3" fill="${col}"/><text x="${R-bw/2-2}" y="${yc+25}" class="nb" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${txt}</text>`;
     if(r.cd)r.cd.textContent='⏱ '+txt+' baaki';}
@@ -566,7 +569,7 @@ function lw(bd,tfc,rec,id){
     ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');bd.appendChild(svg);
   const tb=document.createElement('div');tb.className='tb';tb.innerHTML=tbHTML();bd.appendChild(tb);
-  Object.assign(rec,{ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900});
+  Object.assign(rec,{ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc});
   tb.onclick=e=>{const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
     if(g){const w=g.parentElement,op=w.classList.contains('open');document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'));if(!op)w.classList.add('open');return}
     if(d){DM=DM===d.dataset.d?null:d.dataset.d;DS=null;cells.forEach(c=>{c.pts=[];c.tmp=null});d.closest('.tg').classList.remove('open');tools();ver++;return}
@@ -595,9 +598,9 @@ function lw(bd,tfc,rec,id){
     catch(e){if(id!==run||rec.raw)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
   /* live tick: Binance websocket */
   const onK=k=>{const raw=rec.raw;if(!raw||!raw.length||!rec.ch)return;let bar={time:k.t/1000+19800,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
-    if(TR[3]>1){if(!rec.bm)return;rec.bm.set(bar.time,bar);const sec=SEC[tfc],bt=Math.floor(bar.time/sec)*sec;
+    if(TR[3]>1){if(!rec.bm)return;rec.bm.set(bar.time,bar);const bt=bkt(tfc,bar.time),be=bktEnd(tfc,bt),sec=be-bt;
       for(const t of [...rec.bm.keys()])if(t<bt-sec)rec.bm.delete(t);
-      const P=[...rec.bm.values()].filter(x=>x.time>=bt&&x.time<bt+sec).sort((x,y)=>x.time-y.time);
+      const P=[...rec.bm.values()].filter(x=>x.time>=bt&&x.time<be).sort((x,y)=>x.time-y.time);
       bar={time:bt,open:P[0].open,high:Math.max(...P.map(x=>x.high)),low:Math.min(...P.map(x=>x.low)),close:P[P.length-1].close,volume:P.reduce((a,x)=>a+x.volume,0)}}
     const last=raw[raw.length-1];if(bar.time<last.time)return;const nb=bar.time>last.time;if(nb)raw.push(bar);else raw[raw.length-1]=bar;
     if(S.ct==='ha'){const prev=rec.data.length>1?rec.data[nb?rec.data.length-1:rec.data.length-2]:null,cl=(bar.open+bar.high+bar.low+bar.close)/4,op=prev?(prev.open+prev.close)/2:(bar.open+bar.close)/2;
