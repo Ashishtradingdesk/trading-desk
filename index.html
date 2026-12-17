@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -101,6 +101,10 @@ body.noscroll{overflow:hidden}
 .lgi button{min-height:22px;height:22px;width:24px;padding:0;border:0;background:none;font-size:12px;opacity:0;color:#e9eaec}
 .lgi:hover button,.lgi.off button{opacity:1}@media(hover:none){.lgi button{opacity:1}}
 .lgi.off span{text-decoration:line-through;opacity:.5}
+.cell .hd{flex-wrap:wrap;row-gap:4px}
+.hses{display:flex;gap:3px;align-items:center}.hses span{font-size:11px;color:var(--mut);margin-right:2px}
+.hses button{min-height:24px;height:24px;padding:0 6px;font-size:11px;border:1px solid var(--line);background:rgba(23,26,31,.85);color:#8b919a;border-radius:4px}
+.hses button.on{color:var(--c);border-color:var(--c);font-weight:700}
 .lgs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;background:rgba(11,13,16,.72);border-radius:4px;padding:2px 4px;width:max-content;max-width:100%}
 .lgs span{color:#8b919a;font-size:11px;margin-right:2px}
 .lgs button{min-height:22px;height:22px;padding:0 6px;font-size:11px;border:1px solid var(--line);background:rgba(23,26,31,.85);color:#8b919a;border-radius:4px}
@@ -778,9 +782,12 @@ function legItems(){const I=S.ind,a=[];
   if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
-function legRender(){const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
+function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
+  +`<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6" title="Day break line on/off">Day</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec" title="Session High/Low on/off">H/L</button>`}
+function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips())}
+function legRender(){hdrSes();const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
   el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span><button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
-    +`<div class="lgs"><span>Sessions</span>${SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}">${S.ses[k]?'👁':'◌'} ${({syd:'Sydney',asia:'Asia',ldn:'London',ny:'New York'})[k]}</button>`).join('')}<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6">${S.ses.brk?'👁':'◌'} Day break</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec">${S.ses.hl?'👁':'◌'} H/L</button></div>`)})}
+)})}
 function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
   const I=S.ind;delete S.hid[k];
@@ -962,7 +969,7 @@ function chart(){
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
   $('tv').className='l'+S.lay+(S.th==='light'?' light':'');
-  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span>${S.ct!=='c'?' · '+ctLbl():''}<select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc)">⤢ Maximise</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
+  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span><span class="hses"></span>${S.ct!=='c'?' · '+ctLbl():''}<select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc)">⤢ Maximise</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
   [...$('tv').querySelectorAll('.cell')].forEach((c,i)=>{const bd=c.querySelector('.bd'),rec={msg:c.querySelector('.msg'),cd:c.querySelector('.cd')};cells.push(rec);
     if(own)lw(bd,S.tfs[i],rec,id);else iframe(bd,S.tfs[i])});
   $('lvNote').textContent=own?'Levels Binance BTC/USDT data se auto-calculate hote hain (din/hafta/mahina UTC ke hisaab se = 5:30 AM IST se).':
