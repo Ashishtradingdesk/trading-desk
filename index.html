@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.0</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v4.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -710,6 +710,7 @@ function ctxMenu(r,e){
 }
 /* ---- chart theme ---- */
 if(!S.th2){S.th='light';S.th2=1;S.cc={up:'#0d47a1',dn:'#000000',ol:0};saveS()}
+if(!S.th3){S.th='dark';S.th3=1;S.cc={up:'#16c784',dn:'#ea3943',ol:0};saveS()}
 const LTMAP={'#e9eaec':'#111111','#c9ccd1':'#333333','#ffd166':'#a66f00','#8b919a':'#555555','#ffffff':'#111111','#fff':'#111111','#ff8a8a':'#c62828','#f6c343':'#9a7400','#7fd1ff':'#0277bd','#e2c9ff':'#7b1fa2','#ffc27a':'#c75000','#5a616b':'#9aa0a6','#2a2f37':'#d5d9de','#3a3f47':'#c0c4c9','#0b0d10':'#ffffff','#c08bff':'#7e3ff2','#9b8cff':'#5e48d6','#ff9f43':'#d35400','#4da3ff':'#1565c0','#ff6b8b':'#d81b60','#16c784':'#0a8f5a'};
 const lightSVG=o=>o.replace(/<(text|line|rect|polygon|circle|ellipse)\b[^>]*>/g,t=>t.includes('class="nb"')?t:t.replace(/(fill|stroke)="(#[0-9a-fA-F]{3,6})"/g,(m,a,c)=>a+'="'+(LTMAP[c.toLowerCase()]||c)+'"'));
 /* ---- candle colours ---- */
