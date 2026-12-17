@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.0</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v3.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -91,6 +91,12 @@ body.noscroll{overflow:hidden}
 .fd .fi{width:26px;height:26px;display:grid;place-items:center;background:#0b0d10;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink)}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
+.lv .ip{width:62px;min-height:28px;height:28px;padding:2px 6px;font-size:13px;margin-left:auto}
+.cev{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.cev b{font-variant-numeric:tabular-nums}.cev small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.cev.done{opacity:.45}.cev.soon{background:rgba(234,57,67,.12);border-radius:6px}
+.imp{font-style:normal;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;margin-right:6px;background:#3a3f47}
+.imp.High{background:var(--dn);color:#fff}.imp.Medium{background:#ff9f43;color:#111}.imp.Low{background:#f6c343;color:#111}
 #nwBell{min-height:30px;height:30px;padding:0 8px;font-size:14px;position:relative;vertical-align:middle;margin-left:8px}
 #nwBell b{position:absolute;top:-6px;right:-6px;background:var(--dn);color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px;display:none}
 #nwBell b.on{display:block}
@@ -160,9 +166,10 @@ body.noscroll{overflow:hidden}
         <div class="bar"><input id="wlIn" placeholder="Search / naya symbol (Enter = add)" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
         <div id="wl"></div>
         <p class="hint">Format: BSE:TCS, NSE:NIFTY, MCX:GOLD1!, BINANCE:ETHUSDT</p></div></details>
-      <details class="fd" data-f="news"><summary><span class="fi">📰</span>BTC News<em id="fNews"></em></summary><div class="fb">
-        <div class="seg" id="nwOpt"></div>
-        <div id="nwList"></div>
+      <details class="fd" data-f="news"><summary><span class="fi">📰</span>News & Calendar<em id="fNews"></em><em id="fCal" style="margin-left:6px"></em></summary><div class="fb">
+        <div class="seg" id="nwTabs"><button data-t="news">📰 BTC News</button><button data-t="cal">📅 Forex Factory Calendar</button></div>
+        <div id="nwPane"><div class="seg" id="nwOpt"></div><div id="nwList"></div></div>
+        <div id="calPane"><div class="seg" id="calOpt"></div><div id="calList"></div><p class="hint">Forex Factory ka economic calendar (US CPI, Fed, NFP, GDP…). Time aapke IST mein. HIGH event se 15 min pehle aur shuru hote waqt alert + awaaz. Chart par HIGH event ki laal dotted line.</p></div>
         <p class="hint">Cointelegraph, CoinDesk aur Bitcoin Magazine ki sirf Bitcoin se judi khabrein. Har 5 min check hota hai. Laal "HIGH" = Fed, ETF, SEC, hack, crash jaisi badi khabar. Khabar par click = poori news naye tab mein.</p></div></details>
       <details class="fd" data-f="lay"><summary><span class="fi">▣</span>Saved Layouts<em id="fLay"></em></summary><div class="fb">
         <div class="bar"><input id="layName" placeholder="Layout ka naam (jaise BTC Scalping)" aria-label="Layout naam"><button class="pri" id="laySave">💾 Save</button></div>
@@ -183,6 +190,10 @@ body.noscroll{overflow:hidden}
         <div class="lv" id="sSes"></div><p class="hint">Session ke box us session ka High–Low dikhate hain. Time apne aap summer/winter (DST) ke hisaab se badalta hai. 1m se 2H chart par dikhte hain. Sirf crypto (apna engine) par.</p></div></details>
       <details class="fd" data-f="vp"><summary><span class="fi">▥</span>Volume Profile<em id="fVp"></em></summary><div class="fb">
         <div id="sVp"></div><p class="hint">Din = raat 12:00 baje (IST) se agle 12:00 tak, 5-min data se — chart ka timeframe kuch bhi ho, poore din ka volume aata hai. Auto Volume Profile chart ke right side mein banta hai — POC (laal), VAH/VAL (baingani). Fixed range wala tool drawing toolbar ke "Measure" group mein hai. Sirf crypto (apna engine) par; NSE/MCX ke liye TradingView full chart use karein.</p></div></details>
+      <details class="fd" data-f="ind"><summary><span class="fi">ƒx</span>Indicators<em id="fInd"></em></summary><div class="fb">
+        <p class="sl">Chart par (overlay) — box mein period badal sakte ho</p><div class="lv" id="sInd"></div>
+        <p class="sl" style="margin-top:12px">Neeche wala indicator (oscillator)</p><div class="seg" id="sOsc"></div>
+        <p class="hint">BTC (apna engine) par sab live chalte hain. NSE/MCX ke TradingView chart par inke TradingView wale version lagte hain (period wahan chart ki settings se badlo).</p></div></details>
       <details class="fd" data-f="ob"><summary><span class="fi">▤</span>Order Blocks<em id="fOb"></em></summary><div class="fb">
         <div class="lv" id="sOb"></div></div></details>
     </aside>
@@ -383,6 +394,63 @@ function sesPanel(){
    +`<label><input type="checkbox" data-s="hl"${S.ses.hl?' checked':''}><i style="background:#e9eaec"></i>Session High / Low mark<span class="v"></span></label>`;
 }
 $('sSes').onchange=e=>{const k=e.target.dataset.s;if(!k)return;S.ses[k]=e.target.checked?1:0;saveS();fsum();ver++};
+/* ---- indicators ---- */
+const IND_DEF={ema:[[1,9,'#ffd166'],[1,21,'#4da3ff'],[0,50,'#c08bff'],[1,200,'#ff9f43']],sma:[0,20,'#7fd1ff'],vwap:0,bb:[0,20,2],st:[0,10,3],osc:'none'};
+if(!S.ind)S.ind=JSON.parse(JSON.stringify(IND_DEF));
+const EMA=(v,n)=>{const o=[],k=2/(n+1);let e=null;v.forEach((x,i)=>{e=e==null?x:x*k+e*(1-k);o.push(i>=n-1?e:null)});return o};
+const SMA=(v,n)=>{const o=[];let s=0;v.forEach((x,i)=>{s+=x;if(i>=n)s-=v[i-n];o.push(i>=n-1?s/n:null)});return o};
+const RMA=(v,n)=>{const o=[];let r=null;v.forEach((x,i)=>{if(i<n-1){o.push(null);return}if(r==null){let s=0;for(let j=i-n+1;j<=i;j++)s+=v[j];r=s/n}else r=(r*(n-1)+x)/n;o.push(r)});return o};
+function RSI(c,n){const g=[0],l=[0];for(let i=1;i<c.length;i++){const d=c[i]-c[i-1];g.push(Math.max(d,0));l.push(Math.max(-d,0))}const ag=RMA(g,n),al=RMA(l,n);return ag.map((x,i)=>x==null||al[i]==null?null:al[i]===0?100:100-100/(1+x/al[i]))}
+const pts=(B,v)=>B.map((b,i)=>v[i]==null?{time:b.time}:{time:b.time,value:v[i]});
+function indCalc(B){
+  const c=B.map(b=>b.close),I=S.ind,out=[];
+  I.ema.forEach(([on,n,col],i)=>{if(on)out.push(['ema'+i,{color:col,lineWidth:2,title:'EMA '+n},pts(B,EMA(c,+n))])});
+  if(I.sma[0])out.push(['sma',{color:I.sma[2],lineWidth:2,title:'SMA '+I.sma[1]},pts(B,SMA(c,+I.sma[1]))]);
+  if(I.vwap){let pv=0,vv=0,day=null;const v=B.map(b=>{const d=Math.floor(b.time/86400);if(d!==day){day=d;pv=0;vv=0}const tp=(b.high+b.low+b.close)/3;pv+=tp*(b.volume||0);vv+=(b.volume||0);return vv?pv/vv:null});
+    out.push(['vwap',{color:'#e2c9ff',lineWidth:2,title:'VWAP'},pts(B,v)])}
+  if(I.bb[0]){const n=+I.bb[1],k=+I.bb[2],m=SMA(c,n),sd=c.map((x,i)=>{if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=(c[j]-m[i])**2;return Math.sqrt(s/n)});
+    out.push(['bbm',{color:'rgba(77,163,255,.8)',lineWidth:1,title:'BB'},pts(B,m)],['bbu',{color:'rgba(77,163,255,.6)',lineWidth:1},pts(B,m.map((x,i)=>x==null?null:x+k*sd[i]))],['bbl',{color:'rgba(77,163,255,.6)',lineWidth:1},pts(B,m.map((x,i)=>x==null?null:x-k*sd[i]))])}
+  if(I.st[0]){const n=+I.st[1],f=+I.st[2],tr=B.map((b,i)=>i?Math.max(b.high-b.low,Math.abs(b.high-B[i-1].close),Math.abs(b.low-B[i-1].close)):b.high-b.low),atr=RMA(tr,n);
+    const up=[],dn=[];let fu=null,fl=null,dir=1;B.forEach((b,i)=>{if(atr[i]==null){up.push(null);dn.push(null);return}const hl=(b.high+b.low)/2,bu=hl+f*atr[i],bl=hl-f*atr[i],pc=i?B[i-1].close:b.close;
+      fu=fu==null||bu<fu||pc>fu?bu:fu;fl=fl==null||bl>fl||pc<fl?bl:fl;if(dir===1&&b.close<fl)dir=-1;else if(dir===-1&&b.close>fu)dir=1;up.push(dir===1?fl:null);dn.push(dir===-1?fu:null)});
+    out.push(['stu',{color:'#16c784',lineWidth:2,title:'ST'},pts(B,up)],['std',{color:'#ea3943',lineWidth:2,title:'ST'},pts(B,dn)])}
+  const osc=[];
+  if(I.osc==='rsi')osc.push(['rsi',{color:'#c08bff',lineWidth:2,title:'RSI 14'},pts(B,RSI(c,14)),'line',[70,30]]);
+  if(I.osc==='macd'){const a=EMA(c,12),b2=EMA(c,26),m=a.map((x,i)=>x==null||b2[i]==null?null:x-b2[i]),fm=m.map(x=>x??0),sg=EMA(fm,9).map((x,i)=>m[i]==null||i<34?null:x),h=m.map((x,i)=>x==null||sg[i]==null?null:x-sg[i]);
+    osc.push(['mh',{},B.map((bb,i)=>h[i]==null?{time:bb.time}:{time:bb.time,value:h[i],color:h[i]>=0?'rgba(22,199,132,.6)':'rgba(234,57,67,.6)'}),'hist'],['mm',{color:'#4da3ff',lineWidth:2,title:'MACD'},pts(B,m),'line'],['ms',{color:'#ff9f43',lineWidth:2,title:'Signal'},pts(B,sg),'line'])}
+  if(I.osc==='srsi'){const r=RSI(c,14),st=r.map((x,i)=>{if(x==null||i<27)return null;let lo=1e9,hi=-1e9;for(let j=i-13;j<=i;j++){if(r[j]==null)return null;lo=Math.min(lo,r[j]);hi=Math.max(hi,r[j])}return hi>lo?(x-lo)/(hi-lo)*100:0}),
+    K=SMA(st.map(x=>x??0),3).map((x,i)=>st[i]==null||st[i-2]==null?null:x),D=SMA(K.map(x=>x??0),3).map((x,i)=>K[i]==null||K[i-2]==null?null:x);
+    osc.push(['sk',{color:'#4da3ff',lineWidth:2,title:'Stoch RSI K'},pts(B,K),'line',[80,20]],['sd',{color:'#ff9f43',lineWidth:2,title:'D'},pts(B,D),'line'])}
+  return{out,osc};
+}
+function indApply(rec){
+  if(!rec.ch||!rec.raw)return;const {out,osc}=indCalc(rec.raw);rec.is=rec.is||{};const used=new Set();
+  const mk=(k,type,opt,scale)=>{let s=rec.is[k];if(!s){s=type==='hist'?rec.ch.addHistogramSeries({priceScaleId:scale,lastValueVisible:false,priceLineVisible:false}):
+      rec.ch.addLineSeries({lastValueVisible:true,priceLineVisible:false,crosshairMarkerVisible:false,priceScaleId:scale,...opt});rec.is[k]=s}else if(type!=='hist'){try{s.applyOptions(opt)}catch(e){}}return s};
+  out.forEach(([k,opt,data])=>{used.add(k);mk(k,'line',opt,'right').setData(data)});
+  osc.forEach(([k,opt,data,type,lv])=>{used.add(k);const s=mk(k,type,opt,'osc');s.setData(data);if(lv&&!s._lv){s._lv=lv.map(p=>s.createPriceLine({price:p,color:'#5a616b',lineWidth:1,lineStyle:2,axisLabelVisible:false}))}});
+  Object.keys(rec.is).forEach(k=>{if(!used.has(k)){try{rec.ch.removeSeries(rec.is[k])}catch(e){}delete rec.is[k]}});
+  const o=osc.length;try{rec.ch.priceScale('osc').applyOptions({scaleMargins:{top:.8,bottom:0}});
+    rec.se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:o?(S.vol?.36:.24):(S.vol?.22:.08)}});
+    if(S.vol)rec.ch.priceScale('vol').applyOptions({scaleMargins:o?{top:.66,bottom:.22}:{top:.8,bottom:0}})}catch(e){}
+}
+function indPanel(){
+  const I=S.ind,row=(key,i,on,n,col,label)=>`<label><input type="checkbox" data-ik="${key}" data-ii="${i}"${on?' checked':''}><i style="background:${col}"></i>${label}<input class="ip" type="number" min="1" max="500" value="${n}" data-ik="${key}" data-ii="${i}" data-ip="1" aria-label="${label} period"></label>`;
+  $('sInd').innerHTML=I.ema.map(([on,n,col],i)=>row('ema',i,on,n,col,'EMA')).join('')+row('sma',0,I.sma[0],I.sma[1],I.sma[2],'SMA')
+    +`<label><input type="checkbox" data-ik="vwap"${I.vwap?' checked':''}><i style="background:#e2c9ff"></i>VWAP (roz reset)<span class="v"></span></label>`
+    +`<label><input type="checkbox" data-ik="bb"${I.bb[0]?' checked':''}><i style="background:#4da3ff"></i>Bollinger Bands<span class="v">${I.bb[1]}, ${I.bb[2]}</span></label>`
+    +`<label><input type="checkbox" data-ik="st"${I.st[0]?' checked':''}><i style="background:#16c784"></i>Supertrend<span class="v">${I.st[1]}, ${I.st[2]}</span></label>`;
+  $('sOsc').innerHTML=[['none','Koi nahi'],['rsi','RSI 14'],['macd','MACD'],['srsi','Stoch RSI']].map(([v,t])=>`<button data-v="${v}" class="${I.osc===v?'on':''}">${t}</button>`).join('');
+  const n=I.ema.filter(x=>x[0]).length+(I.sma[0]?1:0)+(I.vwap?1:0)+(I.bb[0]?1:0)+(I.st[0]?1:0)+(I.osc!=='none'?1:0);$('fInd').textContent=n?n+' on':'off';
+}
+const indAll=()=>{cells.forEach(indApply);indPanel();saveS();if(!(isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv'))chart()};
+$('sInd').addEventListener('change',e=>{const t=e.target,k=t.dataset.ik;if(!k)return;const I=S.ind,i=+t.dataset.ii;
+  if(t.dataset.ip){const v=Math.max(1,Math.min(500,parseInt(t.value)||1));if(k==='ema')I.ema[i][1]=v;else I.sma[1]=v}
+  else if(k==='ema')I.ema[i][0]=t.checked?1:0;else if(k==='sma')I.sma[0]=t.checked?1:0;else if(k==='vwap')I.vwap=t.checked?1:0;else I[k][0]=t.checked?1:0;indAll()});
+$('sInd').addEventListener('click',e=>{if(e.target.matches('.ip'))e.preventDefault()});
+$('sOsc').onclick=e=>{const b=e.target.closest('button');if(b){S.ind.osc=b.dataset.v;indAll()}};
+const tvStudies=()=>{const I=S.ind,s=[];if(I.ema.some(x=>x[0]))s.push('MAExp@tv-basicstudies');if(I.sma[0])s.push('MASimple@tv-basicstudies');if(I.vwap)s.push('VWAP@tv-basicstudies');if(I.bb[0])s.push('BB@tv-basicstudies');
+  if(I.osc==='rsi')s.push('RSI@tv-basicstudies');if(I.osc==='macd')s.push('MACD@tv-basicstudies');if(I.osc==='srsi')s.push('StochasticRSI@tv-basicstudies');return s.length?s:['Volume@tv-basicstudies']};
 function fsum(){
   $('fTf').textContent=S.tfs.slice(0,S.lay).map(tfLbl).join(' · ');
   $('fCs').textContent=S.lay+' chart · '+ctLbl();
@@ -391,7 +459,7 @@ function fsum(){
   $('fOb').textContent=S.ob.length?S.ob.map(tfLbl).join(', '):'off';
   $('fSes').textContent=SES.filter(x=>S.ses[x[0]]).map(x=>({syd:'Sydney',asia:'Asia',ldn:'London',ny:'NY'})[x[0]]).join(', ')||'off';
 }
-function panel(){fsum();sesPanel();
+function panel(){fsum();sesPanel();indPanel();
   $('sLay').innerHTML=[1,2,4].map(n=>`<button data-v="${n}" class="${S.lay===n?'on':''}">${n} Chart</button>`).join('');
   $('sHa').innerHTML=CT.map(([v,t])=>`<button data-v="${v}" class="${S.ct===v?'on':''}">${t}</button>`).join('');
   $('sVol').innerHTML=[['1','On'],['0','Off']].map(([v,t])=>`<button data-v="${v}" class="${String(+S.vol)===v?'on':''}">${t}</button>`).join('');
@@ -410,7 +478,7 @@ $('sTf').onclick=e=>{const b=e.target.closest('button');if(b){S.tfs[0]=b.dataset
 $('sLv').onchange=e=>{const k=e.target.dataset.k;if(!k)return;S.lv=e.target.checked?[...new Set([...S.lv,k])]:S.lv.filter(x=>x!==k);saveS();drawLv()};
 
 function iframe(bd,tfc){
-  const st=['RSI@tv-basicstudies','VWAP@tv-basicstudies','BB@tv-basicstudies','MAExp@tv-basicstudies'].map(encodeURIComponent).join('%1F');
+  const st=tvStudies().map(encodeURIComponent).join('%1F');
   const src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(cur)+'&interval='+encodeURIComponent(tfc)
     +'&theme=dark&style='+({c:1,ha:8,bar:0,line:2}[S.ct])+'&timezone=Asia%2FKolkata&locale=in&withdateranges=1&allow_symbol_change=1&hide_side_toolbar=0&studies='+st;
   bd.innerHTML='<iframe title="TradingView chart" src="'+src+'" style="width:100%;height:100%;border:0" allowfullscreen></iframe>';
@@ -524,7 +592,7 @@ function hit(r,pt){const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceSc
 function paint(r){
   if(!r.ch||!r.data)return;const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
   const lr=r.ch.timeScale().getVisibleLogicalRange(),sig=[lr&&lr.from,lr&&lr.to,y(r.data[r.data.length-1].close),W,H,ver,Math.floor(Date.now()/1000)].join();
-  if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H);
+  if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H)+calSVG(r,R,H);
   S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
     const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c);
     o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${Math.max(1,Math.abs(c-a))}" fill="rgba(${col},.12)" stroke="rgba(${col},.55)"/><text x="${R-4}" y="${top+11}" text-anchor="end" fill="rgb(${col})" font-size="12">${b.dir>0?'Bull':'Bear'} OB ${tfLbl(tf)}</text>`}));
@@ -584,7 +652,7 @@ function lw(bd,tfc,rec,id){
     ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');bd.appendChild(svg);
   const tb=document.createElement('div');tb.className='tb';tb.innerHTML=tbHTML();bd.appendChild(tb);
-  Object.assign(rec,{ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc});
+  Object.assign(rec,{ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});
   tb.onclick=e=>{const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
     if(g){const w=g.parentElement,op=w.classList.contains('open');document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'));if(!op)w.classList.add('open');return}
     if(d){DM=DM===d.dataset.d?null:d.dataset.d;DS=null;cells.forEach(c=>{c.pts=[];c.tmp=null});d.closest('.tg').classList.remove('open');tools();ver++;return}
@@ -607,7 +675,7 @@ function lw(bd,tfc,rec,id){
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?'rgba(22,199,132,.45)':'rgba(234,57,67,.45)'}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
-  const full=()=>{const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));if(!rec.loop){rec.loop=1;loop()}ver++};
+  const full=()=>{const d=rec.raw;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);if(!rec.loop){rec.loop=1;loop()}ver++};
   const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;
       if(TR[3]>1){rec.bm=new Map();(d.base||[]).slice(-TR[3]*2).forEach(x=>rec.bm.set(x.time,{...x}))}full()}
     catch(e){if(id!==run||rec.raw)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
@@ -621,7 +689,7 @@ function lw(bd,tfc,rec,id){
     if(S.ct==='ha'){const prev=rec.data.length>1?rec.data[nb?rec.data.length-1:rec.data.length-2]:null,cl=(bar.open+bar.high+bar.low+bar.close)/4,op=prev?(prev.open+prev.close)/2:(bar.open+bar.close)/2;
       const h={time:bar.time,open:op,close:cl,high:Math.max(bar.high,op,cl),low:Math.min(bar.low,op,cl),volume:bar.volume};if(nb)rec.data.push(h);else rec.data[rec.data.length-1]=h;se.update(h)}
     else se.update(sbar(bar));
-    if(vs)vs.update(vbar(bar));ver++};
+    if(vs)vs.update(vbar(bar));if(!rec.it||Date.now()-rec.it>1500){rec.it=Date.now();indApply(rec)}ver++};
   const wsOpen=(h=0)=>{if(id!==run||!rec.ch)return;const hosts=['wss://data-stream.binance.vision/ws/','wss://stream.binance.com:9443/ws/'];
     try{const ws=new WebSocket(hosts[h%2]+binSym(cur).toLowerCase()+'@kline_'+TR[2]);rec.ws=ws;let ok=false;
       ws.onmessage=e=>{ok=true;try{const m=JSON.parse(e.data);if(m.k)onK(m.k)}catch(x){}};
@@ -776,6 +844,38 @@ $('nwOpt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k
 $('nwBell').onclick=()=>{const f=document.querySelector('.fd[data-f="news"]');f.open=true;f.dispatchEvent(new Event('toggle'));f.scrollIntoView({block:'nearest'});NUNREAD=0;NEWS.forEach(n=>n.isNew=0);setTimeout(nwRender,4000);nwRender()};
 document.querySelector('.fd[data-f="news"]').addEventListener('toggle',e=>{if(e.target.open){NUNREAD=0;setTimeout(()=>{NEWS.forEach(n=>n.isNew=0);nwRender()},4000);nwRender()}});
 newsLoad();setInterval(newsLoad,300000);
+/* ---- Forex Factory economic calendar ---- */
+let CAL=[],CALERR='',CALWARN=new Set(get('td_calw',[]));
+const FFU='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+if(!S.cal)S.cal={on:1,usd:1,imp:'High',lines:1};
+async function calLoad(){
+  for(const u of [FFU,'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU),'https://corsproxy.io/?url='+encodeURIComponent(FFU)]){
+    try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(!Array.isArray(j))continue;
+      CAL=j.map(e=>({title:String(e.title||''),cc:String(e.country||''),t:Date.parse(e.date),imp:String(e.impact||''),fc:e.forecast||'',pr:e.previous||''})).filter(e=>e.t).sort((a,b)=>a.t-b.t);CALERR='';calRender();ver++;return}catch(e){}}
+  CALERR='Forex Factory calendar abhi load nahi hua. 30 min baad dobara try hoga.';calRender();
+}
+const calShow=()=>CAL.filter(e=>(!S.cal.usd||e.cc==='USD')&&(S.cal.imp==='All'||e.imp===S.cal.imp||(S.cal.imp==='Medium'&&e.imp==='High')));
+const flag={USD:'🇺🇸',EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',CNY:'🇨🇳',AUD:'🇦🇺',CAD:'🇨🇦',CHF:'🇨🇭',NZD:'🇳🇿'};
+function calRender(){
+  const el=$('calList');if(!el)return;
+  $('calOpt').innerHTML=[['usd',S.cal.usd?'Sirf USD':'Sab desh'],['imp','Impact: '+S.cal.imp],['on',S.cal.on?'✓ Alert':'Alert off'],['lines',S.cal.lines?'✓ Chart par line':'Chart line off']].map(([k,t])=>`<button data-k="${k}" class="${(k==='usd'?S.cal.usd:k==='on'?S.cal.on:k==='lines'?S.cal.lines:1)?'on':''}">${t}</button>`).join('');
+  const L=calShow(),now=Date.now();let lastDay='';
+  el.innerHTML=CALERR?`<p class="hint">${esc(CALERR)}</p>`:L.length?L.map(e=>{const d=new Date(e.t),day=d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),done=e.t<now-3600e3;
+    const h=day!==lastDay?`<div class="gh">${day}</div>`:'';lastDay=day;
+    return h+`<div class="cev${done?' done':''}${Math.abs(e.t-now)<3600e3?' soon':''}"><b>${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</b><span><i class="imp ${esc(e.imp)}">${esc(e.imp)}</i>${flag[e.cc]||esc(e.cc)} ${esc(e.title)}<small>Forecast ${esc(e.fc)||'—'} · Pichla ${esc(e.pr)||'—'}</small></span></div>`}).join(''):'<p class="hint">Is hafte koi event nahi (is filter mein).</p>';
+  const nx=L.find(e=>e.t>now);$('fCal').textContent=nx?'Agla: '+nx.title.slice(0,18)+' '+new Date(nx.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';
+}
+function calTick(){if(!S.cal.on)return;const now=Date.now();
+  calShow().filter(e=>e.imp==='High'||S.cal.imp!=='High').forEach(e=>{[[15,'15 min mein'],[1,'abhi']].forEach(([m,t])=>{const k=e.t+'|'+e.title+'|'+m;
+    if(!CALWARN.has(k)&&e.t-now<=m*60000&&e.t-now>-120000){CALWARN.add(k);toast({title:`${flag[e.cc]||e.cc} ${e.title} — ${t} (${new Date(e.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})})`,link:'https://www.forexfactory.com/calendar',src:'Forex Factory · '+e.imp+' impact · Forecast '+(e.fc||'—'),t:now,hi:e.imp==='High'});if(S.nw.sound)beep();put('td_calw',[...CALWARN].slice(-100))}})})}
+function calSVG(r,R,H){if(!S.cal.lines||!CAL.length||!r.data)return'';let o='';
+  calShow().filter(e=>e.imp==='High').forEach(e=>{const x=t2x(r,e.t/1000+19800);if(x==null||x<0||x>R)return;
+    o+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#ea3943" stroke-width="1.2" stroke-dasharray="3 3"/><text x="${x+3}" y="${H-48}" fill="#ff8a8a" font-size="11">${esc((flag[e.cc]||e.cc)+' '+e.title.slice(0,22))}</text>`});return o}
+$('calOpt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='imp')S.cal.imp={High:'Medium',Medium:'All',All:'High'}[S.cal.imp];else S.cal[k]=S.cal[k]?0:1;saveS();calRender();ver++};
+$('nwTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.ntab=b.dataset.t;saveS();nwTab()};
+function nwTab(){const t=S.ntab||'news';$('nwTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('nwPane').style.display=t==='news'?'':'none';$('calPane').style.display=t==='cal'?'':'none'}
+nwTab();calLoad();setInterval(calLoad,1800000);setInterval(calTick,20000);setTimeout(calTick,4000);
 /* ---- saved layouts ---- */
 let LAYS=get('td_layouts',[]);
 const layInfo=l=>esc(l.cur)+' · '+l.S.lay+' chart · '+(l.S.tfs||[]).slice(0,l.S.lay).map(tfLbl).join('/');
