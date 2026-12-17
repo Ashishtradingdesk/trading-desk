@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.7.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1247,7 +1247,8 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
       +`<p class="hint">Time zone sirf dikhne wala time badalta hai — candles wahi rehti hain.</p>`,
     tl:H('Auto Trend Channel')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tlk="on"${S.tl.on?' checked':''}></label>`
-      +`<label class="sr"><span>Swing ki takat (dono taraf kitni candle)</span><select data-tlk="len">${[[3,'3 — chhote swing'],[5,'5 — normal'],[8,'8 — bade swing'],[13,'13 — bahut bade']].map(([v,t])=>`<option value="${v}"${+tlG('len')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>Swing ki takat (dono taraf kitni candle)</span><select data-tlk="len">${[[5,'5 — chhote swing'],[10,'10 — bade swing (default)'],[20,'20 — bahut bade'],[30,'30 — sabse bade']].map(([v,t])=>`<option value="${v}"${+tlG('len')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>Do swing ke beech kam se kam kitni candle</span><select data-tlk="gap">${[[10,'10'],[20,'20 (default)'],[40,'40'],[60,'60'],[100,'100']].map(([v,t])=>`<option value="${v}"${+tlG('gap')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Kitne swing jode</span><select data-tlk="max">${[[2,'2 swing'],[3,'3 swing']].map(([v,t])=>`<option value="${v}"${+tlG('max')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Uptrend ka rang</span><input type="color" data-tlk="cU" value="${tlG('cU')}"></label><label class="sr"><span>Downtrend ka rang</span><input type="color" data-tlk="cD" value="${tlG('cD')}"></label>`
       +`<label class="sr"><span>Aage kitni candle tak line</span><input type="number" data-tlk="ext" min="0" max="200" value="${tlG('ext')}"></label>`
@@ -1287,15 +1288,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg
 
 /* ════════ Auto Trend Channel (2-3 swing) ════════ */
 if(!S.tl)S.tl={on:1};
-const TL0={len:5,max:3,cU:'#16c784',cD:'#ea3943',ext:20,fill:1,dots:1};
+const TL0={len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',ext:20,fill:1,dots:1};
 const tlG=k=>{const v=S.tl[k];return v==null||v===''?TL0[k]:v};
 function tlCalc(B){
   const n=B.length,L=+tlG('len'),mx=Math.max(2,Math.min(3,+tlG('max')));if(n<L*4+10)return null;
   const atr=cbA.atr(B,14),a=atr[n-1]||(B[n-1].high-B[n-1].low)||1,tol=a*.35,PH=[],PL=[];
   for(let i=L;i<n-L;i++){let h=true,l=true;for(let k=1;k<=L;k++){if(B[i-k].high>=B[i].high||B[i+k].high>B[i].high)h=false;if(B[i-k].low<=B[i].low||B[i+k].low<B[i].low)l=false}
     if(h)PH.push({i,p:B[i].high});if(l)PL.push({i,p:B[i].low})}
+  /* sirf bade (long) swing: paas-paas wale swing hata kar unme se sabse extreme rakho */
+  const G=Math.max(L*2,+tlG('gap'));const major=(P,hi)=>{const o=[];P.forEach(q=>{const l=o[o.length-1];if(l&&q.i-l.i<G){if(hi?q.p>l.p:q.p<l.p)o[o.length-1]=q}else o.push(q)});return o};
+  PH.splice(0,PH.length,...major(PH,true));PL.splice(0,PL.length,...major(PL,false));
   const best=(P,sup)=>{const pp=P.slice(-mx-1);if(pp.length<2)return null;let bst=null;
-    for(let x=0;x<pp.length;x++)for(let z=x+1;z<pp.length;z++){const A=pp[x],Z=pp[z],m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);
+    for(let x=0;x<pp.length;x++)for(let z=x+1;z<pp.length;z++){const A=pp[x],Z=pp[z];if(Z.i-A.i<G)continue;const m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);
       const used=pp.filter(q=>q.i>=A.i&&Math.abs(q.p-ln(q.i))<=tol);if(used.length>mx)used.splice(0,used.length-mx);
       let vio=0;for(let i=A.i+1;i<n;i++){const c=B[i].close;if(sup?c<ln(i)-tol:c>ln(i)+tol)vio++}
       const brk=vio>0&&(sup?B[n-1].close<ln(n-1)-tol:B[n-1].close>ln(n-1)+tol);const v2=brk?Math.max(0,vio-L):vio;
@@ -1307,7 +1311,7 @@ function tlCalc(B){
   let off=0;for(let i=base.A.i;i<n;i++){const d=base.sup?B[i].high-base.ln(i):B[i].low-base.ln(i);if(base.sup?d>off:d<off)off=d}
   const up=base.m>0,dir=Math.abs(base.m)*20<a*.25?0:up?1:-1,last=B[n-1].close,lo=Math.min(base.ln(n-1),base.ln(n-1)+off),hi=Math.max(base.ln(n-1),base.ln(n-1)+off);
   return{...base,off,dir,brk:last<lo-tol?-1:last>hi+tol?1:0,lo,hi}}
-function tlSVG(r,R,H){if(!S.tl.on||S.hid.tl||!r.raw)return'';const B=r.raw,n=B.length,k=n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('max');
+function tlSVG(r,R,H){if(!S.tl.on||S.hid.tl||!r.raw)return'';const B=r.raw,n=B.length,k=n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('max')+'|'+tlG('gap');
   if(r._tlK!==k){r._tlK=k;try{r.tl=tlCalc(B)}catch(e){r.tl=null}}const T=r.tl;if(!T)return'';
   const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec),e=n-1+(+tlG('ext')),c=T.dir>0?tlG('cU'):T.dir<0?tlG('cD'):'#f6c343';
   const x0=x(T.A.i),x1=x(e),a0=y(T.ln(T.A.i)),a1=y(T.ln(e)),b0=y(T.ln(T.A.i)+T.off),b1=y(T.ln(e)+T.off);if([x0,x1,a0,a1,b0,b1].some(v=>v==null||isNaN(v)))return'';
