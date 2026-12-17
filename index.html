@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.7.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v2.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -136,6 +136,7 @@ body.noscroll{overflow:hidden}
     <div class="bar">
       <input id="sym" placeholder="Symbol, jaise BSE:SENSEX ya BINANCE:BTCUSDT" aria-label="Symbol">
       <button class="pri" id="load">Chart load karo</button>
+      <button id="qRef" title="Chart ka data dobara load karo (settings waise hi rahengi)">⟳ Refresh</button>
       <button id="qSave" title="Current layout save karo">💾 Layout save</button>
       <a id="full" target="_blank" rel="noopener"><button type="button">TradingView mein kholo ↗</button></a>
     </div>
@@ -696,7 +697,7 @@ function chart(){
   const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
   $('tv').className='l'+S.lay;
-  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span>${S.ct!=='c'?' · '+ctLbl():''}<select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-m="${i}" title="Maximise / Minimise (Esc)">⤢ Maximise</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
+  $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span>${S.ct!=='c'?' · '+ctLbl():''}<select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc)">⤢ Maximise</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
   [...$('tv').querySelectorAll('.cell')].forEach((c,i)=>{const bd=c.querySelector('.bd'),rec={msg:c.querySelector('.msg'),cd:c.querySelector('.cd')};cells.push(rec);
     if(own)lw(bd,S.tfs[i],rec,id);else iframe(bd,S.tfs[i])});
   $('lvNote').textContent=own?'Levels Binance BTC/USDT data se auto-calculate hote hain (din/hafta/mahina UTC ke hisaab se = 5:30 AM IST se).':
@@ -708,6 +709,9 @@ function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle(
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
   $('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false));maxi(c,on)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false))});
+function refreshAll(){const b=$('qRef');b.disabled=true;b.textContent='⟳ Ho raha hai…';chart();prices();setTimeout(()=>{b.disabled=false;b.textContent='⟳ Refresh';flash('Chart refresh ho gaya')},1200)}
+$('qRef').onclick=e=>{if(e.shiftKey){location.reload();return}refreshAll()};
+$('tv').addEventListener('click',e=>{if(e.target.closest('[data-rf]'))refreshAll()});
 $('tv').ondblclick=e=>{const h=e.target.closest('.hd');if(h&&!e.target.closest('select,button'))h.querySelector('[data-m]').click()};
 $('tv').onchange=e=>{const s=e.target.closest('select[data-i]');if(s){S.tfs[+s.dataset.i]=s.value;saveS();chart()}};
 function load(s){cur=(s||$('sym').value).trim().toUpperCase();if(!cur)return;put('td_sym',cur);chart()}
