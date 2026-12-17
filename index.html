@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v5.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -108,6 +108,19 @@ body.noscroll{overflow:hidden}
 .cell .hd{flex-wrap:wrap;row-gap:4px}
 .hses{display:flex;gap:3px;align-items:center}.hses span{font-size:11px;color:var(--mut);margin-right:2px}
 .hses button{min-height:24px;height:24px;padding:0 6px;font-size:11px;border:1px solid var(--line);background:rgba(23,26,31,.85);color:#8b919a;border-radius:4px}
+.osh{position:absolute;left:0;height:10px;z-index:6;display:none;align-items:center;justify-content:center;gap:4px;cursor:ns-resize;touch-action:none}
+.osh i{position:absolute;left:0;right:0;top:4px;height:2px;background:#3a3f47;border-radius:2px}.osh:hover i,.osh.drag i{background:#ff9800;height:3px}
+.osh span{position:relative;font-size:11px;line-height:10px;background:#17191d;color:#c9ccd1;border:1px solid #3a3f47;border-radius:3px;padding:0 6px}
+.osh button{position:relative;min-height:16px;height:16px;width:20px;padding:0;font-size:9px;line-height:14px;border:1px solid #3a3f47;background:#17191d;color:#c9ccd1;border-radius:3px;opacity:0}
+.osh:hover button,.osh.drag button{opacity:1}@media(hover:none){.osh button{opacity:1}}
+.hsep{width:1px;height:16px;background:var(--line);margin:0 3px}
+#cbDlg{position:fixed;z-index:60;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,96vw);max-height:86vh;display:flex;flex-direction:column;background:#121418;border:1px solid #3a3f47;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);color:#e9eaec}
+#cbDlg .cbh{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #262a31}#cbDlg .cbh b{flex:1}#cbDlg .cbh button{min-height:28px;height:28px;padding:0 10px}
+#cbDlg .cbm{font-weight:700;color:#ff9800;display:flex;gap:5px;align-items:center}
+#cbDlg .cbb{overflow:auto;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+#cbDlg fieldset{border:1px solid #262a31;border-radius:6px;padding:6px 8px;margin:0}#cbDlg legend{font-weight:700;font-size:13px;padding:0 4px}#cbDlg legend label{display:flex;gap:5px;align-items:center}
+#cbDlg .cbf{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;margin:4px 0}#cbDlg .cbf span{color:#a9adb3}
+#cbDlg .cbf input{width:78px;min-height:24px;height:24px;padding:0 5px;font-size:12px;background:#0b0d10;color:#e9eaec;border:1px solid #3a3f47;border-radius:4px}#cbDlg .cbf input.chg{border-color:#ff9800;color:#ffb74d}
 .hses button.on{color:var(--c);border-color:var(--c);font-weight:700}
 .lgs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;background:rgba(11,13,16,.72);border-radius:4px;padding:2px 4px;width:max-content;max-width:100%}
 .lgs span{color:#8b919a;font-size:11px;margin-right:2px}
@@ -249,7 +262,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="ind"><summary><span class="fi">ƒx</span>Indicators<em id="fInd"></em></summary><div class="fb">
         <p class="sl">Chart par (overlay) — box mein period badal sakte ho</p><div class="lv" id="sInd"></div>
         <p class="sl" style="margin-top:12px">Neeche wala indicator (oscillator)</p><div class="seg" id="sOsc"></div>
-        <p class="sl" style="margin-top:12px">⭐ COMBO 3in1 (aapka Pine indicator)</p><div class="lv" id="sCb"></div>
+        <p class="sl" style="margin-top:12px">⭐ COMBO 3in1 (aapka Pine indicator)</p><div class="lv" id="sCb"></div><button data-cbs style="margin-top:6px;width:100%">⚙ COMBO values badlo</button>
         <p class="hint">BTC (apna engine) par sab live chalte hain. NSE/MCX ke TradingView chart par inke TradingView wale version lagte hain (period wahan chart ki settings se badlo).</p></div></details>
       <details class="fd" data-f="ob"><summary><span class="fi">▤</span>Order Blocks<em id="fOb"></em></summary><div class="fb">
         <div class="lv" id="sOb"></div></div></details>
@@ -501,19 +514,17 @@ function indApply(rec){
   if(S.cb&&S.cb.on){try{const B=rec.raw;rec.cb=comboCalc(B,rec.sec);const bb=rec.cb.bb;
     if(bb)out.push(['cbU',{color:'#2196f3',lineWidth:1,title:'BBV'},pts(B,bb.U)],['cbM',{color:'rgba(255,152,0,.7)',lineWidth:1},pts(B,bb.M)],['cbL',{color:'#2196f3',lineWidth:1},pts(B,bb.L)],
       ['cbVW',{color:'#ab47bc',lineWidth:2,title:'BBV VWAP'},pts(B,bb.VW)],['cbE',{color:'#ffeb3b',lineWidth:2,title:'Entry'},pts(B,bb.ENT)],['cbS',{color:'#f44336',lineWidth:2,title:'SL'},pts(B,bb.SLL)]);
-    if(rec.cb.osc)osc.push(['cbR',{color:'#7986cb',lineWidth:2,title:'Reversal Strength'},pts(B,rec.cb.osc),'line',[80,20]]);comboAlert(rec)}catch(e){console.warn('combo',e);rec.cb=null}}else rec.cb=null;rec.is=rec.is||{};const used=new Set();
+    if(rec.cb.osc)osc.push(['cbR',{color:'#7986cb',lineWidth:2,title:'Reversal Strength'},pts(B,rec.cb.osc),'line',[cbV().ob,cbV().os]]);comboAlert(rec)}catch(e){console.warn('combo',e);rec.cb=null}}else rec.cb=null;rec.is=rec.is||{};const used=new Set();
   const mk=(k,type,opt,scale)=>{let s=rec.is[k];if(!s){s=type==='hist'?rec.ch.addHistogramSeries({priceScaleId:scale,lastValueVisible:false,priceLineVisible:false}):
       rec.ch.addLineSeries({lastValueVisible:true,priceLineVisible:false,crosshairMarkerVisible:false,priceScaleId:scale,...opt});rec.is[k]=s}else if(type!=='hist'){try{s.applyOptions(opt)}catch(e){}}return s};
   out.forEach(([k,opt,data])=>{used.add(k);const z=mk(k,'line',opt,'right');z.setData(data);try{z.applyOptions({visible:!S.hid[hgrp(k)]})}catch(e){}});
-  osc.forEach(([k,opt,data,type,lv])=>{used.add(k);const s=mk(k,type,opt,'osc');s.setData(data);try{s.applyOptions({visible:!S.hid.osc})}catch(e){}if(lv&&!s._lv){s._lv=lv.map(p=>s.createPriceLine({price:p,color:'#5a616b',lineWidth:1,lineStyle:2,axisLabelVisible:false}))}});
+  osc.forEach(([k,opt,data,type,lv])=>{used.add(k);const s=mk(k,type,opt,'osc');s.setData(data);try{s.applyOptions({visible:!S.hid[hgrp(k)]})}catch(e){}if(lv&&s._lvk!==lv.join()){(s._lv||[]).forEach(p=>{try{s.removePriceLine(p)}catch(e){}});s._lvk=lv.join();s._lv=lv.map(p=>s.createPriceLine({price:p,color:'#5a616b',lineWidth:1,lineStyle:2,axisLabelVisible:false}))}});
   Object.keys(rec.is).forEach(k=>{if(!used.has(k)){try{rec.ch.removeSeries(rec.is[k])}catch(e){}delete rec.is[k]}});
-  const o=osc.length;try{rec.ch.priceScale('osc').applyOptions({scaleMargins:{top:.8,bottom:0}});
-    rec.se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:o?(S.vol?.36:.24):(S.vol?.22:.08)}});
-    if(S.vol)rec.ch.priceScale('vol').applyOptions({scaleMargins:o?{top:.66,bottom:.22}:{top:.8,bottom:0}})}catch(e){}
+  rec.oscN=osc.filter(x=>{const sr=rec.is[x[0]];return x[0]==='cbR'?!S.hid.combo:!S.hid.osc}).length;oscMargins(rec)
 }
 const CBM=[['on','⓪ COMBO 3in1 MASTER ON'],['rev','① Reversal Scalper (BUY/SELL, XTR, N20/N80, RSI, REV)'],['ribbon','   ↳ Trend Ribbon'],['lob','   ↳ Order Blocks (LOB)'],['orb','② ORB 5:30-6:30 (15m breakout + T1/T2/SL)'],['bbv','③ BB + VWAP Reversal (1m/3m)'],['bp','⑥ Big Player (Stop Hunt / Absorb)'],['news','⑦ News NO-TRADE (Forex Factory HIGH)'],['sd','⑧ Supply/Demand + Next Target + Bias'],['pr','⑨ Smart Prediction (Score + T1/T2 + ADR)'],['alert','🔔 Signal aane par Alert + awaaz']];
 function cbPanel(){if(!$('sCb'))return;$('sCb').innerHTML=CBM.map(([k,t])=>`<label><input type="checkbox" data-cb="${k}"${S.cb[k]?' checked':''}><i style="background:${k==='on'?'#ff9800':'#5a616b'}"></i>${t}<span class="v"></span></label>`).join('')}
-$('sCb').addEventListener('change',e=>{const k=e.target.dataset.cb;if(!k)return;S.cb[k]=e.target.checked?1:0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});ver++;legRender();if(k==='on'&&S.cb.on)comboLoad(run)});
+$('sCb').addEventListener('change',e=>{const k=e.target.dataset.cb;if(!k)return;S.cb[k]=e.target.checked?1:0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});ver++;legRender();hdrSes();if(k==='on'&&S.cb.on)comboLoad(run)});
 function indPanel(){cbPanel();
   const I=S.ind,ci=(k,v)=>`<input type="color" class="ic" data-ck="${k}" value="${v}" aria-label="Rang">`,row=(key,i,on,n,col,label)=>`<label><input type="checkbox" data-ik="${key}" data-ii="${i}"${on?' checked':''}>${ci(key+':'+i,col)}${label}<input class="ip" type="number" min="1" max="500" value="${n}" data-ik="${key}" data-ii="${i}" data-ip="1" aria-label="${label} period"></label>`;
   $('sInd').innerHTML=I.ema.map(([on,n,col],i)=>row('ema',i,on,n,col,'EMA')).join('')+row('sma',0,I.sma[0],I.sma[1],I.sma[2],'SMA')
@@ -694,6 +705,7 @@ function hit(r,pt){const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceSc
   for(let i=DR.length-1;i>=0;i--){const g=geom(r,DR[i],R,H,DR[i].pts);if(g.segs.some(([a,b])=>dseg(pt,a,b)<7))return DR[i].id}return null}
 function paint(r){
   if(!r.ch||!r.data||!r.data.length)return;const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
+  if(r.oshEl&&(r._ohW!==W||r._ohH!==H)){r._ohW=W;r._ohH=H;oscHandle(r)}
   const lr=r.ch.timeScale().getVisibleLogicalRange(),sig=[lr&&lr.from,lr&&lr.to,y(r.data[r.data.length-1].close),W,H,ver,Math.floor(Date.now()/1000)].join();
   if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H)+calSVG(r,R,H);
   if(!S.hid.ob)S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
@@ -812,7 +824,7 @@ function legItems(){const I=S.ind,a=[];
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
   +`<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6" title="Day break line on/off">Day</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec" title="Session High/Low on/off">H/L</button>`}
-function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips())}
+function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips()+`<span class="hsep"></span><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
 function showOHLC(r,t){
   const raw=r.raw;if(!raw||!raw.length||!r.ohlc)return;let i=raw.length-1;
   if(t!=null){let lo=0,hi=raw.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(raw[m].time<=t)lo=m;else hi=m-1}i=lo}
@@ -823,6 +835,8 @@ function showOHLC(r,t){
 }
 /* ════════ COMBO 3in1 (port of user's Pine Script) ════════ */
 if(!S.cb)S.cb={on:1,rev:1,ribbon:1,orb:1,bbv:1,lob:1,bp:1,news:1,sd:1,pr:1,alert:1};
+const CBD={stLen:8,sm:5,ob:80,os:20,xH:95,xL:0,rsiLen:14,rsiOb:70,rsiOs:20,amp:3,dev:3,tf:1,lobAtr:1.5,lobMax:2,orbT:'05:30',orbLen:60,slAtr:2,t1R:1,t2R:2,body:50,bbLen:20,bbM:2,zone:40,pend:3,sqz:15,bpVol:1.5,bpAbs:2.5,bpWick:50,bpCool:20,news:15,sdAtr:1.5,sdVol:1.3,sdMax:3,rows:30};
+const cbV=()=>Object.assign({},CBD,S.cbv||{});
 const CBX={h1:[],h4:[],m15:[],d1:[],t:0};
 async function comboLoad(id){if(!S.cb.on)return;try{const s=binSym(cur);const [h1,h4,m15,d1]=await Promise.all([kl(s,'1h',120),kl(s,'4h',120),kl(s,'15m',300),kl(s,'1d',40)]);if(id!==run)return;Object.assign(CBX,{h1,h4,m15,d1,t:Date.now()});ver++;cells.forEach(r=>{r.cbk='';indApply(r)})}catch(e){}}
 const cbA={
@@ -835,67 +849,67 @@ const cbA={
   rsi(c,n){const g=[0],l=[0];for(let i=1;i<c.length;i++){const d=c[i]-c[i-1];g.push(Math.max(d,0));l.push(Math.max(-d,0))}const a=this.rma(g,n),b=this.rma(l,n);return a.map((x,i)=>x==null||b[i]==null?null:b[i]===0?100:100-100/(1+x/b[i]))}
 };
 function cbNews(t){ /* t = chart time (IST-shifted sec). FF HIGH USD events ±15 min */
-  if(!S.cb.news||!CAL.length)return false;const u=(t-19800)*1000;return CAL.some(e=>e.imp==='High'&&e.cc==='USD'&&u>=e.t-15*60000&&u<e.t+15*60000)}
+  if(!S.cb.news||!CAL.length)return false;const u=(t-19800)*1000,w=cbV().news*60000;return CAL.some(e=>e.imp==='High'&&e.cc==='USD'&&u>=e.t-w&&u<e.t+w)}
 function comboCalc(B,sec){
-  const n=B.length,R={sig:[],boxes:[],lines:[],labels:[],flags:[],ribbon:null,osc:null,bb:null,news:[]};if(n<30)return R;
+  const P=cbV(),n=B.length,R={sig:[],boxes:[],lines:[],labels:[],flags:[],ribbon:null,osc:null,bb:null,news:[]};if(n<30)return R;
   const C=B.map(b=>b.close),H=B.map(b=>b.high),L=B.map(b=>b.low),O=B.map(b=>b.open),V=B.map(b=>b.volume||0),atr14=cbA.atr(B,14),vAvg20=cbA.sma(V,20);
   const blk=B.map(b=>cbNews(b.time));
   /* news shading */
-  if(S.cb.news&&CAL.length)CAL.filter(e=>e.imp==='High'&&e.cc==='USD').forEach(e=>{const t0=e.t/1000+19800;if(t0>B[0].time-3600&&t0<B[n-1].time+86400)R.news.push({a:t0-900,b:t0+900,t:t0,title:e.title})});
+  if(S.cb.news&&CAL.length)CAL.filter(e=>e.imp==='High'&&e.cc==='USD').forEach(e=>{const t0=e.t/1000+19800;if(t0>B[0].time-3600&&t0<B[n-1].time+86400)R.news.push({a:t0-P.news*60,b:t0+P.news*60,t:t0,title:e.title})});
   /* ── ① Reversal Scalper ── */
-  const st=B.map((b,i)=>{const hh=cbA.hi(B,i,8),ll=cbA.lo(B,i,8);return hh>ll?100*(C[i]-ll)/(hh-ll):50});
-  const rs=cbA.sma(st,5);
+  const st=B.map((b,i)=>{const hh=cbA.hi(B,i,P.stLen),ll=cbA.lo(B,i,P.stLen);return hh>ll?100*(C[i]-ll)/(hh-ll):50});
+  const rs=cbA.sma(st,P.sm);
   // ribbon
-  const atr100=cbA.atr(B,100),hAvg=cbA.sma(H,3),lAvg=cbA.sma(L,3),T=new Array(n).fill(0),HB=new Array(n).fill(null),LB=new Array(n).fill(null),CN=new Array(n).fill(null);
+  const atr100=cbA.atr(B,100),hAvg=cbA.sma(H,P.amp),lAvg=cbA.sma(L,P.amp),T=new Array(n).fill(0),HB=new Array(n).fill(null),LB=new Array(n).fill(null),CN=new Array(n).fill(null);
   {let t=0,nt=0,maxLow=L[0],minHigh=H[0],u=0,d=0,pu=0,pd=0,pt=null;
-   for(let i=0;i<n;i++){const hP=cbA.hi(B,i,3),lP=cbA.lo(B,i,3),dev=atr100[i]!=null?3*atr100[i]/2:null;
+   for(let i=0;i<n;i++){const hP=cbA.hi(B,i,P.amp),lP=cbA.lo(B,i,P.amp),dev=atr100[i]!=null?P.dev*atr100[i]/2:null;
      if(nt===1){maxLow=Math.max(lP,maxLow);if(hAvg[i]!=null&&hAvg[i]<maxLow&&i&&C[i]<L[i-1]){t=1;nt=0;minHigh=hP}}
      else{minHigh=Math.min(hP,minHigh);if(lAvg[i]!=null&&lAvg[i]>minHigh&&i&&C[i]>H[i-1]){t=0;nt=1;maxLow=lP}}
      if(t===0){u=(pt!=null&&pt!==0)?pd:Math.max(maxLow,pu)}else{d=(pt!=null&&pt!==1)?pu:Math.min(minHigh,pd)}
      const c=t===0?u:d;T[i]=t;CN[i]=c;if(dev!=null){HB[i]=c+dev;LB[i]=c-dev}pu=u;pd=d;pt=t}}
   if(S.cb.rev&&S.cb.ribbon)R.ribbon={T,HB,LB,CN};
   if(S.cb.rev)R.osc=rs;
-  const bOk=i=>S.cb.rev&&!blk[i]&&T[i]===0,sOk=i=>S.cb.rev&&!blk[i]&&T[i]===1;
+  const bOk=i=>!blk[i]&&(!P.tf||T[i]===0),sOk=i=>!blk[i]&&(!P.tf||T[i]===1);
   const sig=(i,buy,txt,col)=>R.sig.push({i,buy,txt,col});
-  if(S.cb.rev){let aS80=false,aB20=false,aS95=false,aB0=false;const rsi=cbA.rsi(C,14);
+  if(S.cb.rev){let aS80=false,aB20=false,aS95=false,aB0=false;const rsi=cbA.rsi(C,P.rsiLen),OB=P.ob,OS=P.os;
     for(let i=1;i<n;i++){const r=rs[i],p=rs[i-1];if(r==null||p==null)continue;
-      if(r>80&&p<=80)aS80=true;if(r<20&&p>=20)aB20=true;
+      if(r>OB&&p<=OB)aS80=true;if(r<OS&&p>=OS)aB20=true;
       if(aB20&&r>p&&bOk(i)){sig(i,1,'BUY','#006400');aB20=false}
       if(aS80&&r<p&&sOk(i)){sig(i,0,'SELL','#960000');aS80=false}
-      if(r>=95&&!(p>=95)&&sOk(i))sig(i,0,'XTR S','#ff8c00');
-      if(r<=0&&!(p<=0)&&bOk(i))sig(i,1,'XTR B','#0091ff');
-      if(r>20&&p<=20&&bOk(i))sig(i,1,'N20 B','#006400');
-      if(r<80&&p>=80&&sOk(i))sig(i,0,'N80 S','#960000');
-      if(rsi[i]!=null&&rsi[i-1]!=null){if(rsi[i]>20&&rsi[i-1]<=20&&bOk(i))sig(i,1,'RSI BUY','#00c864');if(rsi[i]<70&&rsi[i-1]>=70&&sOk(i))sig(i,0,'RSI SELL','#dc143c')}
-      if(r>=95)aS95=true;if(r<=0)aB0=true;
+      if(r>=P.xH&&!(p>=P.xH)&&sOk(i))sig(i,0,'XTR S','#ff8c00');
+      if(r<=P.xL&&!(p<=P.xL)&&bOk(i))sig(i,1,'XTR B','#0091ff');
+      if(r>OS&&p<=OS&&bOk(i))sig(i,1,'N'+OS+' B','#006400');
+      if(r<OB&&p>=OB&&sOk(i))sig(i,0,'N'+OB+' S','#960000');
+      if(rsi[i]!=null&&rsi[i-1]!=null){if(rsi[i]>P.rsiOs&&rsi[i-1]<=P.rsiOs&&bOk(i))sig(i,1,'RSI BUY','#00c864');if(rsi[i]<P.rsiOb&&rsi[i-1]>=P.rsiOb&&sOk(i))sig(i,0,'RSI SELL','#dc143c')}
+      if(r>=P.xH)aS95=true;if(r<=P.xL)aB0=true;
       if(aS95&&r<p&&sOk(i)){sig(i,0,'REV S','#800080');aS95=false}
       if(aB0&&r>p&&bOk(i)){sig(i,1,'REV B','#008080');aB0=false}}}
   /* chart-TF Order Blocks (LOB) */
   if(S.cb.rev&&S.cb.lob){const bull=[],bear=[];
     for(let i=11;i<n;i++){const a=atr14[i];if(a==null)continue;
-      if(C[i]-O[i]>=1.5*a&&C[i]>cbA.hi(B,i-1,10)&&C[i-1]<O[i-1]&&bOk(i)){bull.push({i0:i-1,i1:i+12,top:H[i-1],bot:L[i-1],at:i});if(bull.length>2)bull.shift()}
-      if(O[i]-C[i]>=1.5*a&&C[i]<cbA.lo(B,i-1,10)&&C[i-1]>O[i-1]&&sOk(i)){bear.push({i0:i-1,i1:i+12,top:H[i-1],bot:L[i-1],at:i});if(bear.length>2)bear.shift()}
+      if(C[i]-O[i]>=P.lobAtr*a&&C[i]>cbA.hi(B,i-1,10)&&C[i-1]<O[i-1]&&bOk(i)){bull.push({i0:i-1,i1:i+12,top:H[i-1],bot:L[i-1],at:i});if(bull.length>P.lobMax)bull.shift()}
+      if(O[i]-C[i]>=P.lobAtr*a&&C[i]<cbA.lo(B,i-1,10)&&C[i-1]>O[i-1]&&sOk(i)){bear.push({i0:i-1,i1:i+12,top:H[i-1],bot:L[i-1],at:i});if(bear.length>P.lobMax)bear.shift()}
       for(let k=bull.length-1;k>=0;k--)if(C[i]<bull[k].bot||i-bull[k].at>150)bull.splice(k,1);
       for(let k=bear.length-1;k>=0;k--)if(C[i]>bear[k].top||i-bear[k].at>150)bear.splice(k,1)}
     bull.forEach(z=>R.boxes.push({...z,c:'#00e676',txt:'LOB'}));bear.forEach(z=>R.boxes.push({...z,c:'#ff1744',txt:'LOB'}))}
   /* ── ② ORB 5:30-6:30 IST, 15m breakout ── */
   if(S.cb.orb&&sec<=3600){
-    const st0=330,len=60,mn=t=>((t%86400)+86400)%86400/60;
+    const st0=(+String(P.orbT).split(':')[0]||0)*60+(+String(P.orbT).split(':')[1]||0),len=+P.orbLen||60,mn=t=>((t%86400)+86400)%86400/60;
     const bars15=sec<900?(()=>{const o=[];B.forEach(b=>{const t=bkt('15',b.time),l=o[o.length-1];if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close}else o.push({time:t,open:b.open,high:b.high,low:b.low,close:b.close})});return o})():B;
     const a15=cbA.atr(bars15,14),idxAt=t=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(B[m].time<=t)lo=m;else hi=m-1}return lo};
     let day=null;
     for(let i=0;i<n;i++){const m=mn(B[i].time),inOR=m>=st0&&m<st0+len,dk=Math.floor((B[i].time-st0*60)/86400);
-      if(inOR){if(!day||day.k!==dk){day={k:dk,i0:i,hi:H[i],lo:L[i],ready:false,bd:false,sd:false};R.boxes.push(day.box={i0:i,i1:i,top:H[i],bot:L[i],c:'#ff9800',txt:'ORB 5:30-6:30',orb:1})}
+      if(inOR){if(!day||day.k!==dk){day={k:dk,i0:i,hi:H[i],lo:L[i],ready:false,bd:false,sd:false};R.boxes.push(day.box={i0:i,i1:i,top:H[i],bot:L[i],c:'#ff9800',txt:'ORB '+P.orbT+' ('+len+'m)',orb:1})}
         else{day.hi=Math.max(day.hi,H[i]);day.lo=Math.min(day.lo,L[i]);Object.assign(day.box,{i1:i,top:day.hi,bot:day.lo})}}
       else if(day&&day.k===dk&&!day.ready&&i>day.i0){day.ready=true;day.endT=B[i].time;R.lines.push({i0:day.i0,i1:i+30,y:day.hi,c:'#1565c0',w:2,txt:'1H H '+pf(day.hi)},{i0:day.i0,i1:i+30,y:day.lo,c:'#1565c0',w:2,txt:'1H L '+pf(day.lo)})}}
     // breakouts on 15m candles (closed)
     const days={};R.boxes.filter(b=>b.orb).forEach(b=>{const k=Math.floor((B[b.i0].time-st0*60)/86400);days[k]={hi:b.top,lo:b.bot,end:B[b.i0].time+len*60}});
     const done={};
     for(let j=1;j<bars15.length-(sec<900?1:0);j++){const b=bars15[j],k=Math.floor((b.time-st0*60)/86400),D=days[k];if(!D||b.time<D.end)continue;
-      const endT=b.time+900;if(endT>B[n-1].time+sec)continue;const rng=b.high-b.low,prom=rng>0&&Math.abs(b.close-b.open)/rng*100>=50,ii=idxAt(endT-1);
+      const endT=b.time+900;if(endT>B[n-1].time+sec)continue;const rng=b.high-b.low,prom=rng>0&&Math.abs(b.close-b.open)/rng*100>=P.body,ii=idxAt(endT-1);
       if(blk[ii])continue;done[k]=done[k]||{};
       for(const dir of [1,-1]){if(done[k][dir])continue;if(!(dir>0?(b.close>D.hi&&b.close>b.open):(b.close<D.lo&&b.close<b.open))||!prom)continue;done[k][dir]=1;
-        const en=dir>0?b.high:b.low,a=a15[j-1]||a15[j]||atr14[ii],sl=en-dir*2*a,r=Math.abs(en-sl),t1=en+dir*r,t2=en+dir*2*r;
+        const en=dir>0?b.high:b.low,a=a15[j-1]||a15[j]||atr14[ii],sl=en-dir*P.slAtr*a,r=Math.abs(en-sl),t1=en+dir*P.t1R*r,t2=en+dir*P.t2R*r;
         R.labels.push({i:ii,y:dir>0?b.low:b.high,up:dir<0,txt:dir>0?'▲ ORB':'▼ ORB',c:dir>0?'#16c784':'#ea3943'});
         const x0=ii+1,x1=ii+16;[[t2,'T2 '+pf(t2),'#00897b',1],[t1,'T1 '+pf(t1),'#43a047',1],[en,(dir>0?'BUY ':'SELL ')+pf(en),dir>0?'#1565c0':'#880e4f',1],[sl,'ATR SL '+pf(sl),'#e53935',2]].forEach(([y,tx,c,w])=>R.lines.push({i0:x0,i1:x1,y,c,w,txt:tx,flag:1}));
         // tracking
@@ -907,9 +921,9 @@ function comboCalc(B,sec){
         if(i_last(ii,n))R.alert=(dir>0?'ORB BUY above ':'ORB SELL below ')+pf(en)+' | SL '+pf(sl)+' | T1 '+pf(t1)+' | T2 '+pf(t2)}}}
   /* ── ③ BB + VWAP reversal ── */
   if(S.cb.bbv){
-    const m=cbA.sma(C,20),sd=C.map((x,i)=>{if(i<19)return null;let s=0;for(let j=i-19;j<=i;j++)s+=(C[j]-m[i])**2;return Math.sqrt(s/20)}),U=m.map((x,i)=>x==null?null:x+2*sd[i]),Lw=m.map((x,i)=>x==null?null:x-2*sd[i]);
+    const bl=P.bbLen,m=cbA.sma(C,bl),sd=C.map((x,i)=>{if(i<bl-1)return null;let s=0;for(let j=i-bl+1;j<=i;j++)s+=(C[j]-m[i])**2;return Math.sqrt(s/bl)}),U=m.map((x,i)=>x==null?null:x+P.bbM*sd[i]),Lw=m.map((x,i)=>x==null?null:x-P.bbM*sd[i]);
     let pv=0,vv=0,dk=null;const VW=B.map(b=>{const d=Math.floor((b.time-19800)/86400);if(d!==dk){dk=d;pv=0;vv=0}pv+=(b.high+b.low+b.close)/3*(b.volume||0);vv+=b.volume||0;return vv?pv/vv:(b.high+b.low+b.close)/3});
-    const bw=U.map((u,i)=>u==null?null:(u-Lw[i])/m[i]*100),sq=bw.map((x,i)=>{if(x==null||i<100)return false;let c=0;for(let j=1;j<=100;j++)if(bw[i-j]!=null&&bw[i-j]<=x)c++;return c<15});
+    const bw=U.map((u,i)=>u==null?null:(u-Lw[i])/m[i]*100),sq=bw.map((x,i)=>{if(x==null||i<100)return false;let c=0;for(let j=1;j<=100;j++)if(bw[i-j]!=null&&bw[i-j]<=x)c++;return c<P.sqz});
     const ENT=new Array(n).fill(null),SLL=new Array(n).fill(null);R.bb={U,M:m,L:Lw,VW,ENT,SLL};
     const body=B.map(b=>Math.abs(b.close-b.open)),avgB=cbA.sma(body,14),g=i=>C[i]>O[i],rd=i=>C[i]<O[i];
     const pat=(i,bull)=>{const rng=H[i]-L[i],upW=H[i]-Math.max(O[i],C[i]),loW=Math.min(O[i],C[i])-L[i];if(i<2)return null;
@@ -927,26 +941,26 @@ function comboCalc(B,sec){
       else if(state===3){if(L[i]<=sl){R.labels.push({i,y:dDn,txt:'BE',c:'#757575',up:false});state=0}else if(H[i]>=vw){R.labels.push({i,y:dUp,txt:'TP2',c:'#76ff03',up:true,dark:1});state=0}}
       else if(state===-2){if(H[i]>=sl){R.labels.push({i,y:dUp,txt:'SL',c:'#e53935',up:true});state=0}else if(vw>Lw[i]&&L[i]<=vw){R.labels.push({i,y:dDn,txt:'VWAP',c:'#76ff03',up:false,dark:1});state=0}else if(L[i]<=Lw[i]){tp1=Lw[i];sl=entry;state=-3;R.labels.push({i,y:dDn,txt:'TP1 ➜ SL Cost',c:'#00897b',up:false})}}
       else if(state===-3){if(H[i]>=sl){R.labels.push({i,y:dUp,txt:'BE',c:'#757575',up:true});state=0}else if(L[i]<=vw){R.labels.push({i,y:dDn,txt:'TP2',c:'#76ff03',up:false,dark:1});state=0}}
-      if(state===1){if(entry>=vw)state=0;else if(H[i]>=entry){state=2;R.labels.push({i,y:dDn-(atr14[i]||0),txt:'BUY • '+setPat+'\nE '+pf(entry)+'  SL '+pf(sl),c:'#2e7d32',up:false,big:1});R.sig.push({i,buy:1,txt:'BBV BUY',col:'#2e7d32',hidden:1})}else if(L[i]<=sl||i-pend>=3)state=0}
-      else if(state===-1){if(entry<=vw)state=0;else if(L[i]<=entry){state=-2;R.labels.push({i,y:dUp+(atr14[i]||0),txt:'SELL • '+setPat+'\nE '+pf(entry)+'  SL '+pf(sl),c:'#c62828',up:true,big:1});R.sig.push({i,buy:0,txt:'BBV SELL',col:'#c62828',hidden:1})}else if(H[i]>=sl||i-pend>=3)state=0}
+      if(state===1){if(entry>=vw)state=0;else if(H[i]>=entry){state=2;R.labels.push({i,y:dDn-(atr14[i]||0),txt:'BUY • '+setPat+'\nE '+pf(entry)+'  SL '+pf(sl),c:'#2e7d32',up:false,big:1});R.sig.push({i,buy:1,txt:'BBV BUY',col:'#2e7d32',hidden:1})}else if(L[i]<=sl||i-pend>=P.pend)state=0}
+      else if(state===-1){if(entry<=vw)state=0;else if(L[i]<=entry){state=-2;R.labels.push({i,y:dUp+(atr14[i]||0),txt:'SELL • '+setPat+'\nE '+pf(entry)+'  SL '+pf(sl),c:'#c62828',up:true,big:1});R.sig.push({i,buy:0,txt:'BBV SELL',col:'#c62828',hidden:1})}else if(H[i]>=sl||i-pend>=P.pend)state=0}
       if(!blk[i]){
         if(waitL){waitL=false;const eL=H[i]*(1+buf),slL=L[i]*(1-buf);if(C[i]>Lw[i]&&eL<m[i]&&eL<U[i]&&eL<vw&&bBelow&&(state===0||state===1)){state=1;entry=eL;sl=slL;pend=i;setPat=patL;R.labels.push({i,y:L[i]-(atr14[i]||0)*.6,txt:'⬆',c:'#76ff03',arrow:1})}}
         if(waitS){waitS=false;const eS=L[i]*(1-buf),slS=H[i]*(1+buf);if(C[i]<U[i]&&eS>m[i]&&eS>Lw[i]&&eS>vw&&bAbove&&(state===0||state===-1)){state=-1;entry=eS;sl=slS;pend=i;setPat=patS;R.labels.push({i,y:H[i]+(atr14[i]||0)*.6,txt:'⬇',c:'#ff1744',arrow:1})}}
-        if(armL){if(C[i]>Lw[i]&&bBelow&&!sq[i]){armL=false;waitL=true}else if(i-armLB>=3)armL=false}
-        if(armS){if(C[i]<U[i]&&bAbove&&!sq[i]){armS=false;waitS=true}else if(i-armSB>=3)armS=false}
-        const zL=Lw[i]+(U[i]-Lw[i])*.4,zS=U[i]-(U[i]-Lw[i])*.4,pb=pat(i,true),ps=pat(i,false);
+        if(armL){if(C[i]>Lw[i]&&bBelow&&!sq[i]){armL=false;waitL=true}else if(i-armLB>=P.pend)armL=false}
+        if(armS){if(C[i]<U[i]&&bAbove&&!sq[i]){armS=false;waitS=true}else if(i-armSB>=P.pend)armS=false}
+        const zL=Lw[i]+(U[i]-Lw[i])*P.zone/100,zS=U[i]-(U[i]-Lw[i])*P.zone/100,pb=pat(i,true),ps=pat(i,false);
         if(pb&&Math.min(L[i],L[i-1])<=Lw[i]&&C[i]<=zL&&bBelow){patLB=i;patL=pb;if(C[i]>Lw[i]&&!sq[i]){armL=false;waitL=true}else{armL=true;armLB=i}}
         if(ps&&Math.max(H[i],H[i-1])>=U[i]&&C[i]>=zS&&bAbove){patSB=i;patS=ps;if(C[i]<U[i]&&!sq[i]){armS=false;waitS=true}else{armS=true;armSB=i}}}
       if(state!==0){ENT[i]=entry;SLL[i]=state===3||state===-3?null:sl}}
     if(state!==0){ENT[n-1]=entry;SLL[n-1]=Math.abs(state)===3?null:sl;R.flags.push({y:entry,txt:(Math.abs(state)===3?'BBV E = SL(Cost) ':'BBV E ')+pf(entry),c:'#c8a000'});if(Math.abs(state)!==3)R.flags.push({y:sl,txt:'BBV SL '+pf(sl),c:'#e53935'})}}
   /* ── ⑥ Big Player footprint ── */
   if(S.cb.bp){let lastHi=-1e9,lastLo=-1e9;const pdh=[],pdl=[];{let dk=null,ph=null,pl=null,ch=null,cl=null;B.forEach(b=>{const d=Math.floor((b.time-19800)/86400);if(d!==dk){ph=ch;pl=cl;ch=b.high;cl=b.low;dk=d}else{ch=Math.max(ch,b.high);cl=Math.min(cl,b.low)}pdh.push(ph);pdl.push(pl)})}
-    const raw=i=>{const a=atr14[i];if(a==null||i<31)return{};const rng=H[i]-L[i],bd=Math.abs(C[i]-O[i]),upW=H[i]-Math.max(O[i],C[i]),dnW=Math.min(O[i],C[i])-L[i],ratio=vAvg20[i]?V[i]/vAvg20[i]:0,vp=ratio>=1.5;
+    const raw=i=>{const a=atr14[i];if(a==null||i<31)return{};const rng=H[i]-L[i],bd=Math.abs(C[i]-O[i]),upW=H[i]-Math.max(O[i],C[i]),dnW=Math.min(O[i],C[i])-L[i],ratio=vAvg20[i]?V[i]/vAvg20[i]:0,vp=ratio>=P.bpVol;
       const swH=cbA.hi(B,i-1,30),swL=cbA.lo(B,i-1,30),lvH=pdh[i]!=null&&H[i]>pdh[i]&&C[i]<pdh[i]?pdh[i]:swH,lvL=pdl[i]!=null&&L[i]<pdl[i]&&C[i]>pdl[i]?pdl[i]:swL;
-      return{sh:vp&&rng>0&&H[i]>=lvH+a*.15&&C[i]<lvH&&upW/rng*100>=50,sl:vp&&rng>0&&L[i]<=lvL-a*.15&&C[i]>lvL&&dnW/rng*100>=50,lvH,lvL,pdH:lvH===pdh[i],pdL:lvL===pdl[i],
-        ab:ratio>=2.5&&rng>0&&bd/rng*100<=35&&L[i]<=swL+a*.3&&dnW>=upW,as:ratio>=2.5&&rng>0&&bd/rng*100<=35&&H[i]>=swH-a*.3&&upW>dnW}};
+      return{sh:vp&&rng>0&&H[i]>=lvH+a*.15&&C[i]<lvH&&upW/rng*100>=P.bpWick,sl:vp&&rng>0&&L[i]<=lvL-a*.15&&C[i]>lvL&&dnW/rng*100>=P.bpWick,lvH,lvL,pdH:lvH===pdh[i],pdL:lvL===pdl[i],
+        ab:ratio>=P.bpAbs&&rng>0&&bd/rng*100<=35&&L[i]<=swL+a*.3&&dnW>=upW,as:ratio>=P.bpAbs&&rng>0&&bd/rng*100<=35&&H[i]>=swH-a*.3&&upW>dnW}};
     let pr=raw(31);for(let i=32;i<=n-2;i++){const cur=raw(i),cDn=C[i]<O[i]&&C[i]<C[i-1],cUp=C[i]>O[i]&&C[i]>C[i-1],a=atr14[i-1]||0;
-      if(!blk[i]){const coolH=i-lastHi>20,coolL=i-lastLo>20;
+      if(!blk[i]){const coolH=i-lastHi>P.bpCool,coolL=i-lastLo>P.bpCool;
         if(pr.sh&&cDn&&coolH){R.labels.push({i:i-1,y:H[i-1]+a*1.3,txt:'🎯 STOP HUNT '+(pr.pdH?'PDH':'HIGH')+' ✔',c:'#ff6d00',up:true});R.lines.push({i0:i-7,i1:i+3,y:pr.lvH,c:'#ff6d00',w:2,dash:'6 4'});R.sig.push({i,buy:0,txt:'STOP HUNT',col:'#ff6d00',hidden:1});lastHi=i}
         else if(pr.as&&cDn&&coolH){R.labels.push({i:i-1,y:H[i-1]+a*1.3,txt:'🧲 ABSORB (Seller) ✔',c:'#ff6d00',up:true});lastHi=i}
         if(pr.sl&&cUp&&coolL){R.labels.push({i:i-1,y:L[i-1]-a*1.3,txt:'🎯 STOP HUNT '+(pr.pdL?'PDL':'LOW')+' ✔',c:'#00897b',up:false});R.lines.push({i0:i-7,i1:i+3,y:pr.lvL,c:'#00897b',w:2,dash:'6 4'});R.sig.push({i,buy:1,txt:'STOP HUNT',col:'#00897b',hidden:1});lastLo=i}
@@ -954,9 +968,9 @@ function comboCalc(B,sec){
       pr=cur}}
   /* ── ⑧ Supply / Demand + next target ── */
   let lastDir=0;const dz=[],sz=[];
-  if(S.cb.sd){for(let i=1;i<=n-2;i++){const a=atr14[i];if(a!=null){const vok=!vAvg20[i]||V[i]>=vAvg20[i]*1.3;
-      if(C[i]-O[i]>=a*1.5&&vok){lastDir=1;let t=Math.max(O[i-1],C[i-1]),b=L[i-1];if(t-b<a*.2)t=b+a*.2;if(!dz.some(z=>t>=z.bot&&b<=z.top)){dz.push({i0:i-1,top:t,bot:b,n:0});if(dz.length>3)dz.shift()}}
-      if(O[i]-C[i]>=a*1.5&&vok){lastDir=-1;let b=Math.min(O[i-1],C[i-1]),t=H[i-1];if(t-b<a*.2)b=t-a*.2;if(!sz.some(z=>t>=z.bot&&b<=z.top)){sz.push({i0:i-1,top:t,bot:b,n:0});if(sz.length>3)sz.shift()}}}
+  if(S.cb.sd){for(let i=1;i<=n-2;i++){const a=atr14[i];if(a!=null){const vok=!vAvg20[i]||V[i]>=vAvg20[i]*P.sdVol;
+      if(C[i]-O[i]>=a*P.sdAtr&&vok){lastDir=1;let t=Math.max(O[i-1],C[i-1]),b=L[i-1];if(t-b<a*.2)t=b+a*.2;if(!dz.some(z=>t>=z.bot&&b<=z.top)){dz.push({i0:i-1,top:t,bot:b,n:0});if(dz.length>P.sdMax)dz.shift()}}
+      if(O[i]-C[i]>=a*P.sdAtr&&vok){lastDir=-1;let b=Math.min(O[i-1],C[i-1]),t=H[i-1];if(t-b<a*.2)b=t-a*.2;if(!sz.some(z=>t>=z.bot&&b<=z.top)){sz.push({i0:i-1,top:t,bot:b,n:0});if(sz.length>P.sdMax)sz.shift()}}}
     for(let k=dz.length-1;k>=0;k--){const z=dz[k];if(C[i]<z.bot)dz.splice(k,1);else if(L[i]<=z.top&&z.i0<i-2&&L[i-1]>z.top){z.n++;if(z.n>=2)dz.splice(k,1)}}
     for(let k=sz.length-1;k>=0;k--){const z=sz[k];if(C[i]>z.top)sz.splice(k,1);else if(H[i]>=z.bot&&z.i0<i-2&&H[i-1]<z.bot){z.n++;if(z.n>=2)sz.splice(k,1)}}}
    dz.forEach(z=>R.boxes.push({i0:z.i0,i1:n+10,top:z.top,bot:z.bot,c:'#009688',txt:z.n?'DEMAND ('+z.n+' test - kamzor)':'⭐ FRESH DEMAND',weak:z.n>0}));
@@ -976,7 +990,7 @@ function comboCalc(B,sec){
     if(up!=null){R.flags.push({y:up,txt:'⬆ CHADH SAKTA HAI'+(sc>0?' (BIAS ✔): ':': ')+upT+'  (+'+pf(up-last)+' / +'+((up-last)/last*100).toFixed(2)+'%)',c:'#00a046'});R.lines.push({i0:n-1,i1:n+40,y0:last,y:up,c:'#00a046',w:sc>0?3:1,dash:sc>0?'':'5 4',arrow:sc>0})}
     R.flags.push({y:last,txt:'🧭 BIAS: '+bias+' ('+sc+')',c:sc<0?'#dc1e1e':sc>0?'#00a046':'#808080'})}
   /* ── ⑨ Smart prediction ── */
-  if(S.cb.pr&&CBX.d1.length>15){const DD=DAYV.length?DAYV:B,d0=Math.floor(DD[DD.length-1].time/86400)*86400,TB=DD.filter(b=>b.time>=d0),p=TB.length>5?vprof(TB,30):null;
+  if(S.cb.pr&&CBX.d1.length>15){const DD=DAYV.length?DAYV:B,d0=Math.floor(DD[DD.length-1].time/86400)*86400,TB=DD.filter(b=>b.time>=d0),p=TB.length>5?vprof(TB,P.rows):null;
     if(p){const poc=p.lo+(p.poc+.5)*p.st,vah=p.lo+(p.vah+1)*p.st,val=p.lo+p.val*p.st,d1=CBX.d1,dAtr=cbA.atr(d1.slice(0,-1),14).pop(),pdH=d1[d1.length-2].high,pdL=d1[d1.length-2].low;
       let dH=-Infinity,dL=Infinity;TB.forEach(b=>{dH=Math.max(dH,b.high);dL=Math.min(dL,b.low)});
       const m15=CBX.m15.slice(0,-1),r15=m15.length>20?cbA.rsi(m15.map(b=>b.close),14).pop():50;let s5=0;{const ph=[],pl=[];for(let i=3;i<m15.length-3;i++){let a=true,b=true;for(let k=1;k<=3;k++){if(m15[i-k].high>=m15[i].high||m15[i+k].high>m15[i].high)a=false;if(m15[i-k].low<=m15[i].low||m15[i+k].low<m15[i].low)b=false}if(a)ph.push(m15[i].high);if(b)pl.push(m15[i].low)}
@@ -1042,9 +1056,52 @@ function comboAlert(r){if(!S.cb.on||!S.cb.alert||!r.cb||!r.raw)return;const n=r.
   r.cb.sig.filter(s=>s.i===lc).forEach(s=>{const k=cur+'|'+r.raw[s.i].time+'|'+s.txt;if(CBAL.has(k))return;CBAL.add(k);toast({title:'COMBO: '+s.txt+' @ '+pf(r.raw[s.i].close)+' ('+tfLbl(r.tf)+')',link:'#',src:cur,t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()});
   if(r.cb.alert){const k=cur+'|orb|'+r.cb.alert;if(!CBAL.has(k)){CBAL.add(k);toast({title:r.cb.alert,link:'#',src:'COMBO ORB',t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}}}
 
+
+/* ── neeche wali indicator window (oscillator pane) resize ── */
+function oscMargins(rec){const o=rec.oscN||0,oh=Math.min(.7,Math.max(.08,S.oh||.2));try{rec.ch.priceScale('osc').applyOptions({scaleMargins:{top:1-oh,bottom:0}});
+  rec.se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:o?(S.vol?oh+.15:oh+.05):(S.vol?.22:.08)}});
+  if(S.vol)rec.ch.priceScale('vol').applyOptions({scaleMargins:o?{top:1-oh-.14,bottom:oh+.02}:{top:.8,bottom:0}})}catch(e){}oscHandle(rec)}
+function oscHandle(rec){if(!rec.bd)return;let h=rec.oshEl;
+  if(!h){h=document.createElement('div');h.className='osh';h.title='Neeche wali indicator window: drag karo ya mouse scroll karo — chhoti/badi';
+    h.innerHTML='<i></i><span>⇕</span><button data-oh="1" title="Badi karo">▲</button><button data-oh="-1" title="Chhoti karo">▼</button>';rec.bd.appendChild(h);rec.oshEl=h;
+    const set=v=>{S.oh=Math.round(Math.min(.7,Math.max(.08,v))*1000)/1000;cells.forEach(c=>{if(c.ch)oscMargins(c)});ver++};
+    h.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();set((S.oh||.2)+(e.deltaY<0?.03:-.03));clearTimeout(h._t);h._t=setTimeout(saveS,400)},{passive:false});
+    h.addEventListener('click',e=>{const b=e.target.closest('[data-oh]');if(!b)return;e.stopPropagation();set((S.oh||.2)+(+b.dataset.oh)*.04);saveS()});
+    h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();e.stopPropagation();h.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(_){}
+      const mv=ev=>{const r=rec.bd.getBoundingClientRect(),ph=paneH(rec);set(1-(ev.clientY-r.top)/ph)},up=()=>{h.classList.remove('drag');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);saveS()};
+      h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)})}
+  const o=rec.oscN||0;h.style.display=o?'flex':'none';if(!o)return;const oh=Math.min(.7,Math.max(.08,S.oh||.2));h.style.top=Math.round(paneH(rec)*(1-oh)-5)+'px';
+  let pw=60;try{pw=rec.ch.priceScale('right').width()||60}catch(e){}h.style.right=pw+'px'}
+function paneH(rec){let th=28;try{th=rec.ch.timeScale().height()||28}catch(e){}return Math.max(50,(rec.bd.clientHeight||400)-th)}
+/* ── COMBO settings popup (values) ── */
+const CBG=[['① Reversal Scalper','rev',[['stLen','Stoch length'],['sm','Smoothing'],['ob','Upar zone (SELL)'],['os','Neeche zone (BUY)'],['xH','Extreme high (XTR S / REV S)'],['xL','Extreme low (XTR B / REV B)'],['rsiLen','RSI length'],['rsiOb','RSI SELL level'],['rsiOs','RSI BUY level'],['tf','Trend filter (1 = on, 0 = off)']]],
+ ['↳ Trend Ribbon','ribbon',[['amp','Amplitude'],['dev','Deviation (ATR)']]],
+ ['↳ Order Blocks (LOB)','lob',[['lobAtr','Impulse × ATR'],['lobMax','Max har side']]],
+ ['② ORB','orb',[['orbT','Start time IST (HH:MM)','text'],['orbLen','Range minutes'],['body','Breakout body % (min)'],['slAtr','SL × ATR'],['t1R','T1 (R)'],['t2R','T2 (R)']]],
+ ['③ BB + VWAP Reversal','bbv',[['bbLen','BB length'],['bbM','BB multiplier'],['zone','Zone %'],['pend','Pending candles'],['sqz','Squeeze filter (rank <)']]],
+ ['⑥ Big Player','bp',[['bpVol','Stop hunt volume × avg'],['bpAbs','Absorb volume × avg'],['bpWick','Wick % (min)'],['bpCool','Cooldown candles']]],
+ ['⑦ News No-Trade','news',[['news','News se ± minutes']]],
+ ['⑧ Supply / Demand + Target','sd',[['sdAtr','Displacement × ATR'],['sdVol','Volume × avg'],['sdMax','Max zones']]],
+ ['⑨ Smart Prediction','pr',[['rows','Volume Profile rows']]],
+ ['🔔 Signal Alert + awaaz','alert',[]]];
+function cbDlg(){let d=$('cbDlg');if(d){d.remove();return}const V=cbV();d=document.createElement('div');d.id='cbDlg';
+  d.innerHTML=`<div class="cbh"><b>⭐ COMBO 3in1 — Settings</b><label class="cbm"><input type="checkbox" data-cb="on"${S.cb.on?' checked':''}> Indicator ON</label><button data-cbx="def" title="Sab values default par">↺ Default</button><button data-cbx="close">✕</button></div><div class="cbb">`
+   +CBG.map(([t,k,f])=>`<fieldset><legend><label><input type="checkbox" data-cb="${k}"${S.cb[k]?' checked':''}> ${t}</label></legend>${f.map(([vk,l,ty])=>`<label class="cbf"><span>${l}</span><input ${ty==='text'?'type="text"':'type="number" step="any"'} data-cv="${vk}" value="${esc(String(V[vk]))}"${CBD[vk]!==V[vk]?' class="chg"':''}></label>`).join('')}</fieldset>`).join('')+`</div>`;
+  document.body.appendChild(d)}
+function cbRe(){cells.forEach(r=>{r.cb=null;indApply(r)});ver++;legRender();cbPanel();hdrSes()}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#cbDlg'))return;
+  if(t.dataset.cb){S.cb[t.dataset.cb]=t.checked?1:0;saveS();cbRe();if(t.dataset.cb==='on'&&S.cb.on)comboLoad(run);return}
+  const k=t.dataset.cv;if(!k)return;let v=typeof CBD[k]==='number'?parseFloat(t.value):t.value.trim();
+  if(typeof CBD[k]==='number'&&!isFinite(v)){t.value=cbV()[k];return}if(k==='orbT'&&!/^\d{1,2}:\d{2}$/.test(v)){t.value=cbV()[k];return}
+  S.cbv=S.cbv||{};if(v===CBD[k])delete S.cbv[k];else S.cbv[k]=v;t.classList.toggle('chg',v!==CBD[k]);saveS();cbRe()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cbx],[data-cbt],[data-cbs]');if(!b)return;
+  if(b.dataset.cbt!=null){S.cb.on=S.cb.on?0:1;if(S.cb.on)delete S.hid.combo;saveS();cbRe();if(S.cb.on)comboLoad(run);const dl=$('cbDlg');if(dl){dl.remove();cbDlg()}return}
+  if(b.dataset.cbs!=null){cbDlg();return}
+  if(b.dataset.cbx==='close')$('cbDlg').remove();
+  if(b.dataset.cbx==='def'){S.cbv={};saveS();cbRe();$('cbDlg').remove();cbDlg()}});
 try{window.TD={get cells(){return cells},get S(){return S}}}catch(e){}
 function legRender(){hdrSes();const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
-  el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span><button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
+  el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span>${k==='combo'?'<button data-cbs title="Settings / values">⚙</button>':''}<button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
 )})}
 function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
