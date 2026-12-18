@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.9.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1274,6 +1274,8 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +`<label class="sr"><span>Uptrend ka rang</span><input type="color" data-tlk="cU" value="${tlG('cU')}"></label><label class="sr"><span>Downtrend ka rang</span><input type="color" data-tlk="cD" value="${tlG('cD')}"></label>`
       +`<label class="sr"><span>Aage kitni candle tak line</span><input type="number" data-tlk="ext" min="0" max="200" value="${tlG('ext')}"></label>`
       +`<label class="sr"><span>Channel ke beech halka rang</span><input type="checkbox" data-tlk="fill"${+tlG('fill')?' checked':''}></label><label class="sr"><span>Swing points (1, 2, 3) dikhao</span><input type="checkbox" data-tlk="dots"${+tlG('dots')?' checked':''}></label>`
+      +`<label class="sr"><span>S/R: kam se kam kitni baar palta ho</span><select data-tlk="hzMin">${[2,3,4,5].map(v=>`<option value="${v}"${+(S.tl.hzMin||3)===v?' selected':''}>${v} baar</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>S/R: kitni sabse majboot lines</span><select data-tlk="hzN">${[1,2,3,4].map(v=>`<option value="${v}"${+(S.tl.hzN||2)===v?' selected':''}>${v}</option>`).join('')}</select></label>`
       +`<p class="hint">Har timeframe par us chart ki candles se apne aap banta hai. Uptrend mein neeche ke swing low (support) jodta hai, downtrend mein upar ke swing high (resistance); doosri line uske parallel sabse door wale high/low se.</p>`,
     wm:H('Watermark')+B('wm','Watermark dikhao')+Tx('wmT','Text (khaali = symbol + TF)','BTCUSD · 1m')+C('wmC','Rang',S.th==='light'?'#dddddd':'#2a2e36')+N('wmS','Font size',12,160)
       +Sel('wmH','Left / Right',[['left','Left'],['center','Beech'],['right','Right']])+Sel('wmV','Upar / Neeche',[['top','Upar'],['center','Beech'],['bottom','Neeche']])};
@@ -1305,7 +1307,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.sx==='reset'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Pakka? dobara dabao';return}S.st={};saveS();applySt();stDlg(stDlgTab())}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg').remove()});
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.tlk||!t.closest('#stDlg'))return;const k=t.dataset.tlk;if(ev==='input'&&t.type!=='color')return;
-  S.tl[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='color'||k==='mode'?t.value:+t.value;if(k==='on'&&S.tl.on)delete S.hid.tl;cells.forEach(r=>r._tlK=null);saveS();ver++;hdrSes();legRender()}));
+  S.tl[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='color'||k==='mode'?t.value:+t.value;if(k==='on'&&S.tl.on)delete S.hid.tl;cells.forEach(r=>{r._tlK=null;r._txK=null});saveS();ver++;hdrSes();legRender()}));
 
 /* ════════ Auto Trend Channel (2-3 swing) ════════ */
 if(!S.tl)S.tl={on:1};if(S.tl.sw==null)S.tl.sw=1;if(S.tl.hz==null)S.tl.hz=1;if(!S.leg2){S.legC=0;S.leg2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
@@ -1365,15 +1367,23 @@ function tlExtra(B){const n=B.length,L=5;if(n<40)return null;const atr=cbA.atr(B
       let end=n-1,brk=false;for(let i=Z.i+1;i<n;i++){if(sup?B[i].close<ln(i)-a*.1:B[i].close>ln(i)+a*.1){end=i;brk=true;break}}
       if(!out.some(o=>o.A.i===A.i||o.Z.i===Z.i))out.push({A,Z,ln,end,brk,sup});break}}return out};
   sw.push(...legs(PL,true).filter(L=>!L.brk).slice(0,2));
-  const lv=[];[...PL.map(q=>({...q,s:1})),...PH.map(q=>({...q,s:-1}))].sort((p,q)=>p.i-q.i).forEach(q=>{const c=lv.find(z=>Math.abs(z.p-q.p)<=a*.2);if(c){c.n++;c.p=(c.p*(c.n-1)+q.p)/c.n;c.i0=Math.min(c.i0,q.i);c.last=Math.max(c.last,q.i)}else lv.push({p:q.p,n:1,i0:q.i,last:q.i})});
-  const last=B[n-1].close,hz=lv.filter(z=>z.n>=2);const sup=hz.filter(z=>z.p<=last).sort((p,q)=>q.p-p.p).slice(0,2),res=hz.filter(z=>z.p>last).sort((p,q)=>p.p-q.p).slice(0,2);
-  return{sw,hz:[...sup.map(z=>({...z,sup:1})),...res.map(z=>({...z,sup:0}))]}}
-function tlExtraSVG(r,R,H){const swOn=S.tl.sw&&!S.hid.tlsw,hzOn=S.tl.hz&&!S.hid.tlhz;if(!(swOn||hzOn)||!r.raw)return'';const B=r.raw,n=B.length,k='X'+n+'|'+B[n-1].time+'|'+B[n-1].close;
+  /* sirf woh level jahan sabse zyada baar chhoo kar market palta (reverse hua) */
+  const lv=[];[...PL,...PH].sort((p,q)=>p.i-q.i).forEach(q=>{const c=lv.find(z=>Math.abs(z.p-q.p)<=a*.25);if(c){c.ps.push(q.p);c.p=c.ps.reduce((x,y)=>x+y,0)/c.ps.length}else lv.push({p:q.p,ps:[q.p]})});
+  const tl=a*.2,mv=a*.8,LK=6;
+  lv.forEach(z=>{let n2=0,lastT=-1e9,i0=null;for(let i=1;i<n-1;i++){if(i-lastT<LK)continue;const b=B[i];let rev=0;
+      if(b.low<=z.p+tl&&b.low>=z.p-tl*2&&b.close>z.p-tl){for(let k=i+1;k<=Math.min(n-1,i+LK);k++)if(B[k].high>=z.p+mv){rev=1;break}}
+      if(!rev&&b.high>=z.p-tl&&b.high<=z.p+tl*2&&b.close<z.p+tl){for(let k=i+1;k<=Math.min(n-1,i+LK);k++)if(B[k].low<=z.p-mv){rev=-1;break}}
+      if(rev){n2++;lastT=i;if(i0==null)i0=i}}z.n=n2;z.i0=i0});
+  const last=B[n-1].close,mn=+(S.tl.hzMin||3),mxN=+(S.tl.hzN||2),strong=lv.filter(z=>z.n>=mn&&z.i0!=null);
+  const pick=[];strong.sort((p,q)=>q.n-p.n||Math.abs(p.p-last)-Math.abs(q.p-last)).forEach(z=>{if(pick.length<mxN&&!pick.some(q=>Math.abs(q.p-z.p)<a*1.2))pick.push(z)});
+  const hz=pick.map(z=>({p:z.p,n:z.n,i0:z.i0,sup:z.p<=last?1:0}));
+  return{sw,hz}}
+function tlExtraSVG(r,R,H){const swOn=S.tl.sw&&!S.hid.tlsw,hzOn=S.tl.hz&&!S.hid.tlhz;if(!(swOn||hzOn)||!r.raw)return'';const B=r.raw,n=B.length,k='X'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+(S.tl.hzMin||3)+'|'+(S.tl.hzN||2);
   if(r._txK!==k){r._txK=k;try{r.tx=tlExtra(B)}catch(e){r.tx=null}}const T=r.tx;if(!T)return'';const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec);let o='';
   if(swOn)T.sw.forEach(L=>{const x0=x(L.A.i),e2=L.brk?L.end:n+19,x1=x(e2),y0=y(L.ln(L.A.i)),y1=y(L.ln(e2));if([x0,x1,y0,y1].some(v=>v==null||isNaN(v)))return;
     const c=L.sup?'#e53935':'#2e7d32';o+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="2"${L.brk?' stroke-dasharray="6 4" opacity=".7"':''}/>`});
   if(hzOn)T.hz.forEach(z=>{const yy=y(z.p),x0=Math.max(0,x(z.i0));if(yy==null)return;const c=z.sup?'#00a86b':'#e53935';
-    o+=`<line x1="${x0}" y1="${yy}" x2="${R}" y2="${yy}" stroke="${c}" stroke-width="2.6"/><text x="${Math.max(x0+4,S.tbH?40:64)}" y="${yy-4}" fill="${c}" font-size="11">${z.sup?'Support':'Resistance'} ${pf(z.p)} · ${z.n} touch</text>`});
+    o+=`<line x1="${x0}" y1="${yy}" x2="${R}" y2="${yy}" stroke="${c}" stroke-width="2.6"/><text x="${Math.max(x0+4,S.tbH?40:64)}" y="${yy-4}" fill="${c}" font-size="11">${z.sup?'Support':'Resistance'} ${pf(z.p)} · ${z.n} baar palta</text>`});
   return o}
 function tlSVG(r,R,H){let ex='';try{ex=tlExtraSVG(r,R,H)}catch(e){}if(!S.tl.on||S.hid.tl||!r.raw)return ex;if(tlG('mode')!=='channel')return ex+tlLineSVG(r,R,H);const B=r.raw,n=B.length,k='C'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('max')+'|'+tlG('gap');
   if(r._tlK!==k){r._tlK=k;try{r.tl=tlCalc(B)}catch(e){r.tl=null}}const T=r.tl;if(!T)return'';
