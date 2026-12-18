@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.8</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.9</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -754,7 +754,7 @@ function paint(r){
   if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H)+calSVG(r,R,H);
   if(!S.hid.ob)S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
     const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c);
-    o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${Math.max(1,Math.abs(c-a))}" fill="rgba(${col},.12)" stroke="rgba(${col},.55)"/><text x="${R-4}" y="${top+11}" text-anchor="end" fill="rgb(${col})" font-size="12">${b.dir>0?'Bull':'Bear'} OB ${tfLbl(tf)}</text>`}));
+    o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${Math.max(1,Math.abs(c-a))}" fill="rgba(${col},.12)" stroke="rgba(${col},.55)"/><text x="${R-4}" y="${top+11}" text-anchor="end" fill="rgb(${col})" font-size="12">${b.dir>0?'Bull':'Bear'} OB ${tfLbl(tf)}${b.tests?` (${b.tests} test)`:' ⭐ fresh'}</text>`}));
   if(S.vp.on&&!S.hid.vp&&r.raw&&r.raw.length){const raw=r.raw,n=raw.length;let B;
     const DD=DAYV.length?DAYV:raw;
     if(S.vp.mode==='day'){const ds=dayK(DD[DD.length-1].time);B=DD.filter(b=>b.time>=ds)}
@@ -955,8 +955,9 @@ function comboCalc(B,sec){
     for(let i=11;i<n;i++){const a=atr14[i];if(a==null)continue;
       if(C[i]-O[i]>=P.lobAtr*a&&C[i]>cbA.hi(B,i-1,10)&&C[i-1]<O[i-1]&&bOk(i)){bull.push({i0:i-1,i1:i+12,top:H[i-1],bot:L[i-1],at:i});if(bull.length>P.lobMax)bull.shift()}
       if(O[i]-C[i]>=P.lobAtr*a&&C[i]<cbA.lo(B,i-1,10)&&C[i-1]>O[i-1]&&sOk(i)){bear.push({i0:i-1,i1:i+12,top:H[i-1],bot:L[i-1],at:i});if(bear.length>P.lobMax)bear.shift()}
-      for(let k=bull.length-1;k>=0;k--)if(C[i]<bull[k].bot||i-bull[k].at>150)bull.splice(k,1);
-      for(let k=bear.length-1;k>=0;k--)if(C[i]>bear[k].top||i-bear[k].at>150)bear.splice(k,1)}
+      const mxT=S.obT==null?2:+S.obT;
+      for(let k=bull.length-1;k>=0;k--){const z=bull[k];if(i>z.at){const inZ=L[i]<=z.top;if(inZ&&z.o!==false){z.n=(z.n||0)+1;z.o=false}else if(!inZ)z.o=true}if(C[i]<z.bot||i-z.at>150||(mxT>0&&(z.n||0)>=mxT))bull.splice(k,1)}
+      for(let k=bear.length-1;k>=0;k--){const z=bear[k];if(i>z.at){const inZ=H[i]>=z.bot;if(inZ&&z.o!==false){z.n=(z.n||0)+1;z.o=false}else if(!inZ)z.o=true}if(C[i]>z.top||i-z.at>150||(mxT>0&&(z.n||0)>=mxT))bear.splice(k,1)}}
     bull.forEach(z=>R.boxes.push({...z,c:'#00e676',txt:'LOB'}));bear.forEach(z=>R.boxes.push({...z,c:'#ff1744',txt:'LOB'}))}
   /* ── ② ORB 5:30-6:30 IST, 15m breakout ── */
   if(S.cb.orb&&sec<=3600){
@@ -1439,20 +1440,26 @@ function findOB(d,L=3){
       if(H)sh={i:p,px:d[p].high};if(Lo)sl={i:p,px:d[p].low}}
     const c=d[i];
     if(sh&&c.close>sh.px){let j=-1;for(let k=i-1;k>=sh.i;k--)if(d[k].close<d[k].open&&(j<0||d[k].low<d[j].low))j=k;
-      if(j>=0)out.push({dir:1,top:d[j].high,bot:d[j].low,t:d[j].time,i:j});sh=null}
+      if(j>=0)out.push({dir:1,top:d[j].high,bot:d[j].low,t:d[j].time,i:j,bi:i});sh=null}
     if(sl&&c.close<sl.px){let j=-1;for(let k=i-1;k>=sl.i;k--)if(d[k].close>d[k].open&&(j<0||d[k].high>d[j].high))j=k;
-      if(j>=0)out.push({dir:-1,top:d[j].high,bot:d[j].low,t:d[j].time,i:j});sl=null}
+      if(j>=0)out.push({dir:-1,top:d[j].high,bot:d[j].low,t:d[j].time,i:j,bi:i});sl=null}
   }
-  const live=out.filter(b=>{for(let k=b.i+1;k<d.length;k++){if(b.dir>0&&d[k].close<b.bot)return false;if(b.dir<0&&d[k].close>b.top)return false}return true});
+  const mxT=S.obT==null?2:+S.obT;
+  const live=out.filter(b=>{let n=0,out_=true;for(let k=b.i+1;k<d.length;k++){if(b.dir>0&&d[k].close<b.bot)return false;if(b.dir<0&&d[k].close>b.top)return false;
+      if(k>b.bi){const inZ=b.dir>0?d[k].low<=b.top:d[k].high>=b.bot;if(inZ&&out_){n++;out_=false}else if(!inZ)out_=true}else{out_=b.dir>0?d[k].low>b.top:d[k].high<b.bot}}
+    b.tests=n;return !(mxT>0&&n>=mxT)});
   return[...live.filter(b=>b.dir>0).slice(-2),...live.filter(b=>b.dir<0).slice(-2)];
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-obt]');if(!b)return;S.obT=+b.dataset.obt;saveS();obLoad(run)});
 async function obLoad(id){
   const s=binSym(cur);
   await Promise.all(S.ob.map(async tf=>{try{const d=await kl(s,tfBin(tf),500);if(id===run)OB[tf]=findOB(d)}catch(e){}}));
   if(id!==run)return;ver++;obPanel();
 }
 function obPanel(){fsum();
-  $('sOb').innerHTML=OBTF.map(tf=>{const n=OB[tf];return`<label><input type="checkbox" data-o="${tf}"${S.ob.includes(tf)?' checked':''}><i style="background:${S.ob.includes(tf)?'#16c784':'#3a3f47'}"></i>Order Block ${tfLbl(tf)}<span class="v">${n?n.length+' zone':''}</span></label>`}).join('');
+  $('sOb').innerHTML=OBTF.map(tf=>{const n=OB[tf];return`<label><input type="checkbox" data-o="${tf}"${S.ob.includes(tf)?' checked':''}><i style="background:${S.ob.includes(tf)?'#16c784':'#3a3f47'}"></i>Order Block ${tfLbl(tf)}<span class="v">${n?n.length+' zone':''}</span></label>`}).join('')
+    +`<p class="sl" style="margin-top:10px">Kitni baar test hone par hatao</p><div class="seg" id="obTs">${[[1,'1 test'],[2,'2 test'],[3,'3 test'],[0,'Kabhi nahi']].map(([v,t])=>`<button data-obt="${v}" class="${(S.obT==null?2:+S.obT)===v?'on':''}">${t}</button>`).join('')}</div>`
+    +`<p class="hint">Test = price bahar se aakar zone ko chhue. Zone ke andar close toot jaye to OB waise hi hat jata hai.</p>`;
 }
 $('sOb').onchange=e=>{const k=e.target.dataset.o;if(!k)return;S.ob=e.target.checked?[...new Set([...S.ob,k])]:S.ob.filter(x=>x!==k);saveS();ver++;obPanel();obLoad(run)};
 $('sEng').onclick=e=>{const b=e.target.closest('button');if(b){S.eng=b.dataset.v;saveS();chart()}};
