@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -102,7 +102,7 @@ body.noscroll{overflow:hidden}
 .ohlc{color:var(--ctx,#8b919a)}.ohlc .od{opacity:.75}#tv .lgi span{color:var(--ctx,#e9eaec)}#tv.light .lgi.off span{opacity:.6}
 #tv.light .lgi{background:rgba(255,255,255,.88);border:1px solid #e0e3eb}#tv.light .lgi button{color:#131722}#tv.light .leg .lgt{background:rgba(255,255,255,.9);color:#131722;border-color:#e0e3eb}
 #tv.light .ohlc{text-shadow:none}#tv.light .ov text.nb{stroke:none}#tv.light .cell .hd{background:#f8f9fb;color:#555}#tv.light .cell .hd b{color:#131722}#tv.light .cell .hd .cd{color:#a66f00}#tv.light .cell{border-color:#d1d4dc}#tv.light .tb button{background:rgba(255,255,255,.95);color:#131722;border-color:#d1d4dc}#tv.light .tb button.on{background:var(--acc);color:#fff}
-.leg{position:absolute;left:44px;top:26px;z-index:5;display:grid;gap:2px;max-width:calc(100% - 140px);font-size:12px}
+.leg{position:absolute;left:48px;top:26px;z-index:5;display:grid;gap:2px;max-width:calc(100% - 140px);font-size:12px}
 .leg .lgt{justify-self:start;min-height:22px;height:22px;padding:0 6px;font-size:11px;background:rgba(23,26,31,.85)}
 .lgi{display:flex;align-items:center;gap:6px;background:rgba(11,13,16,.72);border-radius:4px;padding:1px 4px;width:max-content;max-width:100%}
 .lgi i{width:10px;height:3px;border-radius:2px;flex:none}
@@ -763,10 +763,10 @@ function paint(r){
       if(m){m.tfs.push(z.tfs[0]);m.t=Math.min(m.t,z.t);m.tests=Math.max(m.tests||0,z.tests||0)}else M.push({...z})});
     const mx=S.obN||3,bull=M.filter(z=>z.dir>0&&z.bot<=lc).sort((p,q)=>q.top-p.top).slice(0,mx),bear=M.filter(z=>z.dir<0&&z.top>=lc).sort((p,q)=>p.bot-q.bot).slice(0,mx);
     [...bull,...bear].forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
-      const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c),hh=Math.max(1,Math.abs(c-a)),str=Math.min(.16,.06+.02*b.tfs.length);
+      const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c),hh=Math.max(1,Math.abs(c-a)),str=Math.min(.26,.13+.03*b.tfs.length),xl=Math.max(x1+4,S.tbH?40:64);
       const lb=(b.dir>0?'Bull':'Bear')+' OB '+b.tfs.map(tfLbl).join('·')+(b.tests?' ('+b.tests+' test)':'');
-      o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${hh}" fill="rgba(${col},${str})"/><line x1="${x1}" y1="${top}" x2="${R}" y2="${top}" stroke="rgba(${col},.45)"/><line x1="${x1}" y1="${top+hh}" x2="${R}" y2="${top+hh}" stroke="rgba(${col},.45)"/>`
-        +(hh>=11?`<text x="${x1+4}" y="${top+Math.min(hh-2,11)}" fill="rgb(${col})" font-size="10.5">${lb}</text>`:`<text x="${x1+4}" y="${b.dir>0?top+hh+11:top-3}" fill="rgb(${col})" font-size="10.5">${lb}</text>`)})}
+      o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${hh}" fill="rgba(${col},${str})"/><line x1="${x1}" y1="${top}" x2="${R}" y2="${top}" stroke="rgba(${col},.85)" stroke-width="1.3"/><line x1="${x1}" y1="${top+hh}" x2="${R}" y2="${top+hh}" stroke="rgba(${col},.85)" stroke-width="1.3"/>`
+        +(hh>=12?`<text x="${xl}" y="${top+Math.min(hh-2,12)}" fill="rgb(${col})" font-size="11">${lb}</text>`:`<text x="${xl}" y="${b.dir>0?top+hh+12:top-3}" fill="rgb(${col})" font-size="11">${lb}</text>`)})}
   if(S.vp.on&&!S.hid.vp&&r.raw&&r.raw.length){const raw=r.raw,n=raw.length;let B;
     const DD=DAYV.length?DAYV:raw;
     if(S.vp.mode==='day'){const ds=dayK(DD[DD.length-1].time);B=DD.filter(b=>b.time>=ds)}
@@ -1302,7 +1302,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg
   S.tl[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='color'?t.value:+t.value;if(k==='on'&&S.tl.on)delete S.hid.tl;cells.forEach(r=>r._tlK=null);saveS();ver++;hdrSes();legRender()}));
 
 /* ════════ Auto Trend Channel (2-3 swing) ════════ */
-if(!S.tl)S.tl={on:1};
+if(!S.tl)S.tl={on:1};if(!S.leg2){S.legC=0;S.leg2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
 const TL0={len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',ext:20,fill:1,dots:0};
 const tlG=k=>{const v=S.tl[k];return v==null||v===''?TL0[k]:v};
 function tlCalc(B){
@@ -1350,7 +1350,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 try{window.TD={get cells(){return cells},get S(){return S},get DM(){return DM},get DR(){return DR},bump(){ver++}}}catch(e){}
 function legRender(){hdrSes();setTimeout(()=>cells.forEach(r=>{if(r.raw&&r.ohlc&&!r.hov)try{showOHLC(r,null)}catch(e){}}),0);const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
-  el.innerHTML=`<button class="lgt" data-lt="1" title="Legend chhota/bada">${S.legC?'▸':'▾'} ${it.length}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span><em class="lgv" data-lv="${k}"></em>${k==='combo'?'<button data-cbs title="Settings / values">⚙</button>':''}<button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
+  el.innerHTML=`<button class="lgt" data-lt="1" title="Indicators ki list (on/off, hide, rang) — chhoti/badi">${S.legC?'▸ Indicators ('+it.length+')':'▾ Indicators chhupao'}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span><em class="lgv" data-lv="${k}"></em>${k==='combo'?'<button data-cbs title="Settings / values">⚙</button>':''}<button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
 )})}
 function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
