@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1487,7 +1487,8 @@ const mpCur=()=>{const b=isDelta()?dSym():binSym(cur);return b.startsWith('BTC')
 const expDate=e=>{const m=/^(\d{1,2})([A-Z]{3})(\d{2})$/.exec(e);return m?Date.UTC(2000+ +m[3],MON[m[2]],+m[1],8):0};
 function maxPain(rows){
   const ks=[...new Set(rows.map(r=>r.k))].sort((a,b)=>a-b);let best=null,bp=Infinity;
-  ks.forEach(K=>{let p=0;rows.forEach(r=>{if(r.oi)p+=r.oi*(r.c?Math.max(0,K-r.k):Math.max(0,r.k-K))});if(p<bp){bp=p;best=K}});
+  const tab=[];ks.forEach(K=>{let p=0;rows.forEach(r=>{if(r.oi)p+=r.oi*(r.c?Math.max(0,K-r.k):Math.max(0,r.k-K))});tab.push([K,p]);if(p<bp){bp=p;best=K}});
+  tab.sort((a,b)=>a[1]-b[1]);maxPain.alt=tab[1]&&bp>0&&(tab[1][1]-bp)/bp<.03?tab[1][0]:null;
   return best;
 }
 const MN=Object.keys(MON);
@@ -1508,7 +1509,7 @@ async function mpLoad(id){
     const by={};list.forEach(e=>{const rows=g[e],oi=rows.reduce((a,b)=>a+b.oi,0);if(oi<=0)return;const mp=maxPain(rows),C={},P={};
       rows.forEach(r=>{(r.c?C:P)[r.k]=((r.c?C:P)[r.k]||0)+r.oi});const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||[0,0];
       const c=Object.values(C).reduce((a,b)=>a+b,0),p=Object.values(P).reduce((a,b)=>a+b,0),cw=top(C),pw=top(P);
-      by[e]={mp,oi,c,p,cmp:C[mp]||0,pmp:P[mp]||0,cw:+cw[0],cwo:cw[1],pw:+pw[0],pwo:pw[1]}});
+      by[e]={mp,alt:maxPain.alt,oi,c,p,cmp:C[mp]||0,pmp:P[mp]||0,cw:+cw[0],cwo:cw[1],pw:+pw[0],pwo:pw[1]}});
     const prev=MP.by&&MP.by[mpExp()];MP={list:list.filter(e=>by[e]),by,at,sp,t:Date.now(),err:''};const ne=mpExp();if(prev&&ne&&MP.by[ne]&&MP.by[ne].mp!==prev.mp)MP.chg={from:prev.mp,to:MP.by[ne].mp,t:Date.now()};
     clearTimeout(window._mpEx);const ex=at[ne];if(ex&&ex-Date.now()<6*3600e3)window._mpEx=setTimeout(()=>mpLoad(run),Math.max(5000,ex-Date.now()+20000));
   }catch(e){if(id!==run)return;MP=Object.assign({},MP,{err:(src==='deribit'?'Deribit':'Delta Exchange')+' se naya options data nahi mila ('+new Date().toLocaleTimeString('en-IN',{hour12:false})+'). Purana data dikh raha hai, 1 min baad dobara try hoga.',errT:Date.now()})}
@@ -1521,7 +1522,8 @@ function mpPanel(){
   if(!c){el.innerHTML='<p class="hint">Auto Max Pain abhi sirf BTC / ETH par (Delta Exchange India ya Deribit ke options data se). NIFTY/BANKNIFTY ka option data NSE browser ko seedha nahi deta.</p>';return}
   const e=mpExp(),v=e&&MP.by[e];
   el.innerHTML=`<div class="seg" id="mpSrc">${[['delta','Delta Exchange India'],['deribit','Deribit']].map(([v,t])=>`<button data-v="${v}" class="${(S.mp.src||'delta')===v?'on':''}">${t}</button>`).join('')}</div><div class="lv"><label><input type="checkbox" id="mpOn"${S.mp.on?' checked':''}><i style="background:#ffd166"></i>Max Pain line<span class="v">${v?pf(v.mp):'—'}</span></label></div>`
-    +`<div class="mpl">${MP.list.slice(0,5).map(x=>`<button data-mpx="${esc(x)}" class="${mpExp()===x?'on':''}"><small>${esc(x)}</small><b>${pf(MP.by[x].mp)}</b></button>`).join('')}</div>`
+    +`<div class="mpl">${MP.list.slice(0,5).map(x=>`<button data-mpx="${esc(x)}" class="${mpExp()===x?'on':''}"><small>${esc(x)}</small><b>${pf(MP.by[x].mp)}</b>${MP.by[x].alt?`<small>⇄ ${pf(MP.by[x].alt)}</small>`:''}</button>`).join('')}</div>`
+    +(v&&v.alt?`<p class="hint" style="color:#ffd166">⚠ ${pf(v.mp)} aur ${pf(v.alt)} ka "pain" lagbhag barabar hai (3% se kam farak) — OI thoda badalte hi Max Pain in dono ke beech palat sakta hai. Delta par bhi isi tarah badalta dikhega.</p>`:'')
     +`<label class="chk"><input type="checkbox" id="mpTwo"${S.mp.two!==0?' checked':''}> Agli expiry ki line bhi chart par (dotted)</label>`
     +`<label style="margin-top:8px">Expiry<select id="mpExp"><option value="">Sabse paas wali (nearest)</option><option value="next"${S.mp.exp==='next'?' selected':''}>Doosri (agli) expiry</option><option value="month"${S.mp.exp==='month'?' selected':''}>Is mahine ki monthly</option>${MP.list.slice(0,14).map(x=>`<option value="${esc(x)}"${S.mp.exp===x?' selected':''}>${esc(x)} · ${pf(MP.by[x].mp)}</option>`).join('')}</select></label>`
     +`<div class="mpup"><span>Expiry <b>${esc(e||'—')}</b> · update ${MP.t?new Date(MP.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'—'} · har 1 min</span><button id="mpRf" title="Abhi Delta se naya data lao">⟳ Abhi update</button></div>`
