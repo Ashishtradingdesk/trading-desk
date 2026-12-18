@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.3.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1423,8 +1423,8 @@ function bbrCalc(B){const n=B.length,len=+((S.ind&&S.ind.bb&&S.ind.bb[1])||20),m
     const k=KL.find(([v,nm])=>Math.abs(v-p)<=tol&&!(buy&&nm==='Resistance')&&!(!buy&&nm==='Support'));if(k)return k[1];const z=OZ.find(([lo,hi,,d])=>(buy?d>0:d<0)&&(buy?Math.abs(p-hi)<=tol||(p>=lo&&p<=hi&&p-lo<=(hi-lo)*.5):Math.abs(p-lo)<=tol||(p>=lo&&p<=hi&&hi-p<=(hi-lo)*.5)));if(z)return z[2];
     let ext=true;for(let j=Math.max(0,i-60);j<=i;j++){if(buy?B[j].low<p-1e-9:B[j].high>p+1e-9){ext=false;break}}return ext?(buy?'Bottom':'Top'):null};
   const out=[];for(let i=len;i<n;i++){const a=B[i-1],b=B[i];if(U[i-1]==null)continue;const mid=(a.open+a.close)/2,t=tr(i-1),f=S.bbrF==='trend';
-    if((!f||t<=0)&&a.close>a.open&&a.high>=U[i-1]&&b.close<b.open&&b.close<mid){const p=Math.max(a.high,b.high),lv=atLvl(i,p,0);if(lv!==null)out.push({i,buy:0,p,t:f?t:0,lv})}
-    if((!f||t>=0)&&a.close<a.open&&a.low<=L[i-1]&&b.close>b.open&&b.close>mid){const p=Math.min(a.low,b.low),lv=atLvl(i,p,1);if(lv!==null)out.push({i,buy:1,p,t:f?t:0,lv})}}
+    if((!f||t<=0)&&a.close>a.open&&a.close>U[i-1]&&b.close<b.open&&U[i]!=null&&b.close<U[i]){const p=Math.max(a.high,b.high),lv=atLvl(i,p,0);if(lv!==null)out.push({i,buy:0,p,t:f?t:0,lv})}
+    if((!f||t>=0)&&a.close<a.open&&a.close<L[i-1]&&b.close>b.open&&L[i]!=null&&b.close>L[i]){const p=Math.min(a.low,b.low),lv=atLvl(i,p,1);if(lv!==null)out.push({i,buy:1,p,t:f?t:0,lv})}}
   return out}
 let BBRAL=new Set();
 function bbrSVG(r,R,H){if(!S.bbr||S.hid.bbr||!r.raw)return'';const B=r.raw,n=B.length,k='R'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+(S.ind.bb||[]).join()+'|'+S.bbrF+'|'+(typeof LVL==='object'?Object.values(LVL).join():'')+'|'+(S.ob||[]).join();
