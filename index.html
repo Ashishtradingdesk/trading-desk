@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.0.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -791,6 +791,7 @@ function paint(r){
     for(let i=f;i<=t;i++){if(U[i].value==null||Lo[i].value==null)continue;const xx=t2x(r,U[i].time),a=y(U[i].value),b=y(Lo[i].value);if(xx==null||a==null||b==null)continue;up.push(xx+','+a);dn.unshift(xx+','+b)}
     if(up.length>1)o+=`<polygon class="nb" points="${up.join(' ')} ${dn.join(' ')}" fill="${hexA(S.ind.bbFC||'#2196f3',S.th==='light'?.08:.1)}"/>`}catch(e){}}
   try{o+=tlSVG(r,R,H)}catch(e){console.warn('tlSVG',e)}
+  try{o+=bbrSVG(r,R,H)}catch(e){console.warn('bbrSVG',e)}
   try{o+=comboSVG(r,R,H)}catch(e){console.warn('comboSVG',e)}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
@@ -899,12 +900,12 @@ function legItems(){const I=S.ind,a=[];
   I.ema.forEach(([on,n,c],i)=>{if(on)a.push(['ema'+i,'EMA '+n,c])});if(I.sma[0])a.push(['sma','SMA '+I.sma[1],I.sma[2]]);if(I.vwap)a.push(['vwap','VWAP',I.vwapC||'#e2c9ff']);
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#2962ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
   if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
-  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.tl&&S.tl.sw)a.push(['tlsw','Swing trend lines','#e53935']);if(S.tl&&S.tl.hz)a.push(['tlhz','Horizontal S/R','#00a86b']);if(S.tl&&S.tl.on)a.push(['tl',S.tl.mode==='channel'?'Auto Trend Channel':'Auto Trend Line',S.tl.mode==='channel'?'#16c784':(S.tl.cL||'#4a6cf7')]);
+  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.bbr)a.push(['bbr','BB Reversal Signal','#ff9800']);if(S.tl&&S.tl.sw)a.push(['tlsw','Swing trend lines','#e53935']);if(S.tl&&S.tl.hz)a.push(['tlhz','Horizontal S/R','#00a86b']);if(S.tl&&S.tl.on)a.push(['tl',S.tl.mode==='channel'?'Auto Trend Channel':'Auto Trend Line',S.tl.mode==='channel'?'#16c784':(S.tl.cL||'#4a6cf7')]);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
   +`<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6" title="Day break line on/off">Day</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec" title="Session High/Low on/off">H/L</button>`}
-function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips()+`<span class="hsep"></span><select data-vpm title="Volume Profile chart par">${[['off','📊 VP: Off'],['sess','📊 Session VP'],['tsess','📊 Asia/LDN/NY VP'],['day','📊 Aaj ka din'],['pday','📊 Kal ka din'],['vis','📊 Visible']].map(([v,t])=>`<option value="${v}"${(S.vp.on?S.vp.mode:'off')===v?' selected':''}>${t}</option>`).join('')}</select><button data-tlt class="${S.tl&&S.tl.on?'on':''}" style="--c:#16c784" title="Badi auto trend line ON/OFF — settings ⚙ Chart Settings → 📐 Trend">📐 Trend</button><button data-tlx="sw" class="${S.tl&&S.tl.sw?'on':''}" style="--c:#e53935" title="Chhoti swing trend lines (do swing jodkar) ON/OFF">╱ Swing</button><button data-tlx="hz" class="${S.tl&&S.tl.hz?'on':''}" style="--c:#00a86b" title="Horizontal Support / Resistance (2+ baar chhua level) ON/OFF">═ S/R</button><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
+function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML='<span>Sessions</span>'+sesChips()+`<span class="hsep"></span><select data-vpm title="Volume Profile chart par">${[['off','📊 VP: Off'],['sess','📊 Session VP'],['tsess','📊 Asia/LDN/NY VP'],['day','📊 Aaj ka din'],['pday','📊 Kal ka din'],['vis','📊 Visible']].map(([v,t])=>`<option value="${v}"${(S.vp.on?S.vp.mode:'off')===v?' selected':''}>${t}</option>`).join('')}</select><button data-tlt class="${S.tl&&S.tl.on?'on':''}" style="--c:#16c784" title="Badi auto trend line ON/OFF — settings ⚙ Chart Settings → 📐 Trend">📐 Trend</button><button data-bbr class="${S.bbr?'on':''}" style="--c:#ff9800" title="BB 2-candle reversal BUY/SELL signal ON/OFF (band ke upar/neeche ulti candle)">🎯 BB Signal</button><button data-tlx="sw" class="${S.tl&&S.tl.sw?'on':''}" style="--c:#e53935" title="Chhoti swing trend lines (do swing jodkar) ON/OFF">╱ Swing</button><button data-tlx="hz" class="${S.tl&&S.tl.hz?'on':''}" style="--c:#00a86b" title="Horizontal Support / Resistance (2+ baar chhua level) ON/OFF">═ S/R</button><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
 function showOHLC(r,t){
   const raw=r.raw;if(!raw||!raw.length||!r.ohlc)return;let i=raw.length-1;
   if(t!=null){let lo=0,hi=raw.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(raw[m].time<=t)lo=m;else hi=m-1}i=lo}
@@ -1406,6 +1407,28 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matche
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tlx]');if(!b)return;const k=b.dataset.tlx;S.tl[k]=S.tl[k]?0:1;if(S.tl[k])delete S.hid['tl'+k];saveS();ver++;hdrSes();legRender()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tlt]');if(!b)return;S.tl.on=S.tl.on?0:1;if(S.tl.on)delete S.hid.tl;saveS();ver++;hdrSes();legRender()});
 
+
+/* ════════ BB 2-candle Reversal signal (top/bottom par ulti candle) ════════ */
+if(S.bbr==null)S.bbr=1;
+function bbrCalc(B){const n=B.length,len=+((S.ind&&S.ind.bb&&S.ind.bb[1])||20),mult=+((S.ind&&S.ind.bb&&S.ind.bb[2])||2);if(n<len+3)return[];
+  const C=B.map(b=>b.close),m=cbA.sma(C,len),U=[],L=[];for(let i=0;i<n;i++){if(m[i]==null){U.push(null);L.push(null);continue}let s=0;for(let j=i-len+1;j<=i;j++)s+=(C[j]-m[i])**2;const sd=Math.sqrt(s/len);U.push(m[i]+mult*sd);L.push(m[i]-mult*sd)}
+  const out=[];for(let i=len;i<n;i++){const a=B[i-1],b=B[i];if(U[i-1]==null)continue;const mid=(a.open+a.close)/2;
+    if(a.close>a.open&&a.high>=U[i-1]&&b.close<b.open&&b.close<mid)out.push({i,buy:0,p:Math.max(a.high,b.high)});
+    if(a.close<a.open&&a.low<=L[i-1]&&b.close>b.open&&b.close>mid)out.push({i,buy:1,p:Math.min(a.low,b.low)})}
+  return out}
+let BBRAL=new Set();
+function bbrSVG(r,R,H){if(!S.bbr||S.hid.bbr||!r.raw)return'';const B=r.raw,n=B.length,k='R'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+(S.ind.bb||[]).join();
+  if(r._brK!==k){r._brK=k;try{r.br=bbrCalc(B)}catch(e){r.br=[]}
+    const lc=r.br.filter(s=>s.i===n-2);lc.forEach(s=>{const kk=cur+'|'+B[s.i].time+'|'+s.buy;if(BBRAL.has(kk))return;BBRAL.add(kk);try{toast({title:(s.buy?'🟢 BB BUY':'🔴 BB SELL')+' (2-candle reversal) @ '+pf(B[s.i].close)+' · '+tfLbl(r.tf),link:'#',src:cur,t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}})}
+  const y=v=>r.se.priceToCoordinate(v),atr=(B[n-1].high-B[n-1].low)||1;let o='';
+  (r.br||[]).forEach(s=>{if(s.i>=n-1)return;const xx=t2x(r,B[s.i].time),xa=t2x(r,B[s.i-1].time);if(xx==null||xx<0||xx>R)return;
+    const c=s.buy?'#00a86b':'#e53935',a=B[s.i-1],b=B[s.i],hi=y(Math.max(a.high,b.high)),lo=y(Math.min(a.low,b.low));if(hi==null||lo==null)return;const pad=4,bw=Math.max(6,(xx-(xa??xx-6))/2+3);
+    o+=`<rect x="${(xa??xx)-bw}" y="${hi-pad}" width="${xx-(xa??xx)+bw*2}" height="${lo-hi+pad*2}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    const t=s.buy?'BB BUY':'BB SELL',w=t.length*7+14,ty=s.buy?lo+pad+8:hi-pad-26;
+    o+=`<polygon class="nb" points="${xx},${s.buy?ty-6:ty+24} ${xx-5},${s.buy?ty:ty+18} ${xx+5},${s.buy?ty:ty+18}" fill="${c}"/><rect class="nb" x="${xx-w/2}" y="${ty}" width="${w}" height="18" rx="3" fill="${c}"/><text class="nb" x="${xx}" y="${ty+13}" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">${t}</text>`});
+  return o}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bbr]');if(!b)return;S.bbr=S.bbr?0:1;if(S.bbr)delete S.hid.bbr;saveS();ver++;hdrSes();legRender()});
+
 try{window.TD={get cells(){return cells},get S(){return S},get DM(){return DM},get DR(){return DR},bump(){ver++}}}catch(e){}
 function legRender(){hdrSes();setTimeout(()=>cells.forEach(r=>{if(r.raw&&r.ohlc&&!r.hov)try{showOHLC(r,null)}catch(e){}}),0);const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
   el.innerHTML=`<button class="lgt" data-lt="1" title="Indicators ki list (on/off, hide, rang) — chhoti/badi">${S.legC?'▸ Indicators ('+it.length+')':'▾ Indicators chhupao'}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span><em class="lgv" data-lv="${k}"></em>${k==='combo'?'<button data-cbs title="Settings / values">⚙</button>':''}<button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
@@ -1414,7 +1437,7 @@ function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
   const I=S.ind;delete S.hid[k];
   if(/^ema\d$/.test(k))I.ema[+k[3]][0]=0;else if(k==='sma')I.sma[0]=0;else if(k==='vwap')I.vwap=0;else if(k==='bb')I.bb[0]=0;else if(k==='st')I.st[0]=0;else if(k==='osc')I.osc='none';
-  else if(k==='tl'||k==='tlsw'||k==='tlhz'){if(k==='tl')S.tl.on=0;else S.tl[k.slice(2)]=0;saveS();ver++;hdrSes();legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
+  else if(k==='bbr'){S.bbr=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tl'||k==='tlsw'||k==='tlhz'){if(k==='tl')S.tl.on=0;else S.tl[k.slice(2)]=0;saveS();ver++;hdrSes();legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
   saveS();cells.forEach(indApply);panel();obPanel();mpPanel();ver++;legRender()}
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{if(!tb.querySelector('[data-g]'))return;
