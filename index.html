@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -65,6 +65,8 @@ header h1 b{color:var(--acc)}
 body.noscroll{overflow:hidden}
 .ov text{paint-order:stroke;stroke:rgba(11,13,16,.55);stroke-width:2px;stroke-linejoin:round;font-weight:500;letter-spacing:.01em;fill-opacity:.88}
 .ov text.nb{stroke:none;font-weight:600;fill-opacity:1}
+#tv.otb .ov text:not(.nb){fill:var(--otc)!important;font-weight:700!important;fill-opacity:1!important;stroke:var(--ots)!important;stroke-width:2.5px!important}
+#tv.otb .ohlc,#tv.otb .ohlc .od,#tv.otb .lgi span{font-weight:700;color:var(--otc)}
 #tv.light .ov text{stroke:rgba(255,255,255,.6);stroke-width:1.5px;fill-opacity:.92}
 #tv.light .cell{background:#fff}
 .ov{position:absolute;top:0;left:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -1192,7 +1194,7 @@ const FFS=[["-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-
 const TZS=[['Asia/Kolkata','(UTC+5:30) Kolkata / IST'],['UTC','UTC'],['Europe/London','London'],['America/New_York','New York'],['America/Chicago','Chicago'],['Asia/Dubai','Dubai'],['Asia/Singapore','Singapore'],['Asia/Tokyo','Tokyo'],['Asia/Hong_Kong','Hong Kong'],['Australia/Sydney','Sydney'],['Europe/Berlin','Berlin']];
 const ST0={bgT:'solid',bg:'',bg2:'',txt:'',fs:12,ff:FFS[0][0],vg:1,vgC:'',hg:1,hgC:'',gs:0,chC:'#758696',chS:3,chW:1,chM:0,chL:1,
   body:1,bord:1,wick:1,bU:'',bD:'',wU:'',wD:'',pl:1,plC:'',plS:2,lv:1,prec:'auto',psM:0,inv:0,psB:1,psC:'',
-  ohlc:1,chg:1,vol:1,leg:1,sfs:12,tz:'Asia/Kolkata',h12:0,secs:0,df:'dmy',ro:5,wm:0,wmT:'',wmC:'',wmS:48,wmH:'center',wmV:'center'};
+  otx:'bold',ohlc:1,chg:1,vol:1,leg:1,sfs:12,tz:'Asia/Kolkata',h12:0,secs:0,df:'dmy',ro:5,wm:0,wmT:'',wmC:'',wmS:48,wmH:'center',wmV:'center'};
 const stG=k=>{const v=(S.st||{})[k];return v==null||v===''?ST0[k]:v};
 const thBg=()=>S.th==='light'?'#ffffff':'#0b0d10',thTx=()=>S.th==='light'?'#222222':'#c9ccd1',thGr=()=>S.th==='light'?'#eef0f3':'#181b20',thBd=()=>S.th==='light'?'#c9ccd1':'#262a31';
 function stDate(t,mode){ /* t = IST-shifted seconds → chosen time zone */
@@ -1223,7 +1225,8 @@ function seOpts(){
   const b=ccOpts(),T='rgba(0,0,0,0)';
   return{...b,upColor:+stG('body')?b.upColor:T,downColor:+stG('body')?b.downColor:T,borderVisible:!!+stG('bord')||!+stG('body')||b.borderVisible,
     borderUpColor:stG('bU')||b.borderUpColor,borderDownColor:stG('bD')||b.borderDownColor,wickVisible:!!+stG('wick'),wickUpColor:stG('wU')||b.wickUpColor,wickDownColor:stG('wD')||b.wickDownColor,...com}}
-function applySt(){const tv=$('tv');if(tv)tv.classList.toggle('light',S.th==='light');document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());cells.forEach(r=>{if(!r.ch)return;try{r.ch.applyOptions(chartOpts(r));r.se.applyOptions(seOpts())}catch(e){console.warn('st',e)}
+function otxApply(){const tv=$('tv');if(!tv)return;const on=(S.st&&S.st.otx)!=='color';tv.classList.toggle('otb',on);document.documentElement.style.setProperty('--otc',S.th==='light'?'#0d0f12':'#f4f5f6');document.documentElement.style.setProperty('--ots',S.th==='light'?'rgba(255,255,255,.85)':'rgba(0,0,0,.7)')}
+function applySt(){otxApply();const tv=$('tv');if(tv)tv.classList.toggle('light',S.th==='light');document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());cells.forEach(r=>{if(!r.ch)return;try{r.ch.applyOptions(chartOpts(r));r.se.applyOptions(seOpts())}catch(e){console.warn('st',e)}
     if(r.ohlc){r.ohlc.style.display=+stG('ohlc')?'':'none';r.ohlc.style.fontSize=stG('sfs')+'px';r.ohlc.classList.toggle('nochg',!+stG('chg'));r.ohlc.classList.toggle('novol',!+stG('vol'))}
     if(r.leg)r.leg.style.display=+stG('leg')?'':'none';if(r.svg)r.svg.style.fontFamily=stG('ff');r._bcK=null});
   document.documentElement.style.setProperty('--cff',stG('ff'));ver++;cells.forEach(r=>{if(r.cb)cbBarCol(r)})}
@@ -1253,7 +1256,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +H('Scale ka text')+C('txt','Text ka rang',thTx())+N('fs','Font size',9,20)+Sel('ff','Font style',FFS.map(([v,t])=>[v,t]))+B('psB','Scale border dikhao')+C('psC','Border ka rang',thBd()),
     cv:H('Jaldi chuno')+`<div class="cps"><button data-qbg="w"><i style="background:#fff;border:1px solid #888"></i><i style="background:#111"></i>White background + Black text</button><button data-qbg="b"><i style="background:#131722"></i><i style="background:#fff"></i>Black background + White text</button></div>`
       +H('Background')+Sel('bgT','Type',[['solid','Solid'],['grad','Gradient (upar → neeche)']])+C('bg','Background rang',thBg())+(stG('bgT')==='grad'?C('bg2','Neeche ka rang',thBg()):'')
-      +H('Text')+C('txt','Text ka rang (price, time, OHLC, labels)',thTx())+`<p class="hint">↺ dabane par text ka rang background ke hisaab se apne aap (white par kaala, black par safed).</p>`
+      +H('Text')+`<label class="sr"><span>Chart ke andar ke labels</span><select data-sk="otx"><option value="bold"${stG('otx')!=='color'?' selected':''}>Kaala/Safed + Bold (saaf)</option><option value="color"${stG('otx')==='color'?' selected':''}>Rangeen (purana)</option></select></label>`+C('txt','Text ka rang (price, time, OHLC, labels)',thTx())+`<p class="hint">↺ dabane par text ka rang background ke hisaab se apne aap (white par kaala, black par safed).</p>`
       +H('Grid lines')+B('vg','Vertical grid')+C('vgC','Vertical ka rang',thGr())+B('hg','Horizontal grid')+C('hgC','Horizontal ka rang',thGr())+Sel('gs','Grid style',LS)
       +H('Crosshair')+Sel('chM','Mode',[[0,'Normal'],[1,'Magnet (candle par chipke)'],[2,'Chhupa do']])+C('chC','Rang','#758696')+Sel('chS','Style',LS)+N('chW','Width',1,4)+B('chL','Axis par label'),
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
@@ -1379,7 +1382,7 @@ function lw(bd,tfc,rec,id){
   const ohlc=document.createElement('div');ohlc.className='ohlc';bd.appendChild(ohlc);rec.ohlc=ohlc;
   const leg=document.createElement('div');leg.className='leg';bd.appendChild(leg);if(vs)try{vs.applyOptions({visible:!S.hid.vol})}catch(e){}
   Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});
-  ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());
+  ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');otxApply();document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());
   tb.classList.toggle('mini',!!S.tbH);
   tb.onclick=e=>{if(e.target.closest('[data-tbx]')){S.tbH=S.tbH?0:1;saveS();document.querySelectorAll('.tb').forEach(t=>{t.innerHTML=tbHTML();t.classList.toggle('mini',!!S.tbH)});if(!S.tbH)tools();return}
     const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
