@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v6.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -95,8 +95,8 @@ body.noscroll{overflow:hidden}
 .fd summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .fb{padding:4px 8px 14px}
 .ohlc{position:absolute;left:44px;top:4px;z-index:6;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#8b919a;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 120px)}
-.ohlc b{margin-left:3px;font-weight:700;color:#e9eaec}.ohlc .od{color:#c9ccd1}
-#tv.light .ohlc b{color:#111}
+.ohlc b{margin-left:3px;font-weight:700;color:#e9eaec}.ohlc .od{color:var(--ctx,#c9ccd1);font-weight:600}
+#tv.light .ohlc b{color:#111}#tv.light .ohlc .od,#tv.light .ohlc{color:var(--ctx,#131722)}
 .ohlc{color:var(--ctx,#8b919a)}.ohlc .od{opacity:.75}#tv .lgi span{color:var(--ctx,#e9eaec)}#tv.light .lgi.off span{opacity:.6}
 #tv.light .lgi{background:rgba(255,255,255,.88);border:1px solid #e0e3eb}#tv.light .lgi button{color:#131722}#tv.light .leg .lgt{background:rgba(255,255,255,.9);color:#131722;border-color:#e0e3eb}
 #tv.light .ohlc{text-shadow:none}#tv.light .ov text.nb{stroke:none}#tv.light .cell .hd{background:#f8f9fb;color:#555}#tv.light .cell .hd b{color:#131722}#tv.light .cell .hd .cd{color:#a66f00}#tv.light .cell{border-color:#d1d4dc}#tv.light .tb button{background:rgba(255,255,255,.95);color:#131722;border-color:#d1d4dc}#tv.light .tb button.on{background:var(--acc);color:#fff}
@@ -453,20 +453,20 @@ const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const isDelta=s=>/^DELTA:/.test(s||cur);
 const dSym=()=>cur.split(':')[1].replace(/\.P$/,'');
 const DSEC={'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'1d':86400,'1w':604800};
-async function deltaKl(iv,lim){
-  if(iv==='1M'){const d=await deltaKl('1d',Math.min(2000,lim*31+5)),o=[];d.forEach(b=>{const t=bkt('1M',b.time),l=o[o.length-1];if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else o.push({...b,time:t})});return o.slice(-lim)}
-  const sec=DSEC[iv]||900,end=Math.floor(Date.now()/1000)+sec,n=Math.min(lim,2000),start=end-sec*(n+1);
+async function deltaKl(iv,lim,endT){
+  if(iv==='1M'){const d=await deltaKl('1d',Math.min(2000,lim*31+5),endT),o=[];d.forEach(b=>{const t=bkt('1M',b.time),l=o[o.length-1];if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else o.push({...b,time:t})});return o.slice(-lim)}
+  const sec=DSEC[iv]||900,end=endT?endT-19800-1:Math.floor(Date.now()/1000)+sec,n=Math.min(lim,2000),start=end-sec*(n+1);
   const r=await fetch('https://api.india.delta.exchange/v2/history/candles?resolution='+iv+'&symbol='+encodeURIComponent(dSym())+'&start='+start+'&end='+end);if(!r.ok)throw new Error('delta');
   const j=await r.json(),k=S.vu==='btc'?0.001:1;return(j.result||[]).filter(c=>+c.time<=Date.now()/1000+1).map(c=>({time:+c.time+19800,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:(+c.volume||0)*k})).sort((a,b)=>a.time-b.time);
 }
 const vUnit=()=>isDelta()?(S.vu==='btc'?'BTC':'contracts'):(mpCur()||'');
-async function kl(sym,iv,lim){
-  if(isDelta())return deltaKl(iv,lim);
-  for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/klines?symbol='+encodeURIComponent(sym)+'&interval='+iv+'&limit='+lim);
+async function kl(sym,iv,lim,endT){
+  if(isDelta())return deltaKl(iv,lim,endT);
+  for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/klines?symbol='+encodeURIComponent(sym)+'&interval='+iv+'&limit='+Math.min(1000,lim)+(endT?'&endTime='+((endT-19800)*1000-1):''));
     if(r.ok)return(await r.json()).map(k=>({time:k[0]/1000+19800,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}))}catch(e){}}
   throw new Error('no data');
 }
-async function bars(sym,c,lim){const r=tfRow(c),d=await kl(sym,r[2],r[3]>1?1000:lim);if(r[3]===1)return d;
+async function bars(sym,c,lim,endT){const r=tfRow(c),d=await kl(sym,r[2],r[3]>1?1000:lim,endT);if(r[3]===1)return d;
   const o=[];o.base=d;for(const b of d){const t=bkt(c,b.time),l=o[o.length-1];
     if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume=(l.volume||0)+(b.volume||0)}else o.push({...b,time:t})}o.base=d;return o}
 function toHA(d){const o=[];d.forEach((c,i)=>{const cl=(c.open+c.high+c.low+c.close)/4,op=i?(o[i-1].open+o[i-1].close)/2:(c.open+c.close)/2;
@@ -729,10 +729,10 @@ function vpSVG(r,p,xa,xb,wmax,right,lite,tag,lc){
   /* right=true: bars grow leftward from xb; else grow rightward from xa */
   const y=v=>r.se.priceToCoordinate(v);let o='';
   for(let i=0;i<p.rows;i++){const y1=y(p.lo+(i+1)*p.st),y2=y(p.lo+i*p.st);if(y1==null||y2==null)continue;const h=Math.max(1,Math.abs(y2-y1)-1),top=Math.min(y1,y2)+.5;
-    const iv=i>=p.val&&i<=p.vah,wu=p.up[i]/p.mx*wmax,wd=p.dn[i]/p.mx*wmax,a=iv?.2:.09;
+    const iv=i>=p.val&&i<=p.vah,wu=p.up[i]/p.mx*wmax,wd=p.dn[i]/p.mx*wmax,a=S.th==='light'?(iv?.45:.22):(iv?.38:.18);
     if(right)o+=`<rect x="${xb-wu-wd}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/><rect x="${xb-wu}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/>`;
     else o+=`<rect x="${xa}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/><rect x="${xa+wu}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/>`;
-    if(!lite&&(h>=9||i===p.poc)&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
+    if(!lite&&(h>=9||i===p.poc)&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':S.th==='light'?'#333':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
   {const yt=y(p.hi);if(yt!=null){const T0=p.tot.reduce((a,b)=>a+b,0),U=p.up.reduce((a,b)=>a+b,0),bu=Math.round(U/T0*100);
     o+=T(right?xb-4:xa+2,Math.max(12,yt-6),(lite?lite+' · ':tag?tag+' · ':'')+'Vol '+fv(T0)+' '+vUnit()+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
   const ln=(v,c,t,dash)=>{const yy=y(v);if(yy==null)return'';return L({x:xa,y:yy},{x:xb,y:yy},c,1.3,dash)+T(right?Math.max(xa,0)+46:xb-4,yy-3,t+' '+pf(v),c,right?'start':'end')};
@@ -1412,7 +1412,7 @@ function lw(bd,tfc,rec,id){
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?hexA(ccU(),.5):hexA(ccD(true),.5)}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
   const full=()=>{const first=!rec.loop;const d=rec.raw;rec._bcK=null;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);showOHLC(rec,null);if(first&&rec.keepRng){try{ch.timeScale().setVisibleLogicalRange(rec.keepRng)}catch(e){}rec.keepRng=null}if(!rec.loop){rec.loop=1;loop()}ver++};rec.full=full;
-  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,500);if(id!==run)return;rec.raw=d;
+  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,1000);if(id!==run)return;const old=rec.raw&&rec.raw.length&&d.length&&rec.raw[0].time<d[0].time?rec.raw.filter(b=>b.time<d[0].time):[];rec.raw=old.length?old.concat(d):d;
       if(TR[3]>1){rec.bm=new Map();(d.base||[]).slice(-TR[3]*2).forEach(x=>rec.bm.set(x.time,{...x}))}full()}
     catch(e){if(id!==run||rec.raw)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
   /* live tick: Binance websocket */
@@ -1431,6 +1431,13 @@ function lw(bd,tfc,rec,id){
       ws.onmessage=e=>{ok=true;try{const m=JSON.parse(e.data);if(m.k)onK(m.k)}catch(x){}};
       ws.onclose=()=>{if(id===run&&rec.ch)setTimeout(()=>wsOpen(ok?h:h+1),3000)};}catch(e){}};
   if(isDelta()){const pl=async()=>{if(id!==run||!rec.ch||!rec.raw)return;try{const d=await deltaKl(TR[2],3);if(id!==run)return;d.forEach(b=>onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}))}catch(e){}};timers.push(setInterval(pl,2500))}else wsOpen();
+  /* purana chart: left scroll karne par aur purani candles laao */
+  const loadOld=async()=>{if(rec.oldBusy||rec.oldEnd||!rec.raw||!rec.raw.length||rec.raw.length>30000)return;rec.oldBusy=1;rec.msg.textContent='⏳ Purani candles load ho rahi hain…';
+    try{const t0=rec.raw[0].time;let d=await bars(binSym(cur),tfc,1000,t0);if(id!==run)return;d=d.filter(b=>b.time<t0);if(TR[3]>1&&d.length>1)d=d.slice(1);
+      if(!d.length){rec.oldEnd=1;rec.msg.textContent='Isse purana data nahi hai';setTimeout(()=>{if(rec.msg)rec.msg.textContent=''},2500);return}
+      const ts=ch.timeScale(),lr=ts.getVisibleLogicalRange();rec.raw=d.concat(rec.raw);full();if(lr)ts.setVisibleLogicalRange({from:lr.from+d.length,to:lr.to+d.length});rec.msg.textContent=''}
+    catch(e){rec.msg.textContent=''}finally{setTimeout(()=>{rec.oldBusy=0},400)}};
+  ch.timeScale().subscribeVisibleLogicalRangeChange(lr=>{if(lr&&lr.from<15&&rec.raw&&rec.loop)loadOld()});
   upd();timers.push(setInterval(upd,30000));tools();
 }
 function findOB(d,L=3){
