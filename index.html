@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1270,7 +1270,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     dz:H('Supply / Demand Zones')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-dzk="on"${S.dz.on?' checked':''}></label>`
       +H('Kis timeframe ke zone')+`<div class="cps">${[['5','5m'],['15','15m'],['30','30m'],['60','1H'],['240','4H'],['D','1D']].map(([v,t])=>`<label class="sr"><span>${t}</span><input type="checkbox" data-dztf="${v}"${S.dz.tfs.includes(v)?' checked':''}></label>`).join('')}</div>`
       +H('Pattern')+[['rbr','RBR (Rally-Base-Rally) · Demand'],['dbr','DBR (Drop-Base-Rally) · Demand'],['rbd','RBD (Rally-Base-Drop) · Supply'],['dbd','DBD (Drop-Base-Drop) · Supply'],['swing','SWING (bada swing high/low)']].map(([k,t])=>`<label class="sr"><span>${t}</span><input type="checkbox" data-dzk="${k}"${S.dz[k]?' checked':''}></label>`).join('')
-      +H('Dikhawat')+`<label class="sr"><span>TRADED (test ho chuke) zone bhi dikhao (halke, dotted)</span><input type="checkbox" data-dzk="traded"${S.dz.traded?' checked':''}></label>`
+      +H('Dikhawat')+`<label class="sr"><span>TRADED (test ho chuke) zone bhi dikhao — band = test hote hi hat jaye, agla fresh zone aaye</span><input type="checkbox" data-dzk="traded"${S.dz.traded?' checked':''}></label>`
       +`<label class="sr"><span>Har TF mein price ke paas kitne zone (har taraf)</span><select data-dzk="max">${[2,3,5,8].map(v=>`<option value="${v}"${+S.dz.max===v?' selected':''}>${v}</option>`).join('')}</select></label>`
       +`<p class="hint">Fresh zone = gehra rang + solid border, right tak. TRADED = price ek baar wapas aa chuka (halka, dotted, wahin tak). Zone ke paar close hote hi zone hat jaata hai. BTC ke liye Delta BTC Perp, Gold ke liye "Delta Gold" (XAUT) button se chart kholiye.</p>`,
     tl:H('Auto Trend Channel')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tlk="on"${S.tl.on?' checked':''}></label>`
@@ -1448,7 +1448,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bbr]');if(!b)return;S.bbr=S.bbr?0:1;if(S.bbr)delete S.hid.bbr;saveS();ver++;hdrSes();legRender()});
 
 /* ════════ Supply / Demand Zones (VKS D/S jaisa: RBR, DBR, RBD, DBD, SWING · fresh / TRADED) ════════ */
-if(!S.dz)S.dz={on:1,tfs:['15','60'],traded:1,max:5,rbr:1,dbr:1,rbd:1,dbd:1,swing:1};
+if(!S.dz)S.dz={on:1,tfs:['15','60'],traded:0,max:5,rbr:1,dbr:1,rbd:1,dbd:1,swing:1};if(!S.dz2){S.dz.traded=0;S.dz2=1}
 const DZ={};
 function dzFind(d,tf){const n=d.length;if(n<30)return[];const atr=cbA.atr(d,14),out=[];
   const rng=b=>b.high-b.low,body=b=>Math.abs(b.close-b.open),up=b=>b.close>b.open;
@@ -1467,7 +1467,7 @@ function dzFind(d,tf){const n=d.length;if(n<30)return[];const atr=cbA.atr(d,14),
   /* status: TRADED (price wapas zone mein aaya), broken (zone ke paar close) = hata do */
   const live=[];out.forEach(z=>{let tr=null,br=false;for(let k=z.ie+2;k<n;k++){const b=d[k];
       if(z.sup){if(b.close>z.top){br=true;break}if(tr==null&&b.high>=z.bot)tr=b.time}else{if(b.close<z.bot){br=true;break}if(tr==null&&b.low<=z.top)tr=b.time}}
-    if(!br)live.push({...z,tr})});
+    if(!br&&(S.dz.traded||tr==null))live.push({...z,tr})});
   /* overlap wale ek hi type ke zone: naya rakho */
   const keep=[];live.sort((a,b)=>b.t-a.t).forEach(z=>{if(!keep.some(q=>q.sup===z.sup&&Math.min(q.top,z.top)-Math.max(q.bot,z.bot)>.6*Math.min(q.top-q.bot,z.top-z.bot)))keep.push(z)});
   const last=d[n-1].close,mx=+S.dz.max||5,sup=keep.filter(z=>z.sup&&z.bot>=last*.9).sort((a,b)=>a.bot-b.bot),dem=keep.filter(z=>!z.sup&&z.top<=last*1.1).sort((a,b)=>b.top-a.top);
