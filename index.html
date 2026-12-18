@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -63,9 +63,9 @@ header h1 b{color:var(--acc)}
 .cell.max{position:fixed;inset:0;z-index:50;height:100dvh!important;border-radius:0}
 .cell .hd button{min-height:30px;padding:2px 10px;font-size:13px}
 body.noscroll{overflow:hidden}
-.ov text{paint-order:stroke;stroke:#0b0d10;stroke-width:3.5px;stroke-linejoin:round;font-weight:700;letter-spacing:.01em}
-.ov text.nb{stroke:none}
-#tv.light .ov text{stroke:#ffffff}
+.ov text{paint-order:stroke;stroke:rgba(11,13,16,.55);stroke-width:2px;stroke-linejoin:round;font-weight:500;letter-spacing:.01em;fill-opacity:.88}
+.ov text.nb{stroke:none;font-weight:600;fill-opacity:1}
+#tv.light .ov text{stroke:rgba(255,255,255,.6);stroke-width:1.5px;fill-opacity:.92}
 #tv.light .cell{background:#fff}
 .ov{position:absolute;top:0;left:0;pointer-events:none;z-index:2;overflow:hidden}
 .inote{position:absolute;left:8px;right:8px;top:8px;z-index:3;background:rgba(255,159,67,.95);color:#111;font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px}
@@ -753,9 +753,17 @@ function paint(r){
   if(r.oshEl&&(r._ohW!==W||r._ohH!==H)){r._ohW=W;r._ohH=H;oscHandle(r)}
   const lr=r.ch.timeScale().getVisibleLogicalRange(),sig=[lr&&lr.from,lr&&lr.to,y(r.data[r.data.length-1].close),W,H,ver,Math.floor(Date.now()/1000)].join();
   if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H)+calSVG(r,R,H);
-  if(!S.hid.ob)S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
-    const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c);
-    o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${Math.max(1,Math.abs(c-a))}" fill="rgba(${col},.12)" stroke="rgba(${col},.55)"/><text x="${R-4}" y="${top+11}" text-anchor="end" fill="rgb(${col})" font-size="12">${b.dir>0?'Bull':'Bear'} OB ${tfLbl(tf)}${b.tests?` (${b.tests} test)`:' ⭐ fresh'}</text>`}));
+  if(!S.hid.ob&&r.data&&r.data.length){ /* sab TF ke OB: overlap wale ek saath, sirf price ke paas wale */
+    const lc=r.data[r.data.length-1].close,TFO=['1','3','5','15','30','60','120','240','D','W'],Z=[];
+    S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>Z.push({...b,tfs:[tf],rk:TFO.indexOf(tf)})));
+    const M=[];Z.sort((p,q)=>q.rk-p.rk).forEach(z=>{const m=M.find(q=>q.dir===z.dir&&Math.min(q.top,z.top)-Math.max(q.bot,z.bot)>.5*Math.min(q.top-q.bot,z.top-z.bot));
+      if(m){m.tfs.push(z.tfs[0]);m.t=Math.min(m.t,z.t);m.tests=Math.max(m.tests||0,z.tests||0)}else M.push({...z})});
+    const mx=S.obN||3,bull=M.filter(z=>z.dir>0&&z.bot<=lc).sort((p,q)=>q.top-p.top).slice(0,mx),bear=M.filter(z=>z.dir<0&&z.top>=lc).sort((p,q)=>p.bot-q.bot).slice(0,mx);
+    [...bull,...bear].forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
+      const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c),hh=Math.max(1,Math.abs(c-a)),str=Math.min(.16,.06+.02*b.tfs.length);
+      const lb=(b.dir>0?'Bull':'Bear')+' OB '+b.tfs.map(tfLbl).join('·')+(b.tests?' ('+b.tests+' test)':'');
+      o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${hh}" fill="rgba(${col},${str})"/><line x1="${x1}" y1="${top}" x2="${R}" y2="${top}" stroke="rgba(${col},.45)"/><line x1="${x1}" y1="${top+hh}" x2="${R}" y2="${top+hh}" stroke="rgba(${col},.45)"/>`
+        +(hh>=11?`<text x="${x1+4}" y="${top+Math.min(hh-2,11)}" fill="rgb(${col})" font-size="10.5">${lb}</text>`:`<text x="${x1+4}" y="${b.dir>0?top+hh+11:top-3}" fill="rgb(${col})" font-size="10.5">${lb}</text>`)})}
   if(S.vp.on&&!S.hid.vp&&r.raw&&r.raw.length){const raw=r.raw,n=raw.length;let B;
     const DD=DAYV.length?DAYV:raw;
     if(S.vp.mode==='day'){const ds=dayK(DD[DD.length-1].time);B=DD.filter(b=>b.time>=ds)}
@@ -1458,6 +1466,7 @@ function findOB(d,L=3){
     b.tests=n;return !(mxT>0&&n>=mxT)});
   return[...live.filter(b=>b.dir>0).slice(-2),...live.filter(b=>b.dir<0).slice(-2)];
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-obn]');if(!b)return;S.obN=+b.dataset.obn;saveS();obPanel();ver++});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-obt]');if(!b)return;S.obT=+b.dataset.obt;saveS();obLoad(run)});
 async function obLoad(id){
   const s=binSym(cur);
@@ -1466,6 +1475,7 @@ async function obLoad(id){
 }
 function obPanel(){fsum();
   $('sOb').innerHTML=OBTF.map(tf=>{const n=OB[tf];return`<label><input type="checkbox" data-o="${tf}"${S.ob.includes(tf)?' checked':''}><i style="background:${S.ob.includes(tf)?'#16c784':'#3a3f47'}"></i>Order Block ${tfLbl(tf)}<span class="v">${n?n.length+' zone':''}</span></label>`}).join('')
+    +`<p class="sl" style="margin-top:10px">Price ke paas har taraf kitne OB</p><div class="seg">${[1,2,3,5].map(v=>`<button data-obn="${v}" class="${(S.obN||3)===v?'on':''}">${v}</button>`).join('')}</div>`
     +`<p class="sl" style="margin-top:10px">Kitni baar test hone par hatao</p><div class="seg" id="obTs">${[[1,'1 test'],[2,'2 test'],[3,'3 test'],[0,'Kabhi nahi']].map(([v,t])=>`<button data-obt="${v}" class="${(S.obT==null?2:+S.obT)===v?'on':''}">${t}</button>`).join('')}</div>`
     +`<p class="hint">Test = price bahar se aakar zone ko chhue. Zone ke andar close toot jaye to OB waise hi hat jata hai.</p>`;
 }
