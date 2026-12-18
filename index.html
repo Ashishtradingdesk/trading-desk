@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.0</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -129,6 +129,7 @@ body.noscroll{overflow:hidden}
 #stDlg .cbh,#cbDlg .cbh{cursor:move;user-select:none}#stDlg.dragging,#cbDlg.dragging{opacity:.92;box-shadow:0 16px 60px rgba(0,0,0,.75)}
 .mpup{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;font-size:11px;color:var(--mut)}.mpup button{min-height:26px;height:26px;padding:0 8px;font-size:11px}
 .hses select{min-height:26px;height:26px;font-size:11px;padding:0 4px;flex:none;max-width:150px}
+.mpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px;margin:6px 0}.mpl button{flex-direction:column;align-items:flex-start;min-height:40px;height:auto;padding:4px 6px;gap:0}.mpl button small{font-size:10px;color:var(--mut)}.mpl button.on{border-color:#ffd166;background:#2a2410}
 .stbtn{width:100%;margin-bottom:8px;background:#1d2633;border-color:var(--acc);font-weight:700}
 #stDlg{position:fixed;z-index:61;top:50%;left:50%;transform:translate(-50%,-50%);width:min(640px,96vw);height:min(560px,90vh);display:flex;flex-direction:column;background:#1e222d;border:1px solid #363a45;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.6);color:#d1d4dc;font-size:13px}
 #stDlg .cbh{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid #2a2e39}#stDlg .cbh b{flex:1;font-size:15px}#stDlg .cbh select{min-height:30px;height:30px;font-size:12px}#stDlg .cbh button{min-height:30px;height:30px;padding:0 10px}
@@ -732,13 +733,13 @@ function vpSVG(r,p,xa,xb,wmax,right,lite,tag,lc){
     const iv=i>=p.val&&i<=p.vah,wu=p.up[i]/p.mx*wmax,wd=p.dn[i]/p.mx*wmax,a=S.th==='light'?(iv?.45:.22):(iv?.38:.18);
     if(right)o+=`<rect x="${xb-wu-wd}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/><rect x="${xb-wu}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/>`;
     else o+=`<rect x="${xa}" y="${top}" width="${wu}" height="${h}" fill="rgba(22,199,132,${a})"/><rect x="${xa+wu}" y="${top}" width="${wd}" height="${h}" fill="rgba(234,57,67,${a})"/>`;
-    if(!lite&&(h>=9||i===p.poc)&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':S.th==='light'?'#333':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
+    if((h>=9||i===p.poc)&&p.tot[i]>0)o+=`<text x="${right?xb-wu-wd-3:xa+wu+wd+3}" y="${top+h/2+3.5}" fill="${i===p.poc?'#ff4f00':S.th==='light'?'#333':'#c9ccd1'}" font-size="${Math.min(11,Math.max(9,h-2))}" text-anchor="${right?'end':'start'}" font-weight="${i===p.poc?700:400}">${fv(p.tot[i])}</text>`}
   {const yt=y(p.hi);if(yt!=null){const T0=p.tot.reduce((a,b)=>a+b,0),U=p.up.reduce((a,b)=>a+b,0),bu=Math.round(U/T0*100);
     o+=T(right?xb-4:xa+2,Math.max(12,yt-6),(lite?lite+' · ':tag?tag+' · ':'')+'Vol '+fv(T0)+' '+vUnit()+' · Buy '+bu+'% / Sell '+(100-bu)+'% · POC '+fv(p.tot[p.poc]),'#e9eaec',right?'end':'start')}}
   const ln=(v,c,t,dash)=>{const yy=y(v);if(yy==null)return'';return L({x:xa,y:yy},{x:xb,y:yy},c,1.3,dash)+T(right?Math.max(xa,0)+46:xb-4,yy-3,t+' '+pf(v),c,right?'start':'end')};
   if(lite){const pv=p.lo+(p.poc+.5)*p.st,yy=y(pv),vh=p.lo+(p.vah+1)*p.st,vl=p.lo+p.val*p.st,y1=y(vh),y2=y(vl);
     if(y1!=null&&y2!=null)o+=`<rect x="${xa}" y="${Math.min(y1,y2)}" width="${Math.max(1,xb-xa)}" height="${Math.abs(y2-y1)}" fill="${hexA(lc||'#c08bff',.05)}"/>`+L({x:xa,y:y1},{x:xb,y:y1},lc||'#c08bff',1,'4 3')+L({x:xa,y:y2},{x:xb,y:y2},lc||'#c08bff',1,'4 3')
-      +T(xb-4,y1-3,'VAH '+pf(vh),lc||'#c08bff','end')+T(xb-4,y2+11,'VAL '+pf(vl),lc||'#c08bff','end');
+      +T(xa+3,y1-3,'VAH '+pf(vh),lc||'#c08bff','start')+T(xa+3,y2+11,'VAL '+pf(vl),lc||'#c08bff','start');
     if(yy!=null)o+=L({x:xa,y:yy},{x:xb,y:yy},'#ff4f00',1.6)+T(xa+3,yy-3,'POC '+pf(pv)+' · '+fv(p.tot[p.poc]),'#ff4f00')}
   else o+=ln(p.lo+(p.poc+.5)*p.st,'#ff4f00','POC','')+ln(p.lo+(p.vah+1)*p.st,'#c08bff','VAH','4 3')+ln(p.lo+p.val*p.st,'#c08bff','VAL','4 3');
   return o;
@@ -762,11 +763,11 @@ function paint(r){
     else if(S.vp.mode==='sess'){B=null;const g={};DD.forEach(b=>{const k=dayK(b.time);(g[k]=g[k]||[]).push(b)});
       Object.keys(g).map(Number).sort((a,b)=>a-b).forEach(k=>{const xa=t2x(r,k),xe=t2x(r,k+86400);if(xa==null||xe==null||xe<0||xa>R)return;
         const p=vprof(g[k],S.vp.rows);if(!p)return;const x1=Math.max(0,xa),x2=Math.min(R,xe);
-        o+=`<line x1="${xa}" y1="0" x2="${xa}" y2="${H}" stroke="#2a2f37" stroke-dasharray="2 4"/>`+vpSVG(r,p,x1,x2,(x2-x1)*.6,false,new Date((k-19800)*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))})}
+        o+=`<line x1="${xa}" y1="0" x2="${xa}" y2="${H}" stroke="#2a2f37" stroke-dasharray="2 4"/>`+vpSVG(r,p,x1,x2,Math.min(220,(x2-x1)*.45),true,new Date((k-19800)*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))})}
     else if(S.vp.mode==='tsess'){B=null;const t0=DD[0].time,t1=DD[DD.length-1].time;
       for(let day=Math.floor((t0-19800)/86400)*86400-86400;day<=t1-19800;day+=86400)SES.forEach(([k,name,,,,c])=>{if(!S.ses[k])return;const [a,b]=sesWin(k,day);if(b<t0||a>t1)return;
         const G=DD.filter(x=>x.time>=a&&x.time<b);if(G.length<3)return;const xa=t2x(r,a),xe=t2x(r,Math.min(b,raw[n-1].time+r.sec));if(xa==null||xe==null||xe<0||xa>R)return;
-        const p=vprof(G,S.vp.rows);if(!p)return;const x1=Math.max(0,xa),x2=Math.min(R,xe);o+=vpSVG(r,p,x1,x2,(x2-x1)*.45,false,name.replace(/ \(.*\)/,''),null,c)})}
+        const p=vprof(G,S.vp.rows);if(!p)return;const x1=Math.max(0,xa),x2=Math.min(R,xe);o+=vpSVG(r,p,x1,x2,Math.min(180,(x2-x1)*.4),true,name.replace(/ \(.*\)/,''),null,c)})}
     else if(S.vp.mode==='n100')B=raw.slice(-100);
     else{let f=Math.max(0,Math.floor(lr?lr.from:0)),t=Math.min(n-1,Math.ceil(lr?lr.to:n-1));if(t-f<5){t=Math.min(n-1,Math.max(t,5));f=Math.max(0,t-100)}B=raw.slice(f,t+1)}
     const p=B&&vprof(B,S.vp.rows);if(p){const xs=Math.max(0,t2x(r,B[0].time)??0);o+=vpSVG(r,p,xs,R,R*.25,true,'',{vis:'Visible',day:'Aaj ka din',pday:'Kal ka din',n100:'Last 100'}[S.vp.mode])}}
@@ -1289,7 +1290,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg
 
 /* ════════ Auto Trend Channel (2-3 swing) ════════ */
 if(!S.tl)S.tl={on:1};
-const TL0={len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',ext:20,fill:1,dots:1};
+const TL0={len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',ext:20,fill:1,dots:0};
 const tlG=k=>{const v=S.tl[k];return v==null||v===''?TL0[k]:v};
 function tlCalc(B){
   const n=B.length,L=+tlG('len'),mx=Math.max(2,Math.min(3,+tlG('max')));if(n<L*4+10)return null;
@@ -1514,13 +1515,15 @@ async function mpLoad(id){
   mpPanel();drawLv();
 }
 const oiF=v=>{const u=S.oiu||'usd';if(u==='usd'&&MP.sp)return'$'+fv(v*MP.sp);if(u==='cont'&&mpCur()==='BTC')return fv(v*1000)+' cont';return fv(v)+' '+(mpCur()||'')};
-function mpExp(){const e=S.mp.exp;if(e&&MP.by[e])return e;if(e==='month'){const l=MP.list,n=new Date();const m=l.filter(x=>{const d=new Date(MP.at[x]||0);return d.getUTCMonth()===n.getUTCMonth()&&d.getUTCFullYear()===n.getUTCFullYear()});return m[m.length-1]||l[0]}return MP.list[0]}
+function mpExp(){const e=S.mp.exp;if(e&&MP.by[e])return e;if(e==='next')return MP.list[1]||MP.list[0];if(e==='month'){const l=MP.list,n=new Date();const m=l.filter(x=>{const d=new Date(MP.at[x]||0);return d.getUTCMonth()===n.getUTCMonth()&&d.getUTCFullYear()===n.getUTCFullYear()});return m[m.length-1]||l[0]}return MP.list[0]}
 function mpPanel(){
   const el=$('sMp');if(!el)return;const c=mpCur();
   if(!c){el.innerHTML='<p class="hint">Auto Max Pain abhi sirf BTC / ETH par (Delta Exchange India ya Deribit ke options data se). NIFTY/BANKNIFTY ka option data NSE browser ko seedha nahi deta.</p>';return}
   const e=mpExp(),v=e&&MP.by[e];
   el.innerHTML=`<div class="seg" id="mpSrc">${[['delta','Delta Exchange India'],['deribit','Deribit']].map(([v,t])=>`<button data-v="${v}" class="${(S.mp.src||'delta')===v?'on':''}">${t}</button>`).join('')}</div><div class="lv"><label><input type="checkbox" id="mpOn"${S.mp.on?' checked':''}><i style="background:#ffd166"></i>Max Pain line<span class="v">${v?pf(v.mp):'—'}</span></label></div>`
-    +`<label style="margin-top:8px">Expiry<select id="mpExp"><option value="">Sabse paas wali (nearest)</option><option value="month"${S.mp.exp==='month'?' selected':''}>Is mahine ki monthly</option>${MP.list.slice(0,14).map(x=>`<option value="${esc(x)}"${S.mp.exp===x?' selected':''}>${esc(x)} · ${pf(MP.by[x].mp)}</option>`).join('')}</select></label>`
+    +`<div class="mpl">${MP.list.slice(0,5).map(x=>`<button data-mpx="${esc(x)}" class="${mpExp()===x?'on':''}"><small>${esc(x)}</small><b>${pf(MP.by[x].mp)}</b></button>`).join('')}</div>`
+    +`<label class="chk"><input type="checkbox" id="mpTwo"${S.mp.two!==0?' checked':''}> Agli expiry ki line bhi chart par (dotted)</label>`
+    +`<label style="margin-top:8px">Expiry<select id="mpExp"><option value="">Sabse paas wali (nearest)</option><option value="next"${S.mp.exp==='next'?' selected':''}>Doosri (agli) expiry</option><option value="month"${S.mp.exp==='month'?' selected':''}>Is mahine ki monthly</option>${MP.list.slice(0,14).map(x=>`<option value="${esc(x)}"${S.mp.exp===x?' selected':''}>${esc(x)} · ${pf(MP.by[x].mp)}</option>`).join('')}</select></label>`
     +`<div class="mpup"><span>Expiry <b>${esc(e||'—')}</b> · update ${MP.t?new Date(MP.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'—'} · har 1 min</span><button id="mpRf" title="Abhi Delta se naya data lao">⟳ Abhi update</button></div>`
     +(MP.chg&&Date.now()-MP.chg.t<3600e3?`<p class="hint" style="color:#ffd166">Max Pain badla: ${pf(MP.chg.from)} → <b>${pf(MP.chg.to)}</b> (${new Date(MP.chg.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})})</p>`:'')
     +(v?`<div class="oib"><div><span>Max Pain ${pf(v.mp)} strike par</span><b class="dn">Call ${oiF(v.cmp)}</b> / <b class="up">Put ${oiF(v.pmp)}</b></div>
@@ -1538,11 +1541,14 @@ function mpPanel(){
   $('mpOn').onchange=x=>{S.mp.on=x.target.checked?1:0;saveS();drawLv();fsum()};
   $('mpExp').onchange=x=>{S.mp.exp=x.target.value;saveS();mpPanel();drawLv()};
   if($('mpRf'))$('mpRf').onclick=()=>{$('mpRf').textContent='…';mpLoad(run)};
+  el.querySelectorAll('[data-mpx]').forEach(b=>b.onclick=()=>{S.mp.exp=b.dataset.mpx;saveS();mpPanel();drawLv();ver++});
+  if($('mpTwo'))$('mpTwo').onchange=x=>{S.mp.two=x.target.checked?1:0;saveS();drawLv()};
 }
 function drawLv(){
   cells.forEach(r=>{if(!r.ch)return;r.lines.forEach(l=>r.se.removePriceLine(l));r.lines=[];if(S.hid.lv)return;
     r.lines=LV.filter(([k])=>S.lv.includes(k)&&LVL[k]!=null).map(([k,,c])=>r.se.createPriceLine({price:LVL[k],color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:k}));
     const e=mpExp();if(S.mp.on&&e&&MP.by[e])r.lines.push(r.se.createPriceLine({price:MP.by[e].mp,color:S.th==='light'?'#a66f00':'#ffd166',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Max Pain '+e+' ('+((S.mp.src||'delta')==='delta'?'Delta':'Deribit')+')'}));
+    if(S.mp.on&&S.mp.two!==0&&e){const i2=MP.list.indexOf(e),e2=MP.list[i2+1];if(e2&&MP.by[e2]&&MP.by[e2].mp!==MP.by[e].mp)r.lines.push(r.se.createPriceLine({price:MP.by[e2].mp,color:S.th==='light'?'#a66f00':'#ffd166',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'MP '+e2}))}
     if(S.mp.walls&&e&&MP.by[e]){const v=MP.by[e];r.lines.push(r.se.createPriceLine({price:v.cw,color:'#ea3943',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Call wall '+oiF(v.cwo)}),r.se.createPriceLine({price:v.pw,color:'#16c784',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Put wall '+oiF(v.pwo)}))}});
 }
 let VIEW={sym:null,max:-1,rng:[]};
