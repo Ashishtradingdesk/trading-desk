@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -216,6 +216,7 @@ body.noscroll{overflow:hidden}
 #wl.editing .wr{grid-template-columns:minmax(0,1fr) auto;cursor:default}
 #wlEd.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .tb{position:absolute;left:6px;top:6px;z-index:4;display:grid;gap:3px}
+.tb .tbx{min-height:18px;height:18px;font-size:12px;line-height:1;opacity:.7}.tb .tbx:hover{opacity:1}.tb.mini .tbx{height:28px;min-height:28px;font-size:14px;opacity:.85}
 .tb button{width:30px;height:28px;min-height:28px;padding:0;font-size:13px;background:rgba(23,26,31,.94);border-radius:6px}
 .tb button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .tb .sep{height:4px}
@@ -797,7 +798,8 @@ function paint(r){
   if(S.th==='light')o=lightSVG(o);
   r.svg.setAttribute('width',Math.max(0,R));r.svg.setAttribute('height',H);r.svg.innerHTML=o+(r._sesTop||'');
 }
-function tbHTML(){
+function tbHTML(){const tgl=`<button data-tbx class="tbx" title="${S.tbH?'Drawing tools dikhao':'Drawing tools chhupao (chart saaf dekhne ke liye)'}">${S.tbH?'✎':'«'}</button>`;if(S.tbH)return tgl;return tgl+tbHTML0()}
+function tbHTML0(){
   return GROUPS.map(([g,ic,t])=>`<div class="tg"><button data-g="${g}" title="${t}" aria-label="${t}">${ic}</button><div class="fly">${
     Object.entries(TOOLS).filter(([,v])=>v[0]===g).map(([k,v])=>`<button data-d="${k}"><i>${v[2]}</i>${v[3]}</button>`).join('')}</div></div>`).join('')
   +`<button data-d="chan" title="Parallel channel — 3 click: line ke 2 point, phir channel ki chaudai">▱</button><button data-d="range" title="Scale / Measure — 2 click: kitni candle, kitna price up/down, kitna time">📏</button>`
@@ -1378,7 +1380,9 @@ function lw(bd,tfc,rec,id){
   const leg=document.createElement('div');leg.className='leg';bd.appendChild(leg);if(vs)try{vs.applyOptions({visible:!S.hid.vol})}catch(e){}
   Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});
   ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());
-  tb.onclick=e=>{const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
+  tb.classList.toggle('mini',!!S.tbH);
+  tb.onclick=e=>{if(e.target.closest('[data-tbx]')){S.tbH=S.tbH?0:1;saveS();document.querySelectorAll('.tb').forEach(t=>{t.innerHTML=tbHTML();t.classList.toggle('mini',!!S.tbH)});if(!S.tbH)tools();return}
+    const g=e.target.closest('[data-g]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
     if(g){const w=g.parentElement,op=w.classList.contains('open');document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'));if(!op)w.classList.add('open');return}
     if(d){DM=DM===d.dataset.d?null:d.dataset.d;DS=null;cells.forEach(c=>{c.pts=[];c.tmp=null});const tg=d.closest('.tg');if(tg)tg.classList.remove('open');tools();ver++;return}
     const et=e.target.closest('[data-emt]');if(et){S.emt=+et.dataset.emt;saveS();const f=et.closest('.emf');f.querySelector('.emg').innerHTML=emGrid();f.querySelectorAll('[data-emt]').forEach(b=>b.classList.toggle('on',b===et));return}
