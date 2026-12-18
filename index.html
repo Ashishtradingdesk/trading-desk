@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.9.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1351,7 +1351,8 @@ function tlLineSVG(r,R,H){const B=r.raw,n=B.length,k='L'+n+'|'+B[n-1].time+'|'+B
   const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec),e=n-1+(+tlG('ext'));
   let pick=[];const up=T.s&&T.s.m>0,dn=T.r&&T.r.m<0;if(+tlG('both'))pick=[T.s,T.r].filter(Boolean);else{const q=up&&!dn?T.s:dn&&!up?T.r:(T.s&&T.r?(T.s.t>=T.r.t?T.s:T.r):T.s||T.r);if(q)pick=[q]}
   let o='';pick.forEach(L=>{const c=tlG('cL'),x0=x(L.A.i),x1=x(e),y0=y(L.ln(L.A.i)),y1=y(L.ln(e));if([x0,x1,y0,y1].some(v=>v==null||isNaN(v)))return;
-    o+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="9" stroke-linecap="round" opacity=".95"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${S.th==='light'?'#c7d2ff':'#9fb0ff'}" stroke-width="5" stroke-linecap="round"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`;
+    {const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,hw=4.5,px=-dy/l*hw,py=dx/l*hw;
+     o+=`<polygon points="${x0+px},${y0+py} ${x1+px},${y1+py} ${x1-px},${y1-py} ${x0-px},${y0-py}" fill="${S.th==='light'?'#c7d2ff':'#9fb0ff'}" fill-opacity=".85" stroke="${c}" stroke-width="1.6" stroke-linejoin="miter"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="butt" opacity=".7"/>`}
     const nm=(L.sup?'📈 Support trend line':'📉 Resistance trend line')+' · '+L.t+' touch'+(L.brk?' · ⚠ TOOTI':''),w=nm.length*6.6+14,lx=Math.max(4,Math.min(R-w-4,x1-w-30)),ly=L.sup?y(L.ln(n-1))+14:y(L.ln(n-1))-32;
     o+=`<rect class="nb" x="${lx}" y="${ly}" width="${w}" height="18" rx="3" fill="${L.brk?'#ff9800':c}"/><text class="nb" x="${lx+7}" y="${ly+13}" fill="#fff" font-size="11" font-weight="700">${nm}</text>`;
     const pv=L.ln(n-1),yy=y(pv);if(yy!=null){const t='TL '+pf(pv),ww=t.length*6.6+10;o+=`<rect class="nb" x="${R-ww-2}" y="${yy-9}" width="${ww}" height="17" rx="3" fill="${c}"/><text class="nb" x="${R-ww+3}" y="${yy+4}" fill="#fff" font-size="11" font-weight="700">${t}</text>`}});
@@ -1363,8 +1364,8 @@ function tlExtra(B){const n=B.length,L=5;if(n<40)return null;const atr=cbA.atr(B
       const m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);let ok=true;for(let i=A.i+1;i<Z.i;i++){const v=sup?B[i].low:B[i].high;if(sup?v<ln(i)-a*.1:v>ln(i)+a*.1){ok=false;break}}if(!ok)continue;
       let end=n-1,brk=false;for(let i=Z.i+1;i<n;i++){if(sup?B[i].close<ln(i)-a*.1:B[i].close>ln(i)+a*.1){end=i;brk=true;break}}
       if(!out.some(o=>o.A.i===A.i||o.Z.i===Z.i))out.push({A,Z,ln,end,brk,sup});break}}return out};
-  sw.push(...legs(PL,true),...legs(PH,false));
-  const lv=[];[...PL.map(q=>({...q,s:1})),...PH.map(q=>({...q,s:-1}))].forEach(q=>{const c=lv.find(z=>Math.abs(z.p-q.p)<=a*.35);if(c){c.n++;c.p=(c.p*(c.n-1)+q.p)/c.n;c.i0=Math.min(c.i0,q.i);c.last=Math.max(c.last,q.i)}else lv.push({p:q.p,n:1,i0:q.i,last:q.i})});
+  sw.push(...legs(PL,true).filter(L=>!L.brk).slice(0,2));
+  const lv=[];[...PL.map(q=>({...q,s:1})),...PH.map(q=>({...q,s:-1}))].sort((p,q)=>p.i-q.i).forEach(q=>{const c=lv.find(z=>Math.abs(z.p-q.p)<=a*.2);if(c){c.n++;c.p=(c.p*(c.n-1)+q.p)/c.n;c.i0=Math.min(c.i0,q.i);c.last=Math.max(c.last,q.i)}else lv.push({p:q.p,n:1,i0:q.i,last:q.i})});
   const last=B[n-1].close,hz=lv.filter(z=>z.n>=2);const sup=hz.filter(z=>z.p<=last).sort((p,q)=>q.p-p.p).slice(0,2),res=hz.filter(z=>z.p>last).sort((p,q)=>p.p-q.p).slice(0,2);
   return{sw,hz:[...sup.map(z=>({...z,sup:1})),...res.map(z=>({...z,sup:0}))]}}
 function tlExtraSVG(r,R,H){const swOn=S.tl.sw&&!S.hid.tlsw,hzOn=S.tl.hz&&!S.hid.tlhz;if(!(swOn||hzOn)||!r.raw)return'';const B=r.raw,n=B.length,k='X'+n+'|'+B[n-1].time+'|'+B[n-1].close;
