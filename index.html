@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1323,16 +1323,22 @@ function tlCalc(B){
   const sp=best(PL,true),rs=best(PH,false);if(!sp&&!rs)return null;
   const hl=PL.length>1&&PL[PL.length-1].p>PL[PL.length-2].p,lh=PH.length>1&&PH[PH.length-1].p<PH[PH.length-2].p;
   let base=null;if(sp&&rs){base=hl&&!lh?sp:lh&&!hl?rs:(sp.m>0&&rs.m>0?sp:sp.m<0&&rs.m<0?rs:(sp.sc>=rs.sc?sp:rs))}else base=sp||rs;
-  let off=0;for(let i=base.A.i;i<n;i++){const d=base.sup?B[i].high-base.ln(i):B[i].low-base.ln(i);if(base.sup?d>off:d<off)off=d}
+  let off=0,jo=base.A.i;for(let i=base.A.i;i<n;i++){const d=base.sup?B[i].high-base.ln(i):B[i].low-base.ln(i);if(base.sup?d>off:d<off){off=d;jo=i}}
+  /* band ki motai: wick se body tak (swing candles ka average), dono taraf */
+  const bw=q=>{const b=B[q.i];return base.sup?Math.min(b.open,b.close)-b.low:b.high-Math.max(b.open,b.close)};
+  const bodyB=Math.max(a*.05,base.used.reduce((s,q)=>s+bw(q),0)/Math.max(1,base.used.length)),jb=B[jo],bodyO=Math.max(a*.05,base.sup?jb.high-Math.max(jb.open,jb.close):Math.min(jb.open,jb.close)-jb.low);
   const up=base.m>0,dir=Math.abs(base.m)*20<a*.25?0:up?1:-1,last=B[n-1].close,lo=Math.min(base.ln(n-1),base.ln(n-1)+off),hi=Math.max(base.ln(n-1),base.ln(n-1)+off);
-  return{...base,off,dir,brk:last<lo-tol?-1:last>hi+tol?1:0,lo,hi}}
+  return{...base,off,dir,brk:last<lo-tol?-1:last>hi+tol?1:0,lo,hi,bodyB,bodyO}}
 function tlSVG(r,R,H){if(!S.tl.on||S.hid.tl||!r.raw)return'';const B=r.raw,n=B.length,k=n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('max')+'|'+tlG('gap');
   if(r._tlK!==k){r._tlK=k;try{r.tl=tlCalc(B)}catch(e){r.tl=null}}const T=r.tl;if(!T)return'';
   const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec),e=n-1+(+tlG('ext')),c=T.dir>0?tlG('cU'):T.dir<0?tlG('cD'):'#f6c343';
   const x0=x(T.A.i),x1=x(e),a0=y(T.ln(T.A.i)),a1=y(T.ln(e)),b0=y(T.ln(T.A.i)+T.off),b1=y(T.ln(e)+T.off);if([x0,x1,a0,a1,b0,b1].some(v=>v==null||isNaN(v)))return'';
   let o='';if(+tlG('fill'))o+=`<polygon points="${x0},${a0} ${x1},${a1} ${x1},${b1} ${x0},${b0}" fill="${hexA(c,.07)}"/>`;
   const mid0=(a0+b0)/2,mid1=(a1+b1)/2;
-  o+=`<line x1="${x0}" y1="${a0}" x2="${x1}" y2="${a1}" stroke="${c}" stroke-width="2.4"/><line x1="${x0}" y1="${b0}" x2="${x1}" y2="${b1}" stroke="${c}" stroke-width="1.6" stroke-dasharray="7 4"/><line x1="${x0}" y1="${mid0}" x2="${x1}" y2="${mid1}" stroke="${hexA(c,.45)}" stroke-width="1" stroke-dasharray="2 4"/>`;
+  /* dono line ab "band" hain: ek kinara wick par, doosra body par (TradingView parallel channel jaisa) */
+  const sg=T.sup?1:-1,ia=T.ln(T.A.i),ie=T.ln(e),band=(p0,p1,d,col)=>{const q0=y(p0),q1=y(p1),r0=y(p0+d),r1=y(p1+d);if([q0,q1,r0,r1].some(v=>v==null))return'';
+      return`<polygon points="${x0},${q0} ${x1},${q1} ${x1},${r1} ${x0},${r0}" fill="${hexA(col,.32)}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/>`};
+  o+=band(ia,ie,sg*T.bodyB,c)+band(ia+T.off,ie+T.off,-sg*T.bodyO,c)+`<line x1="${x0}" y1="${mid0}" x2="${x1}" y2="${mid1}" stroke="${hexA(c,.45)}" stroke-width="1" stroke-dasharray="2 4"/>`;
   if(+tlG('dots'))T.used.forEach((q,j)=>{const qx=x(q.i),qy=y(q.p);if(qx!=null&&qy!=null)o+=`<circle class="nb" cx="${qx}" cy="${qy}" r="5" fill="${c}" stroke="#fff" stroke-width="1.5"/><text class="nb" x="${qx}" y="${T.sup?qy+18:qy-9}" fill="${c}" font-size="11" font-weight="700" text-anchor="middle">${j+1}</text>`});
   const nm=(T.dir>0?'📈 UPTREND':T.dir<0?'📉 DOWNTREND':'↔ SIDEWAYS')+' channel · '+T.used.length+' swing'+(T.brk?(T.brk<0?' · ⚠ NEECHE TOOTA':' · ⚠ UPAR TOOTA'):''),w=nm.length*6.6+14,lx=Math.min(R-w-4,x1-w),ly=Math.min(a1,b1)-22;
   o+=`<rect class="nb" x="${lx}" y="${ly}" width="${w}" height="18" rx="3" fill="${T.brk?'#ff9800':c}"/><text class="nb" x="${lx+7}" y="${ly+13}" fill="#fff" font-size="11" font-weight="700">${nm}</text>`;
