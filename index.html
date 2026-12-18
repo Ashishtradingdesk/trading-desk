@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v7.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -896,7 +896,7 @@ function legItems(){const I=S.ind,a=[];
   I.ema.forEach(([on,n,c],i)=>{if(on)a.push(['ema'+i,'EMA '+n,c])});if(I.sma[0])a.push(['sma','SMA '+I.sma[1],I.sma[2]]);if(I.vwap)a.push(['vwap','VWAP',I.vwapC||'#e2c9ff']);
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#2962ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
   if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
-  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.tl&&S.tl.on)a.push(['tl','Auto Trend Channel','#16c784']);
+  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.tl&&S.tl.on)a.push(['tl',tlG('mode')==='channel'?'Auto Trend Channel':'Auto Trend Line',tlG('mode')==='channel'?'#16c784':tlG('cL')]);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
@@ -1262,6 +1262,9 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
       +`<p class="hint">Time zone sirf dikhne wala time badalta hai — candles wahi rehti hain.</p>`,
     tl:H('Auto Trend Channel')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tlk="on"${S.tl.on?' checked':''}></label>`
+      +`<label class="sr"><span>Kis tarah ki</span><select data-tlk="mode"><option value="line"${tlG('mode')!=='channel'?' selected':''}>Trend line (swing low/high jodti, TradingView jaisi)</option><option value="channel"${tlG('mode')==='channel'?' selected':''}>Channel (do parallel patti)</option></select></label>`
+      +`<label class="sr"><span>Support aur Resistance dono line</span><input type="checkbox" data-tlk="both"${+tlG('both')?' checked':''}></label>`
+      +`<label class="sr"><span>Trend line ka rang</span><input type="color" data-tlk="cL" value="${tlG('cL')}"></label>`
       +`<label class="sr"><span>Swing ki takat (dono taraf kitni candle)</span><select data-tlk="len">${[[5,'5 — chhote swing'],[10,'10 — bade swing (default)'],[20,'20 — bahut bade'],[30,'30 — sabse bade']].map(([v,t])=>`<option value="${v}"${+tlG('len')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Do swing ke beech kam se kam kitni candle</span><select data-tlk="gap">${[[10,'10'],[20,'20 (default)'],[40,'40'],[60,'60'],[100,'100']].map(([v,t])=>`<option value="${v}"${+tlG('gap')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Kitne swing jode</span><select data-tlk="max">${[[2,'2 swing'],[3,'3 swing']].map(([v,t])=>`<option value="${v}"${+tlG('max')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
@@ -1299,11 +1302,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.sx==='reset'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Pakka? dobara dabao';return}S.st={};saveS();applySt();stDlg(stDlgTab())}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg').remove()});
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.tlk||!t.closest('#stDlg'))return;const k=t.dataset.tlk;if(ev==='input'&&t.type!=='color')return;
-  S.tl[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='color'?t.value:+t.value;if(k==='on'&&S.tl.on)delete S.hid.tl;cells.forEach(r=>r._tlK=null);saveS();ver++;hdrSes();legRender()}));
+  S.tl[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='color'||k==='mode'?t.value:+t.value;if(k==='on'&&S.tl.on)delete S.hid.tl;cells.forEach(r=>r._tlK=null);saveS();ver++;hdrSes();legRender()}));
 
 /* ════════ Auto Trend Channel (2-3 swing) ════════ */
 if(!S.tl)S.tl={on:1};if(!S.leg2){S.legC=0;S.leg2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
-const TL0={len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',ext:20,fill:1,dots:0};
+const TL0={mode:'line',both:0,len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',cL:'#4a6cf7',ext:40,fill:1,dots:0};
 const tlG=k=>{const v=S.tl[k];return v==null||v===''?TL0[k]:v};
 function tlCalc(B){
   const n=B.length,L=+tlG('len'),mx=Math.max(2,Math.min(3,+tlG('max')));if(n<L*4+10)return null;
@@ -1329,7 +1332,28 @@ function tlCalc(B){
   const bodyB=Math.max(a*.05,base.used.reduce((s,q)=>s+bw(q),0)/Math.max(1,base.used.length)),jb=B[jo],bodyO=Math.max(a*.05,base.sup?jb.high-Math.max(jb.open,jb.close):Math.min(jb.open,jb.close)-jb.low);
   const up=base.m>0,dir=Math.abs(base.m)*20<a*.25?0:up?1:-1,last=B[n-1].close,lo=Math.min(base.ln(n-1),base.ln(n-1)+off),hi=Math.max(base.ln(n-1),base.ln(n-1)+off);
   return{...base,off,dir,brk:last<lo-tol?-1:last>hi+tol?1:0,lo,hi,bodyB,bodyO}}
-function tlSVG(r,R,H){if(!S.tl.on||S.hid.tl||!r.raw)return'';const B=r.raw,n=B.length,k=n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('max')+'|'+tlG('gap');
+/* ── TradingView jaisi trend line: bade swing low/high ko jodti, beech mein koi wick line ko nahi todti ── */
+function tlLines(B){const n=B.length,L=+tlG('len');if(n<L*4+10)return null;const atr=cbA.atr(B,14),a=atr[n-1]||1,tol=a*.15,G=Math.max(L*2,+tlG('gap'));
+  const PH=[],PL=[];for(let i=L;i<n-L;i++){let h=true,l=true;for(let k=1;k<=L;k++){if(B[i-k].high>=B[i].high||B[i+k].high>B[i].high)h=false;if(B[i-k].low<=B[i].low||B[i+k].low<B[i].low)l=false}if(h)PH.push({i,p:B[i].high});if(l)PL.push({i,p:B[i].low})}
+  const fit=(P,sup)=>{const pp=P.slice(-10);let best=null;
+    for(let x=0;x<pp.length;x++)for(let z=x+1;z<pp.length;z++){const A=pp[x],Z=pp[z];if(Z.i-A.i<G)continue;const m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);
+      let bad=0;for(let i=A.i;i<n;i++){const v=sup?B[i].low:B[i].high;if(sup?v<ln(i)-tol:v>ln(i)+tol){bad++;if(bad>1)break}}if(bad>1)continue;
+      const lastBreak=bad===1&&(sup?B[n-1].close<ln(n-1)-tol:B[n-1].close>ln(n-1)+tol);if(bad===1&&!lastBreak)continue;
+      let t=0,lt=-1e9,tp=[];for(let i=A.i;i<n;i++){const v=sup?B[i].low:B[i].high;if(Math.abs(v-ln(i))<=a*.3&&i-lt>L){t++;lt=i;tp.push(i)}}
+      const sc=t*100+(Z.i-A.i)*.3+(n-1-Z.i<n*.5?20:0)-(sup?(m<0?40:0):(m>0?40:0));if(!best||sc>best.sc)best={A,Z,m,ln,sc,t,tp,sup,brk:lastBreak}}
+    return best};
+  const s=fit(PL,true),r=fit(PH,false);return{s,r,a}}
+function tlLineSVG(r,R,H){const B=r.raw,n=B.length,k='L'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('gap');
+  if(r._tlK!==k){r._tlK=k;try{r.tl=tlLines(B)}catch(e){r.tl=null}}const T=r.tl;if(!T)return'';
+  const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec),e=n-1+(+tlG('ext'));
+  let pick=[];const up=T.s&&T.s.m>0,dn=T.r&&T.r.m<0;if(+tlG('both'))pick=[T.s,T.r].filter(Boolean);else{const q=up&&!dn?T.s:dn&&!up?T.r:(T.s&&T.r?(T.s.t>=T.r.t?T.s:T.r):T.s||T.r);if(q)pick=[q]}
+  let o='';pick.forEach(L=>{const c=tlG('cL'),x0=x(L.A.i),x1=x(e),y0=y(L.ln(L.A.i)),y1=y(L.ln(e));if([x0,x1,y0,y1].some(v=>v==null||isNaN(v)))return;
+    o+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="9" stroke-linecap="round" opacity=".95"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${S.th==='light'?'#c7d2ff':'#9fb0ff'}" stroke-width="5" stroke-linecap="round"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`;
+    const nm=(L.sup?'📈 Support trend line':'📉 Resistance trend line')+' · '+L.t+' touch'+(L.brk?' · ⚠ TOOTI':''),w=nm.length*6.6+14,lx=Math.max(4,Math.min(R-w-4,x1-w-30)),ly=L.sup?y(L.ln(n-1))+14:y(L.ln(n-1))-32;
+    o+=`<rect class="nb" x="${lx}" y="${ly}" width="${w}" height="18" rx="3" fill="${L.brk?'#ff9800':c}"/><text class="nb" x="${lx+7}" y="${ly+13}" fill="#fff" font-size="11" font-weight="700">${nm}</text>`;
+    const pv=L.ln(n-1),yy=y(pv);if(yy!=null){const t='TL '+pf(pv),ww=t.length*6.6+10;o+=`<rect class="nb" x="${R-ww-2}" y="${yy-9}" width="${ww}" height="17" rx="3" fill="${c}"/><text class="nb" x="${R-ww+3}" y="${yy+4}" fill="#fff" font-size="11" font-weight="700">${t}</text>`}});
+  return o}
+function tlSVG(r,R,H){if(!S.tl.on||S.hid.tl||!r.raw)return'';if(tlG('mode')!=='channel')return tlLineSVG(r,R,H);const B=r.raw,n=B.length,k='C'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('max')+'|'+tlG('gap');
   if(r._tlK!==k){r._tlK=k;try{r.tl=tlCalc(B)}catch(e){r.tl=null}}const T=r.tl;if(!T)return'';
   const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec),e=n-1+(+tlG('ext')),c=T.dir>0?tlG('cU'):T.dir<0?tlG('cD'):'#f6c343';
   const x0=x(T.A.i),x1=x(e),a0=y(T.ln(T.A.i)),a1=y(T.ln(e)),b0=y(T.ln(T.A.i)+T.off),b1=y(T.ln(e)+T.off);if([x0,x1,a0,a1,b0,b1].some(v=>v==null||isNaN(v)))return'';
