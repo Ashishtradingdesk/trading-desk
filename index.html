@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.3.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.3.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -110,7 +110,8 @@ body.noscroll{overflow:hidden}
 .lgi button{min-height:22px;height:22px;width:24px;padding:0;border:0;background:none;font-size:12px;opacity:0;color:#e9eaec}
 .lgi:hover button,.lgi.off button{opacity:1}@media(hover:none){.lgi button{opacity:1}}
 .lgi.off span{text-decoration:line-through;opacity:.5}
-.cell .hd{flex-wrap:nowrap;gap:6px;min-width:0}.cell .hd>*{flex:none}.cell .hd>b{white-space:nowrap}.cell .hd .hses{flex:1 1 auto;min-width:0;flex-wrap:wrap;row-gap:2px;overflow:visible;padding:2px 0}.cell .hd .hses::-webkit-scrollbar{height:3px}.cell .hd .hses button{flex:none}.cell .hd [data-m]{background:#ff9800;color:#111;border-color:#ff9800;font-weight:700;white-space:nowrap}@media(max-width:900px){.cell .hd .hses>span:first-child{display:none}}
+.cell .hd{flex-wrap:nowrap;gap:6px;min-width:0}.cell .hd>*{flex:none}.cell .hd>b{white-space:nowrap}.cell .hd .hses button{min-height:20px!important;height:20px!important;padding:0 5px!important;font-size:10.5px!important;line-height:1}.cell .hd .hses select{min-height:20px!important;height:20px!important;font-size:10.5px!important;padding:0 2px;max-width:120px}
+.cell .hd .hses{flex:1 1 auto;min-width:0;flex-wrap:wrap;row-gap:2px;overflow:visible;padding:2px 0}.cell .hd .hses::-webkit-scrollbar{height:3px}.cell .hd .hses button{flex:none}.cell .hd [data-m]{background:#ff9800;color:#111;border-color:#ff9800;font-weight:700;white-space:nowrap}@media(max-width:900px){.cell .hd .hses>span:first-child{display:none}}
 .hses{display:flex;gap:2px;align-items:center}.hses span{font-size:10px;color:var(--mut);margin-right:1px}
 .hses button{min-height:20px;height:20px;padding:0 4px;font-size:10px;line-height:1;border:1px solid var(--line);background:rgba(23,26,31,.85);color:#8b919a;border-radius:4px}
 .osh{position:absolute;left:0;height:10px;z-index:6;display:none;align-items:center;justify-content:center;gap:4px;cursor:ns-resize;touch-action:none}
