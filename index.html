@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.0</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.0.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1375,7 +1375,8 @@ function tlExtra(B){const n=B.length,L=5;if(n<40)return null;const atr=cbA.atr(B
       if(!rev&&b.high>=z.p-tl&&b.high<=z.p+tl*2&&b.close<z.p+tl){for(let k=i+1;k<=Math.min(n-1,i+LK);k++)if(B[k].low<=z.p-mv){rev=-1;break}}
       if(rev){n2++;lastT=i;if(i0==null)i0=i}}z.n=n2;z.i0=i0});
   const last=B[n-1].close,mn=+(S.tl.hzMin||3),mxN=+(S.tl.hzN||2),strong=lv.filter(z=>z.n>=mn&&z.i0!=null);
-  const pick=[];strong.sort((p,q)=>q.n-p.n||Math.abs(p.p-last)-Math.abs(q.p-last)).forEach(z=>{if(pick.length<mxN&&!pick.some(q=>Math.abs(q.p-z.p)<a*1.2))pick.push(z)});
+  const pick=[],srt=strong.sort((p,q)=>q.n-p.n||Math.abs(p.p-last)-Math.abs(q.p-last)),add=z=>{if(z&&pick.length<mxN&&!pick.includes(z)&&!pick.some(q=>Math.abs(q.p-z.p)<a*1.2))pick.push(z)};
+  if(mxN>=2){add(srt.find(z=>z.p<=last));add(srt.find(z=>z.p>last))}srt.forEach(add);
   const hz=pick.map(z=>({p:z.p,n:z.n,i0:z.i0,sup:z.p<=last?1:0}));
   return{sw,hz}}
 function tlExtraSVG(r,R,H){const swOn=S.tl.sw&&!S.hid.tlsw,hzOn=S.tl.hz&&!S.hid.tlhz;if(!(swOn||hzOn)||!r.raw)return'';const B=r.raw,n=B.length,k='X'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+(S.tl.hzMin||3)+'|'+(S.tl.hzN||2);
