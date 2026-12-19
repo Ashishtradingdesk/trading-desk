@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1278,6 +1278,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +`<label class="sr"><span>Support aur Resistance dono line</span><input type="checkbox" data-tlk="both"${+tlG('both')?' checked':''}></label>`
       +`<label class="sr"><span>Trend line ka rang</span><input type="color" data-tlk="cL" value="${tlG('cL')}"></label>`
       +`<label class="sr"><span>Swing ki takat (dono taraf kitni candle)</span><select data-tlk="len">${[[5,'5 — chhote swing'],[10,'10 — bade swing (default)'],[20,'20 — bahut bade'],[30,'30 — sabse bade']].map(([v,t])=>`<option value="${v}"${+tlG('len')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>Kitni paas ki candles mein swing dhoondhe (lagatar tez trend ho to poora chart)</span><select data-tlk="win">${[[80,'80'],[150,'150 (default)'],[300,'300'],[600,'600']].map(([v,t])=>`<option value="${v}"${+tlG('win')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Do swing ke beech kam se kam kitni candle</span><select data-tlk="gap">${[[10,'10'],[20,'20 (default)'],[40,'40'],[60,'60'],[100,'100']].map(([v,t])=>`<option value="${v}"${+tlG('gap')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Kitne swing jode</span><select data-tlk="max">${[[2,'2 swing'],[3,'3 swing']].map(([v,t])=>`<option value="${v}"${+tlG('max')===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Uptrend ka rang</span><input type="color" data-tlk="cU" value="${tlG('cU')}"></label><label class="sr"><span>Downtrend ka rang</span><input type="color" data-tlk="cD" value="${tlG('cD')}"></label>`
@@ -1320,7 +1321,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg
 
 /* ════════ Auto Trend Channel (2-3 swing) ════════ */
 if(!S.tl)S.tl={on:1};if(S.tl.sw==null)S.tl.sw=1;if(S.tl.hz==null)S.tl.hz=1;if(!S.leg2){S.legC=0;S.leg2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
-const TL0={mode:'line',both:0,len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',cL:'#4a6cf7',ext:40,fill:1,dots:0};
+const TL0={mode:'line',both:0,win:150,len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',cL:'#4a6cf7',ext:40,fill:1,dots:0};
 const tlG=k=>{const v=S.tl[k];return v==null||v===''?TL0[k]:v};
 function tlCalc(B){
   const n=B.length,L=+tlG('len'),mx=Math.max(2,Math.min(3,+tlG('max')));if(n<L*4+10)return null;
@@ -1348,23 +1349,30 @@ function tlCalc(B){
   return{...base,off,dir,brk:last<lo-tol?-1:last>hi+tol?1:0,lo,hi,bodyB,bodyO}}
 /* ── TradingView jaisi trend line: bade swing low/high ko jodti, beech mein koi wick line ko nahi todti ── */
 function tlLines(B){const n=B.length,L=+tlG('len');if(n<L*4+10)return null;const atr=cbA.atr(B,14),a=atr[n-1]||1,tol=a*.15,G=Math.max(L*2,+tlG('gap'));
-  const PH=[],PL=[];for(let i=L;i<n-L;i++){let h=true,l=true;for(let k=1;k<=L;k++){if(B[i-k].high>=B[i].high||B[i+k].high>B[i].high)h=false;if(B[i-k].low<=B[i].low||B[i+k].low<B[i].low)l=false}if(h)PH.push({i,p:B[i].high});if(l)PL.push({i,p:B[i].low})}
-  const fit=(P,sup)=>{const pp=P.slice(-10);let best=null;
-    for(let x=0;x<pp.length;x++)for(let z=x+1;z<pp.length;z++){const A=pp[x],Z=pp[z];if(Z.i-A.i<G)continue;const m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);
-      let bad=0;for(let i=A.i;i<n;i++){const v=sup?B[i].low:B[i].high;if(sup?v<ln(i)-tol:v>ln(i)+tol){bad++;if(bad>1)break}}if(bad>1)continue;
-      const lastBreak=bad===1&&(sup?B[n-1].close<ln(n-1)-tol:B[n-1].close>ln(n-1)+tol);if(bad===1&&!lastBreak)continue;
-      let t=0,lt=-1e9,tp=[];for(let i=A.i;i<n;i++){const v=sup?B[i].low:B[i].high;if(Math.abs(v-ln(i))<=a*.3&&i-lt>L){t++;lt=i;tp.push(i)}}
-      const sc=t*100+(Z.i-A.i)*.3+(n-1-Z.i<n*.5?20:0)-(sup?(m<0?40:0):(m>0?40:0));if(!best||sc>best.sc)best={A,Z,m,ln,sc,t,tp,sup,brk:lastBreak}}
+  const piv=Lp=>{const H=[],Lo=[];for(let i=Lp;i<n-Lp;i++){let h=true,l=true;for(let k=1;k<=Lp;k++){if(B[i-k].high>=B[i].high||B[i+k].high>B[i].high)h=false;if(B[i-k].low<=B[i].low||B[i+k].low<B[i].low)l=false}if(h)H.push({i,p:B[i].high});if(l)Lo.push({i,p:B[i].low})}return[H,Lo]};
+  const [PH,PL]=piv(L),Ln=Math.max(3,Math.round(L/2)),[PHn,PLn]=piv(Ln); /* paas ke liye chhote swing, door (tez trend) ke liye bade */
+  /* lagatar tez trend? (pichhle 4 swing low higher-low / swing high lower-high + price EMA50 ke sahi taraf) */
+  const E=cbA.ema(B.map(b=>b.close),50),strong=sup=>{const P=(sup?PL:PH).slice(-4);if(P.length<4)return false;for(let k=1;k<P.length;k++)if(sup?P[k].p<=P[k-1].p:P[k].p>=P[k-1].p)return false;
+    let c=0,m=Math.min(150,n-1);for(let i=n-m;i<n;i++)if(sup?B[i].close>E[i]:B[i].close<E[i])c++;return c/m>=.7};
+  const fit=(P,sup,W0)=>{const st=strong(sup),W=st?n:Math.max(G*4,Math.min(n,W0||+tlG('win')||150)),Gx=st?G:Math.max(Ln*2,8),pp=(st?P:(sup?PLn:PHn)).filter(q=>q.i>=n-W).slice(-10);let best=null;
+    for(let x=0;x<pp.length;x++)for(let z=x+1;z<pp.length;z++){const A=pp[x],Z=pp[z];if(Z.i-A.i<Gx)continue;const m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);
+      if(sup?m<0:m>0)continue; /* support upar ja rahi, resistance neeche — tabhi logical */
+      /* close line ke paar nahi (aakhri candle ka break chhod kar); wick thoda (0.5 ATR tak) 3 baar tak chal jaata hai */
+      let bad=0,wk=0;for(let i=A.i;i<n;i++){const c=B[i].close,v=sup?B[i].low:B[i].high,l=ln(i);if(sup?c<l-tol:c>l+tol){if(i<n-1){bad=9;break}bad=1}else if(sup?v<l-a*.5:v>l+a*.5){bad=9;break}else if(sup?v<l-tol:v>l+tol){wk++;if(wk>3){bad=9;break}}}if(bad>1)continue;
+      const lastBreak=bad===1;
+      const dist=Math.abs(B[n-1].close-ln(n-1))/a;if(dist>(st?6:4))continue; /* price ke paas honi chahiye */
+      let t=0,lt=-1e9,tp=[];for(let i=A.i;i<n;i++){const v=sup?B[i].low:B[i].high;if(Math.abs(v-ln(i))<=a*.3&&i-lt>(st?L:Ln)){t++;lt=i;tp.push(i)}}
+      const sc=t*100-(n-1-Z.i)*(st?.2:1)-dist*25;if(!best||sc>best.sc)best={A,Z,m,ln,sc,t,tp,sup,brk:lastBreak,st}}
     return best};
-  const s=fit(PL,true),r=fit(PH,false);return{s,r,a}}
-function tlLineSVG(r,R,H){const B=r.raw,n=B.length,k='L'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('gap');
+  const w2=(+tlG('win')||150)*2,s=fit(PL,true)||fit(PL,true,w2),r=fit(PH,false)||fit(PH,false,w2);return{s,r,a}}
+function tlLineSVG(r,R,H){const B=r.raw,n=B.length,k='L'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('gap')+'|'+tlG('win');
   if(r._tlK!==k){r._tlK=k;try{r.tl=tlLines(B)}catch(e){r.tl=null}}const T=r.tl;if(!T)return'';
   const y=v=>r.se.priceToCoordinate(v),x=i=>i<n?t2x(r,B[i].time):t2x(r,B[n-1].time+(i-n+1)*r.sec),e=n-1+(+tlG('ext'));
   let pick=[];const up=T.s&&T.s.m>0,dn=T.r&&T.r.m<0;if(+tlG('both'))pick=[T.s,T.r].filter(Boolean);else{const q=up&&!dn?T.s:dn&&!up?T.r:(T.s&&T.r?(T.s.t>=T.r.t?T.s:T.r):T.s||T.r);if(q)pick=[q]}
   let o='';pick.forEach(L=>{const c=tlG('cL'),x0=x(L.A.i),x1=x(e),y0=y(L.ln(L.A.i)),y1=y(L.ln(e));if([x0,x1,y0,y1].some(v=>v==null||isNaN(v)))return;
     {const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,hw=4.5,px=-dy/l*hw,py=dx/l*hw;
      o+=`<polygon points="${x0+px},${y0+py} ${x1+px},${y1+py} ${x1-px},${y1-py} ${x0-px},${y0-py}" fill="${S.th==='light'?'#c7d2ff':'#9fb0ff'}" fill-opacity=".85" stroke="${c}" stroke-width="1.6" stroke-linejoin="miter"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="butt" opacity=".7"/>`}
-    const nm=(L.sup?'📈 Support trend line':'📉 Resistance trend line')+' · '+L.t+' touch'+(L.brk?' · ⚠ TOOTI':''),w=nm.length*6.6+14,lx=Math.max(4,Math.min(R-w-4,x1-w-30)),ly=L.sup?y(L.ln(n-1))+14:y(L.ln(n-1))-32;
+    const nm=(L.sup?'📈 Support trend line':'📉 Resistance trend line')+' · '+L.t+' touch'+(L.st?' · strong trend':'')+(L.brk?' · ⚠ TOOTI':''),w=nm.length*6.6+14,lx=Math.max(4,Math.min(R-w-4,x1-w-30)),ly=L.sup?y(L.ln(n-1))+14:y(L.ln(n-1))-32;
     o+=`<rect class="nb" x="${lx}" y="${ly}" width="${w}" height="18" rx="3" fill="${L.brk?'#ff9800':c}"/><text class="nb" x="${lx+7}" y="${ly+13}" fill="#fff" font-size="11" font-weight="700">${nm}</text>`;
     const pv=L.ln(n-1),yy=y(pv);if(yy!=null){const t='TL '+pf(pv),ww=t.length*6.6+10;o+=`<rect class="nb" x="${R-ww-2}" y="${yy-9}" width="${ww}" height="17" rx="3" fill="${c}"/><text class="nb" x="${R-ww+3}" y="${yy+4}" fill="#fff" font-size="11" font-weight="700">${t}</text>`}});
   return o}
