@@ -40,7 +40,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1357,12 +1357,11 @@ function tlLines(B){const n=B.length,L=+tlG('len');if(n<L*4+10)return null;const
   const fit=(P,sup,W0)=>{const st=strong(sup),W=st?n:Math.max(G*4,Math.min(n,W0||+tlG('win')||150)),Gx=st?G:Math.max(Ln*2,8),pp=(st?P:(sup?PLn:PHn)).filter(q=>q.i>=n-W).slice(-10);let best=null;
     for(let x=0;x<pp.length;x++)for(let z=x+1;z<pp.length;z++){const A=pp[x],Z=pp[z];if(Z.i-A.i<Gx)continue;const m=(Z.p-A.p)/(Z.i-A.i),ln=i=>A.p+m*(i-A.i);
       if(sup?m<0:m>0)continue; /* support upar ja rahi, resistance neeche — tabhi logical */
-      /* close line ke paar nahi (aakhri candle ka break chhod kar); wick thoda (0.5 ATR tak) 3 baar tak chal jaata hai */
-      let bad=0,wk=0;for(let i=A.i;i<n;i++){const c=B[i].close,v=sup?B[i].low:B[i].high,l=ln(i);if(sup?c<l-tol:c>l+tol){if(i<n-1){bad=9;break}bad=1}else if(sup?v<l-a*.5:v>l+a*.5){bad=9;break}else if(sup?v<l-tol:v>l+tol){wk++;if(wk>3){bad=9;break}}}if(bad>1)continue;
-      const lastBreak=bad===1;
-      const dist=Math.abs(B[n-1].close-ln(n-1))/a;if(dist>(st?6:4))continue; /* price ke paas honi chahiye */
-      let t=0,lt=-1e9,tp=[];for(let i=A.i;i<n;i++){const v=sup?B[i].low:B[i].high;if(Math.abs(v-ln(i))<=a*.3&&i-lt>(st?L:Ln)){t++;lt=i;tp.push(i)}}
-      const sc=t*100-(n-1-Z.i)*(st?.2:1)-dist*25;if(!best||sc>best.sc)best={A,Z,m,ln,sc,t,tp,sup,brk:lastBreak,st}}
+      /* logical line: beech ki wick (spike) chalegi, sirf 3 candle tak line ke paar close chalega */
+      let cb=0;for(let i=A.i;i<n-1;i++){const c=B[i].close,l=ln(i);if(sup?c<l-a*.2:c>l+a*.2)cb++}if(cb>3)continue;
+      const dd=(B[n-1].close-ln(n-1))/a,dist=Math.abs(dd),lastBreak=sup?dd<-.5:dd>.5;if(dist>(st?6:4))continue; /* price ke paas honi chahiye */
+      let t=0,lt=-1e9,tp=[];for(let i=A.i;i<n;i++){const v=sup?B[i].low:B[i].high;if(Math.abs(v-ln(i))<=a*.35&&i-lt>(st?L:3)){t++;lt=i;tp.push(i)}}
+      const sc=t*100-(n-1-Z.i)*(st?.2:1)-dist*25-cb*20;if(!best||sc>best.sc)best={A,Z,m,ln,sc,t,tp,sup,brk:lastBreak,st}}
     return best};
   const w2=(+tlG('win')||150)*2,s=fit(PL,true)||fit(PL,true,w2),r=fit(PH,false)||fit(PH,false,w2);return{s,r,a}}
 function tlLineSVG(r,R,H){const B=r.raw,n=B.length,k='L'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+tlG('len')+'|'+tlG('gap')+'|'+tlG('win');
