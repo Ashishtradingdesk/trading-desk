@@ -54,7 +54,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1685,8 +1685,8 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
           const bx=box(0,0,t,'#fff'),al=26;let x1=f.x-10-al-bx.tw,yt=f.yc-bx.h/2,ok1=x1>2&&!(r._lb||[]).some(q=>x1<q.x2&&x1+bx.tw>q.x1&&yt<q.y2&&yt+bx.h>q.y1);
           if(ok1){r._lb.push({x1,x2:x1+bx.tw+al,y1:yt-1,y2:yt+bx.h+1});o+=arrow(x1+bx.tw+2,yt+bx.h/2,f.x-9,f.yc)+box(x1,yt,t,'#fff').svg}
           else{x1=Math.max(2,Math.min(R-bx.tw-2,f.x-bx.tw/2));yt=lbPlace(r,x1+bx.tw/2,bx.tw,bx.h,f.yc-bx.h-30,false);o+=arrow(f.x,yt+bx.h+1,f.x,f.yc-9)+box(x1,yt,t,'#fff').svg}})}
-      /* 3) LV: candle ke neeche (BUY) / upar (SELL), seedha arrow */
-      if(+P.lvl)T.sigs.forEach(sg=>{const x=X(sg.i);if(x==null||x<0||x>R)return;const b=B[sg.i],up=sg.dir===1,ye=y(up?b.low:b.high);if(ye==null)return;
+      /* 3) LV: BUY/SELL flag ki ulti taraf (SELL = neeche, BUY = upar), seedha arrow */
+      if(+P.lvl)T.sigs.forEach(sg=>{const x=X(sg.i);if(x==null||x<0||x>R)return;const b=B[sg.i],up=sg.dir!==1,ye=y(up?b.low:b.high);if(ye==null)return;
         const t='LV '+(sg.v!=null?fv(sg.v):'–'),bx=box(0,0,t,'#ffd600'),x1=Math.max(2,Math.min(R-bx.tw-2,x-bx.tw/2)),yt=lbPlace(r,x,bx.tw,bx.h,up?ye+26:ye-26-bx.h,up);
         o+=arrow(x,up?yt-1:yt+bx.h+1,x,up?ye+3:ye-3)+box(x1,yt,t,'#ffd600').svg});}
   tgTable(r,ok,T0);
