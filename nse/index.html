@@ -33,7 +33,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx [data-fdt],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-nse details[data-f="cgl"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx [data-fdt],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .tgtbl{position:absolute;z-index:6;background:rgba(0,0,0,.86);border:1px solid #555;border-radius:5px;color:#fff;font-weight:700;cursor:grab;user-select:none;touch-action:none;min-width:190px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.tgtbl:active{cursor:grabbing}
 .tgtbl .tgh{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border-bottom:1px solid #444}.tgtbl .tgh span{color:#7CFC00}.tgtbl table{border-collapse:collapse;width:100%}.tgtbl td{padding:2px 8px;white-space:nowrap}.tgtbl td+td{text-align:center}
 .dlseg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.dlseg button{height:26px;padding:0 8px;font-size:12px}
@@ -58,7 +58,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -297,6 +297,7 @@ body.noscroll{overflow:hidden}
   <div class="sidecol">
     <aside class="card fdc">
       <details class="fd" data-f="fy"><summary><span class="fi">🔑</span>Fyers Live Data<em></em></summary><div class="fb" id="sFy"></div></details>
+      <details class="fd" data-f="cgl" open><summary><span class="fi">🚀</span>Crypto Top Gainers / Losers<em></em></summary><div class="fb" id="sCgl"></div></details>
       <details class="fd" data-f="vbs"><summary><span class="fi">🚄</span>Vande Bharat Setup<em></em></summary><div class="fb" id="sVbs"></div></details>
       <details class="fd" data-f="tgs"><summary><span class="fi">⚡</span>TGL Signals (Scanner)<em></em></summary><div class="fb" id="sTgs"></div></details>
       <details class="fd" data-f="bm"><summary><span class="fi">💰</span>Big Money (aaj LIVE)<em></em></summary><div class="fb" id="sBm"></div></details>
@@ -1941,6 +1942,26 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const r=e.target.closest&&e.target.closest('[data-vbo]');if(r){if(S.tfs[0]!=='5'){S.tfs[0]='5';saveS()}load(r.dataset.vbo)}});
 if(APP==='nse'){setInterval(vbScanTick,1000);setTimeout(vbPanel,600)}
 
+/* ════════ 🚀 Crypto Top Gainers / Losers (Delta Exchange India perpetuals) — sirf Crypto+Gold app ════════ */
+if(!S.cgl)S.cgl={n:10,mt:1e6};
+const CGL={L:[],t:0,err:''};
+async function cglLoad(){if(APP==='nse')return;try{const r=await fetch('https://api.india.delta.exchange/v2/tickers?contract_types=perpetual_futures',{cache:'no-store'});const j=await r.json();
+    CGL.L=(j.result||[]).filter(x=>x&&x.symbol&&(!x.product_trading_status||x.product_trading_status==='operational')).map(x=>{const o=+x.open,c=+x.close||+x.mark_price,ch=o>0&&c>0?(c-o)/o*100:+x.ltp_change_24h||0;
+      return{s:x.symbol,u:x.underlying_asset_symbol||x.symbol.replace(/USDT?$/,''),p:c,ch,to:+x.turnover_usd||0,fr:+x.funding_rate||0,oi:+x.oi_value_usd||0}}).filter(x=>isFinite(x.ch)&&x.p>0);
+    CGL.t=Date.now();CGL.err=''}catch(e){CGL.err=String(e.message||e)}cglPanel()}
+function cglPanel(){const el=$('sCgl');if(!el)return;const P=S.cgl,N=+P.n||10,mt=+P.mt||0,L=CGL.L.filter(x=>x.to>=mt);
+  const G=L.filter(x=>x.ch>0).sort((a,b)=>b.ch-a.ch).slice(0,N),D=L.filter(x=>x.ch<0).sort((a,b)=>a.ch-b.ch).slice(0,N),usd=v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0);
+  const row=(x,k)=>`<div class="dlr ${x.ch>=0?'b':'s'}" data-cglo="${esc(x.s)}"><b>${k+1}. ${esc(x.u)}</b><span class="${x.ch>=0?'up':'dn'}">${x.ch>=0?'+':''}${x.ch.toFixed(2)}%</span><small>$${pf(x.p)} · 24h volume $${usd(x.to)}${x.oi?' · OI $'+usd(x.oi):''}${x.fr?' · funding '+(x.fr>0?'+':'')+(+x.fr).toFixed(4)+'%':''}</small></div>`;
+  el.innerHTML=`<div class="tgsh"><select data-cglk="n">${[5,10,20].map(v=>`<option value="${v}"${N===v?' selected':''}>Top ${v}</option>`).join('')}</select><select data-cglk="mt">${[[0,'Sab coin'],[1e5,'Volume $100K+'],[1e6,'Volume $1M+'],[1e7,'Volume $10M+']].map(([v,t])=>`<option value="${v}"${mt===v?' selected':''}>${t}</option>`).join('')}</select><small>${CGL.t?new Date(CGL.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})+' · '+L.length+' coins':'load ho raha hai…'}</small></div>`
+    +(CGL.err?`<p class="hint" style="color:#ff6b6b">Delta se data nahi mila: ${esc(CGL.err)}</p>`:'')
+    +`<p class="vbh b">🟢 Top Gainers (24h)</p>`+(G.length?G.map(row).join(''):'<p class="hint">—</p>')
+    +`<p class="vbh s">🔴 Top Losers (24h)</p>`+(D.length?D.map(row).join(''):'<p class="hint">—</p>')
+    +`<p class="hint">Delta Exchange India ke perpetual futures, pichhle 24 ghante ka % badlaav. Har 1 minute update. Kisi coin par tap = uska chart.</p>`;
+  const em=document.querySelector('details[data-f="cgl"] em');if(em&&G[0]&&D[0])em.textContent='▲'+G[0].u+' ▼'+D[0].u}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-cglo]');if(r)load('DELTA:'+r.dataset.cglo)});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.cglk){S.cgl[t.dataset.cglk]=+t.value;saveS();cglPanel()}});
+if(APP!=='nse'){setTimeout(cglLoad,1200);setInterval(cglLoad,60000)}
+
 /* Mobile: zoom buttons */
 function zoomCh(r,k){try{const ts=r.ch.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;if(k===0){ts.fitContent();return}const w=lr.to-lr.from,nw=Math.max(15,Math.min(3000,w*(k>0?.7:1.4)));ts.setVisibleLogicalRange({from:lr.to-nw,to:lr.to})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zm]');if(!b)return;const c=b.closest('.cell'),r=cells.find(x=>x.bd&&c&&c.contains(x.bd))||cells[0];if(r)zoomCh(r,+b.dataset.zm)});
@@ -2002,7 +2023,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
 {const mk=()=>{if($('mNav'))return;const n=document.createElement('nav');n.id='mNav';
-  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bm','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'||!['vbs','tgs','bm','fy'].includes(x[0]));
+  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bm','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bm','fy'].includes(x[0]));
   n.innerHTML=it.map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
   n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;let el=k==='tv'?$('tv'):document.querySelector(`details[data-f="${k}"]`);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
     const y=el.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})}};
