@@ -33,7 +33,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx [data-fdt],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx [data-fdt],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .tgtbl{position:absolute;z-index:6;background:rgba(0,0,0,.86);border:1px solid #555;border-radius:5px;color:#fff;font-weight:700;cursor:grab;user-select:none;touch-action:none;min-width:190px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.tgtbl:active{cursor:grabbing}
 .tgtbl .tgh{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border-bottom:1px solid #444}.tgtbl .tgh span{color:#7CFC00}.tgtbl table{border-collapse:collapse;width:100%}.tgtbl td{padding:2px 8px;white-space:nowrap}.tgtbl td+td{text-align:center}
 .dlseg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.dlseg button{height:26px;padding:0 8px;font-size:12px}
@@ -57,7 +57,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.9</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -940,6 +940,7 @@ function paint(r){
   try{o+=bbrSVG(r,R,H)}catch(e){console.warn('bbrSVG',e)}
   try{o+=tgSVG(r,R,H)}catch(e){console.warn('tgSVG',e)}
   try{o+=fdSVG(r,R,H)}catch(e){console.warn('fdSVG',e)}
+  try{o+=vbSVG(r,R,H)}catch(e){console.warn('vbSVG',e)}
   try{o+=comboSVG(r,R,H)}catch(e){console.warn('comboSVG',e)}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
@@ -1048,12 +1049,12 @@ function legItems(){const I=S.ind,a=[];
   I.ema.forEach(([on,n,c],i)=>{if(on)a.push(['ema'+i,'EMA '+n,c])});if(I.sma[0])a.push(['sma','SMA '+I.sma[1],I.sma[2]]);if(I.vwap)a.push(['vwap','VWAP',I.vwapC||'#e2c9ff']);
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#2962ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
   if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
-  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.dz&&S.dz.on)a.push(['dz','Supply / Demand Zones','#e53935']);if(S.bbr)a.push(['bbr','BB Reversal Signal','#ff9800']);if(APP==='nse'&&S.tg&&S.tg.on)a.push(['tgl','TGL-LVB (Low Vol Breakout)','#ff9800']);if(APP==='nse'&&S.fd)a.push(['fd','FII/DII deals + Delivery %','#2962ff']);if(S.tl&&S.tl.sw)a.push(['tlsw','Swing trend lines','#e53935']);if(S.tl&&S.tl.hz)a.push(['tlhz','Horizontal S/R','#00a86b']);if(S.tl&&S.tl.on)a.push(['tl',S.tl.mode==='channel'?'Auto Trend Channel':'Auto Trend Line',S.tl.mode==='channel'?'#16c784':(S.tl.cL||'#4a6cf7')]);
+  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.dz&&S.dz.on)a.push(['dz','Supply / Demand Zones','#e53935']);if(S.bbr)a.push(['bbr','BB Reversal Signal','#ff9800']);if(APP==='nse'&&S.tg&&S.tg.on)a.push(['tgl','TGL-LVB (Low Vol Breakout)','#ff9800']);if(APP==='nse'&&S.fd)a.push(['fd','FII/DII deals + Delivery %','#2962ff']);if(APP==='nse'&&S.vb&&+S.vb.on)a.push(['vb','🚄 Vande Bharat Setup','#b45309']);if(S.tl&&S.tl.sw)a.push(['tlsw','Swing trend lines','#e53935']);if(S.tl&&S.tl.hz)a.push(['tlhz','Horizontal S/R','#00a86b']);if(S.tl&&S.tl.on)a.push(['tl',S.tl.mode==='channel'?'Auto Trend Channel':'Auto Trend Line',S.tl.mode==='channel'?'#16c784':(S.tl.cL||'#4a6cf7')]);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
   +`<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6" title="Day break line on/off">Day</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec" title="Session High/Low on/off">H/L</button>`}
-function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML=sesChips()+`<span class="hsep"></span><select data-vpm title="Volume Profile chart par">${[['off','📊 VP Off'],['sess','📊 Session VP'],['tsess','📊 Sess A/L/N'],['day','📊 Aaj'],['pday','📊 Kal'],['vis','📊 Visible']].map(([v,t])=>`<option value="${v}"${(S.vp.on?S.vp.mode:'off')===v?' selected':''}>${t}</option>`).join('')}</select><button data-tlt class="${S.tl&&S.tl.on?'on':''}" style="--c:#16c784" title="Badi auto trend line ON/OFF — settings ⚙ Chart Settings → 📐 Trend">📐 Trend</button><button data-dzt class="${S.dz&&S.dz.on?'on':''}" style="--c:#e53935" title="Supply / Demand zones ON/OFF (settings: ⚙ → 🟥 D/S Zones)">🟥 D/S</button><button data-tgl class="${S.tg&&S.tg.on?'on':''}" style="--c:#ff9800" title="TGL-LVB: Top Gainer/Loser Low Volume Breakout ON/OFF (sirf 5m)">⚡ TGL-LVB</button><button data-tgs title="TGL-LVB settings">⚙</button><button data-fdt class="${S.fd?'on':''}" style="--c:#2962ff" title="FII/DII deal nishaan + Delivery % chart par ON/OFF">🏦 FII/DII</button><button data-bbr class="${S.bbr?'on':''}" style="--c:#ff9800" title="BB 2-candle reversal BUY/SELL signal ON/OFF (band ke upar/neeche ulti candle)">🎯 BB Sig</button><button data-bbrf class="${S.bbrF!=='off'?'on':''}" style="--c:#ff9800" title="Filter badlo: 📍 Level par (Top/Bottom, S/R, PDH/PDL, OB, Max Pain) → ⇅ Trend ke saath → Sab signal">${S.bbrF==='level'?'📍 Level':S.bbrF==='trend'?'⇅ Trend':'Sab'}</button><button data-tlx="sw" class="${S.tl&&S.tl.sw?'on':''}" style="--c:#e53935" title="Chhoti swing trend lines (do swing jodkar) ON/OFF">╱ Swing</button><button data-tlx="hz" class="${S.tl&&S.tl.hz?'on':''}" style="--c:#00a86b" title="Horizontal Support / Resistance (2+ baar chhua level) ON/OFF">═ S/R</button><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
+function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML=sesChips()+`<span class="hsep"></span><select data-vpm title="Volume Profile chart par">${[['off','📊 VP Off'],['sess','📊 Session VP'],['tsess','📊 Sess A/L/N'],['day','📊 Aaj'],['pday','📊 Kal'],['vis','📊 Visible']].map(([v,t])=>`<option value="${v}"${(S.vp.on?S.vp.mode:'off')===v?' selected':''}>${t}</option>`).join('')}</select><button data-tlt class="${S.tl&&S.tl.on?'on':''}" style="--c:#16c784" title="Badi auto trend line ON/OFF — settings ⚙ Chart Settings → 📐 Trend">📐 Trend</button><button data-dzt class="${S.dz&&S.dz.on?'on':''}" style="--c:#e53935" title="Supply / Demand zones ON/OFF (settings: ⚙ → 🟥 D/S Zones)">🟥 D/S</button><button data-tgl class="${S.tg&&S.tg.on?'on':''}" style="--c:#ff9800" title="TGL-LVB: Top Gainer/Loser Low Volume Breakout ON/OFF (sirf 5m)">⚡ TGL-LVB</button><button data-tgs title="TGL-LVB settings">⚙</button><button data-vbt class="${S.vb&&+S.vb.on?'on':''}" style="--c:#b45309" title="🚄 Vande Bharat setup ON/OFF (sirf 5m)">🚄 V.Bharat</button><button data-vbs title="Vande Bharat settings">⚙</button><button data-fdt class="${S.fd?'on':''}" style="--c:#2962ff" title="FII/DII deal nishaan + Delivery % chart par ON/OFF">🏦 FII/DII</button><button data-bbr class="${S.bbr?'on':''}" style="--c:#ff9800" title="BB 2-candle reversal BUY/SELL signal ON/OFF (band ke upar/neeche ulti candle)">🎯 BB Sig</button><button data-bbrf class="${S.bbrF!=='off'?'on':''}" style="--c:#ff9800" title="Filter badlo: 📍 Level par (Top/Bottom, S/R, PDH/PDL, OB, Max Pain) → ⇅ Trend ke saath → Sab signal">${S.bbrF==='level'?'📍 Level':S.bbrF==='trend'?'⇅ Trend':'Sab'}</button><button data-tlx="sw" class="${S.tl&&S.tl.sw?'on':''}" style="--c:#e53935" title="Chhoti swing trend lines (do swing jodkar) ON/OFF">╱ Swing</button><button data-tlx="hz" class="${S.tl&&S.tl.hz?'on':''}" style="--c:#00a86b" title="Horizontal Support / Resistance (2+ baar chhua level) ON/OFF">═ S/R</button><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
 function showOHLC(r,t){
   const raw=r.raw;if(!raw||!raw.length||!r.ohlc)return;let i=raw.length-1;
   if(t!=null){let lo=0,hi=raw.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(raw[m].time<=t)lo=m;else hi=m-1}i=lo}
@@ -1382,7 +1383,7 @@ function applySt(){otxApply();const tv=$('tv');if(tv)tv.classList.toggle('light'
     if(r.ohlc){r.ohlc.style.display=+stG('ohlc')?'':'none';r.ohlc.style.fontSize=stG('sfs')+'px';r.ohlc.classList.toggle('nochg',!+stG('chg'));r.ohlc.classList.toggle('novol',!+stG('vol'))}
     if(r.leg)r.leg.style.display=+stG('leg')?'':'none';if(r.svg)r.svg.style.fontFamily=stG('ff');r._bcK=null});
   document.documentElement.style.setProperty('--cff',stG('ff'));ver++;cells.forEach(r=>{if(r.cb)cbBarCol(r)})}
-const STT=[['tg','⚡ TGL-LVB'],['dz','🟥 D/S Zones'],['tl','📐 Trend'],['sym','🕯 Symbol'],['st','📋 Status line'],['sc','📏 Scales'],['cv','🎨 Canvas'],['tm','🕐 Time'],['wm','💧 Watermark']];
+const STT=[['vb','🚄 V.Bharat'],['tg','⚡ TGL-LVB'],['dz','🟥 D/S Zones'],['tl','📐 Trend'],['sym','🕯 Symbol'],['st','📋 Status line'],['sc','📏 Scales'],['cv','🎨 Canvas'],['tm','🕐 Time'],['wm','💧 Watermark']];
 const DLGP={};
 function dragDlg(d){if(d._drg)return;d._drg=1;const p=DLGP[d.id];if(p){d.style.left=p.l+'px';d.style.top=p.t+'px';d.style.transform='none'}
   d.addEventListener('pointerdown',e=>{const h=e.target.closest('.cbh');if(!h||e.target.closest('button,select,input,label,a'))return;e.preventDefault();
@@ -1413,6 +1414,15 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +H('Crosshair')+Sel('chM','Mode',[[0,'Normal'],[1,'Magnet (candle par chipke)'],[2,'Chhupa do']])+C('chC','Rang','#758696')+Sel('chS','Style',LS)+N('chW','Width',1,4)+B('chL','Axis par label'),
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
       +`<p class="hint">Time zone sirf dikhne wala time badalta hai — candles wahi rehti hain.</p>`,
+    vb:H('🚄 Vande Bharat Setup')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-vbk="on"${+S.vb.on?' checked':''}></label>`
+      +`<label class="sr"><span>Setup time — se</span><input type="time" data-vbk="t1" value="${S.vb.t1}"></label><label class="sr"><span>tak</span><input type="time" data-vbk="t2" value="${S.vb.t2}"></label>`
+      +`<label class="sr"><span>Ek trade ka risk (₹) — QTY = Risk ÷ SL</span><input type="number" data-vbk="risk" min="100" max="100000" step="100" value="${S.vb.risk}"></label>`
+      +`<label class="sr"><span>Volume kitni pichhli candles se kam ho</span><input type="number" data-vbk="cmp" min="1" max="5" value="${S.vb.cmp}"></label>`
+      +`<label class="sr"><span>Rally kam se kam (% din ke open se)</span><input type="number" data-vbk="rally" min="0" max="10" step="0.1" value="${S.vb.rally}"></label>`
+      +`<label class="sr"><span>Kitne din ke setup chart par</span><select data-vbk="days">${[['1','Sirf aaj'],['2','Aaj + kal'],['5','5 din'],['all','Sab']].map(([v,t])=>`<option value="${v}"${String(S.vb.days)===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>Din ki pehli candle neeli</span><input type="checkbox" data-vbk="blue"${+S.vb.blue?' checked':''}></label><label class="sr"><span>Ulti taraf ke levels bhi (BUY mein S1-S3, SELL mein R1-R3)</span><input type="checkbox" data-vbk="both"${+S.vb.both?' checked':''}></label>`
+      +`<label class="sr"><span>Box ki jagah wapas default</span><button data-vbtp>↺ Reset</button></label>`
+      +`<p class="hint">Setup: stock din ke open se tez chal raha ho (rally), ${S.vb.t1}–${S.vb.t2} ke beech pehli ULTI candle (uptrend mein laal / downtrend mein hari) jiska volume pichhli ${S.vb.cmp} candles se kam ho. BUY = us candle ke High ke upar, SELL = Low ke neeche. SL = range (H−L). R1/R2/R3 = High + 1/2/3×range, S1/S2/S3 = Low − 1/2/3×range. Sirf 5 Min chart.</p>`,
     tg:H('TGL-LVB · Top Gainer/Loser – Low Volume Breakout')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tgk="on"${S.tg.on?' checked':''}></label>`
       +H('Setup')+`<label class="sr"><span>Trade Mode</span><select data-tgk="mode">${['Auto','Only Buy','Only Sell'].map(v=>`<option${S.tg.mode===v?' selected':''}>${v}</option>`).join('')}</select></label>`
       +[['skip','Ignore First Candles',1,10],['cmp','Volume Compare (Previous Candles)',1,10],['pl','Swing Left Bars',1,10],['pr','Swing Right Bars',1,10]].map(([k,l,a,b2])=>`<label class="sr"><span>${l}</span><input type="number" data-tgk="${k}" min="${a}" max="${b2}" value="${S.tg[k]}"></label>`).join('')
@@ -1453,7 +1463,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     wm:H('Watermark')+B('wm','Watermark dikhao')+Tx('wmT','Text (khaali = symbol + TF)','BTCUSD · 1m')+C('wmC','Rang',S.th==='light'?'#dddddd':'#2a2e36')+N('wmS','Font size',12,160)
       +Sel('wmH','Left / Right',[['left','Left'],['center','Beech'],['right','Right']])+Sel('wmV','Upar / Neeche',[['top','Upar'],['center','Beech'],['bottom','Neeche']])};
   d.innerHTML=`<div class="cbh"><b>▦ Chart Settings</b><select data-tpl><option value="">Template…</option><option value="tvd">TradingView Dark</option><option value="tvl">TradingView Light</option><option value="def">App default</option></select><button data-sx="close">✕</button></div>
-    <div class="stw"><nav>${STT.filter(([k])=>k!=='tg'||APP==='nse').map(([k,t])=>`<button data-stt="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</nav><div class="stb">${body[tab]}</div></div>
+    <div class="stw"><nav>${STT.filter(([k])=>(k!=='tg'&&k!=='vb')||APP==='nse').map(([k,t])=>`<button data-stt="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</nav><div class="stb">${body[tab]}</div></div>
     <div class="stf"><button data-sx="reset">↺ Sab reset</button><span>Har badlaav turant lagta hai aur save rehta hai</span><button data-sx="close" class="pri">Theek hai</button></div>`}
 const toHex=c=>{if(/^#[0-9a-f]{6}$/i.test(c||''))return c;const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||'');return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#808080'};
 const isLt=h=>{h=toHex(h);const n=parseInt(h.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>150};
@@ -1808,6 +1818,84 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const f=e.target.closest&&e.target.closest('[data-fdt]');if(f){S.fd=S.fd?0:1;if(S.fd)delete S.hid.fd;saveS();ver++;hdrSes();legRender()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bmrv!=null){S.bm.rv=+t.value;saveS();bmPanel()}});
 if(APP==='nse'){setTimeout(fdLoad,2000);setInterval(fdLoad,600000);setInterval(()=>{if(+S.bm.on)bmPanel()},15000)}
+/* ════════ 🚄 VANDE BHARAT SETUP (sirf NSE app, 5m) ════════
+   Rally ke baad (10:00–10:30) pehli ULTI candle jiska volume pichhli candles se kam ho = setup candle.
+   BUY = High ke upar, SELL = Low ke neeche, SL = range (H−L), R1/R2/R3 = H + 1/2/3×range, S1/S2/S3 = L − 1/2/3×range, MID = (H+L)/2, QTY = Risk ÷ range. */
+const VBD={on:1,t1:'10:00',t2:'10:30',risk:1000,cmp:2,rally:0.5,days:'1',blue:1,both:0,tc:0,tp:null,tcM:null,tpM:null};
+if(!S.vb)S.vb={...VBD,on:APP==='nse'?1:0};for(const k in VBD)if(S.vb[k]===undefined)S.vb[k]=VBD[k];
+let VBAL=new Set();
+const vbOn=()=>APP==='nse'&&S.vb&&+S.vb.on&&isYF(cur);
+function vbCalc(B){const P=S.vb,n=B.length,hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},t1=hm(P.t1),t2=hm(P.t2),cmp=Math.max(1,+P.cmp||2),rp=+P.rally||0;
+  const out=[];let d0=-1,dOpen=0,sig=null;
+  for(let i=0;i<n;i++){const b=B[i],day=Math.floor(b.time/86400),tod=b.time%86400,conf=i<n-1;
+    if(day!==d0){if(sig)out.push(sig);d0=day;dOpen=b.open;sig=null}
+    if(sig){ /* trade chal raha hai */
+      if(i>sig.i&&sig.st<3){const up=sig.dir>0;
+        if(sig.st===1){if(up?b.low<sig.l:b.high>sig.h){sig.st=3;sig.ev.push({i,k:'CANCEL'})}else if(up?b.high>sig.h:b.low<sig.l){sig.st=2;sig.ent=i;sig.ev.push({i,k:up?'BUY':'SELL',p:up?sig.h:sig.l})}}
+        if(sig.st===2&&i>sig.ent){const T=up?sig.R:sig.S;
+          if(up?b.low<=sig.l:b.high>=sig.h){sig.st=3;sig.ev.push({i,k:sig.hit?'SL (T'+sig.hit+' ke baad)':'SL HIT'})}
+          else{for(let k=sig.hit;k<3;k++){if(up?b.high>=T[k]:b.low<=T[k]){sig.hit=k+1;sig.ev.push({i,k:'T'+(k+1)+' ✔'})}else break}if(sig.hit>=3)sig.st=3}}
+        if(sig.st<3)sig.end=i}
+      continue}
+    if(!conf||tod<t1||tod>=t2||i<cmp+1)continue;
+    const p=B[i-1];if(Math.floor(p.time/86400)!==day)continue;
+    const mv=(p.close-dOpen)/dOpen*100,up=mv>=rp&&p.close>p.open,dn=mv<=-rp&&p.close<p.open,red=b.close<b.open,green=b.close>b.open;
+    let lowV=true;for(let k=1;k<=cmp;k++){const q=B[i-k];if(!q||Math.floor(q.time/86400)!==day||!(b.volume<q.volume)){lowV=false;break}}
+    if(!lowV||!b.volume)continue;
+    let dir=0;if(up&&red)dir=1;else if(dn&&green)dir=-1;if(!dir)continue;
+    const h=b.high,l=b.low,r=Math.max(h-l,1e-9),q=Math.floor((+P.risk||1000)/r);
+    sig={i,dir,h,l,rng:r,mid:(h+l)/2,qty:q,R:[h+r,h+2*r,h+3*r],S:[l-r,l-2*r,l-3*r],st:1,hit:0,ev:[],end:i,v:b.volume,mv}}
+  if(sig)out.push(sig);return out}
+function vbSVG(r,R,H){if(!vbOn()||S.hid.vb||!r.raw||!r.raw.length){if(r.vbD)r.vbD.style.display='none';return''}
+  const B=r.raw,n=B.length,P=S.vb,ok=r.tf==='5',y=v=>r.se.priceToCoordinate(v);let o='';
+  if(!ok){vbBox(r,ok,null);return''}
+  const k='V'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+JSON.stringify([P.t1,P.t2,P.risk,P.cmp,P.rally]);
+  if(r._vbK!==k){r._vbK=k;try{r.vb=vbCalc(B)}catch(e){console.warn('vbCalc',e);r.vb=[]}
+    const L=r.vb[r.vb.length-1],today=Math.floor(B[n-1].time/86400);if(L&&Math.floor(B[L.i].time/86400)===today){const nm=cur.split(':')[1];
+      const al=[['SETUP','🚄 VANDE BHARAT setup: '+nm+(L.dir>0?' BUY above '+pf(L.h):' SELL below '+pf(L.l))+' | SL '+pf(L.dir>0?L.l:L.h)+' | QTY '+L.qty]];
+      L.ev.forEach(e=>al.push([e.k+e.i,'🚄 VB '+nm+': '+e.k+(e.p!=null?' @ '+pf(e.p):'')]));
+      al.forEach(([kk,t])=>{const key=cur+'|'+B[L.i].time+'|'+kk;if(VBAL.has(key))return;VBAL.add(key);if(r._vbInit){try{toast({title:t,link:'#',src:'Vande Bharat',t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}}})}
+    r._vbInit=1}
+  const days=[...new Set(B.map(b=>Math.floor(b.time/86400)))],cut=P.days==='all'?0:days[Math.max(0,days.length-(+P.days||1))]*86400,X=i=>t2x(r,B[Math.min(i,n-1)].time);
+  const sp=n>1?Math.abs((X(n-1)??0)-(X(n-2)??0))||6:6,fs=11;
+  /* pehli candle neeli */
+  if(+P.blue){let d=-1;B.forEach((b,i)=>{const dd=Math.floor(b.time/86400);if(dd===d)return;d=dd;if(b.time<cut)return;const x=X(i);if(x==null||x<-sp||x>R)return;const a=y(Math.max(b.open,b.close)),c=y(Math.min(b.open,b.close)),hh=y(b.high),ll=y(b.low);if(a==null)return;const w=Math.max(2,sp*.7);
+    o+=`<line x1="${x}" y1="${hh}" x2="${x}" y2="${ll}" stroke="#1e40ff" stroke-width="1.5"/><rect x="${x-w/2}" y="${a}" width="${w}" height="${Math.max(1,c-a)}" fill="#2445ff"/>`})}
+  (r.vb||[]).filter(s=>B[s.i].time>=cut).forEach(s=>{const x0=X(s.i),x1=(X(Math.min(n-1,s.end+1))??x0)+sp;if(x0==null||x1<0||x0>R)return;const up=s.dir>0,b=B[s.i];
+    /* setup candle ka dabba */
+    const yh=y(b.high),yl=y(b.low);if(yh!=null&&yl!=null)o+=`<rect x="${x0-sp*.6}" y="${yh-3}" width="${sp*1.2}" height="${yl-yh+6}" fill="none" stroke="#ffd600" stroke-width="2"/>`;
+    const ln=(v,c,da,t,w)=>{const yy=y(v);if(yy==null)return'';return`<line x1="${x0}" y1="${yy}" x2="${x1}" y2="${yy}" stroke="${c}" stroke-width="${w||1.5}"${da?` stroke-dasharray="${da}"`:''}/><text class="nb" x="${x1+3}" y="${yy+4}" fill="${c}" font-size="${fs}" font-weight="700">${t} ${pf(v)}</text>`};
+    o+=ln(up?s.h:s.l,'#2962ff','',up?'BUY >':'SELL <',2)+ln(up?s.l:s.h,'#e53935','6 4','SL',2)+ln(s.mid,'#9e9e9e','2 3','MID',1);
+    (up?s.R:s.S).forEach((v,k)=>o+=ln(v,'#16c784','3 3',(up?'R':'S')+(k+1),1.5));
+    if(+P.both)(up?s.S:s.R).forEach((v,k)=>o+=ln(v,'rgba(160,160,160,.6)','2 4',(up?'S':'R')+(k+1),1));
+    /* label */
+    const lab=(i,t,bg,below)=>{const x=X(i),bb=B[i],ye=y(below?bb.low:bb.high);if(x==null||ye==null)return'';const w=t.length*fs*.62+12,h=fs+7,ty=lbPlace(r,x,w,h,below?ye+8:ye-8-h,below);
+      return`<polygon class="nb" points="${x},${below?ty-5:ty+h+5} ${x-5},${below?ty:ty+h} ${x+5},${below?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/><text class="nb" x="${x}" y="${ty+h/2+fs*.36}" fill="#fff" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
+    o+=lab(s.i,'🚄 VB '+(up?'BUY':'SELL')+' · QTY '+s.qty,'#b45309',!up);
+    s.ev.forEach(e=>{const m=e.k==='BUY'?['BUY '+pf(e.p),'#16a34a',1]:e.k==='SELL'?['SELL '+pf(e.p),'#dc2626',0]:/^T/.test(e.k)?[e.k,'#0d9488',!up]:e.k==='CANCEL'?['CANCEL','#787b86',up]:[e.k,'#7f1d1d',up];o+=lab(e.i,m[0],m[1],m[2])})});
+  const last=(r.vb||[]).filter(s=>Math.floor(B[s.i].time/86400)===Math.floor(B[n-1].time/86400)).pop();vbBox(r,ok,last||null);return o}
+/* AmiBroker jaisa QTY/SL/R/S box — pakad kar hilao, click = chhota/bada */
+function vbBox(r,ok,s){const P=S.vb,mob=matchMedia('(max-width:700px)').matches,TC=mob?'tcM':'tc',TP=mob?'tpM':'tp';let d=r.vbD;
+  if(!d||!d.isConnected){d=document.createElement('div');d.className='tgtbl vbbox';r.bd.appendChild(d);r.vbD=d;
+    d.addEventListener('pointerdown',e=>{e.stopPropagation();const pr=r.bd.getBoundingClientRect(),dr=d.getBoundingClientRect(),ox=e.clientX-dr.left,oy=e.clientY-dr.top,sx=e.clientX,sy=e.clientY,thr=e.pointerType==='mouse'?4:10;let mv=0;try{d.setPointerCapture(e.pointerId)}catch(_){}
+      const M=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>thr)mv=1;if(!mv)return;const L=Math.max(0,Math.min(pr.width-dr.width,ev.clientX-pr.left-ox)),T=Math.max(0,Math.min(pr.height-30,ev.clientY-pr.top-oy));d.style.left=L+'px';d.style.top=T+'px';P[TP]={l:Math.round(L),t:Math.round(T)}},
+        U=()=>{d.removeEventListener('pointermove',M);d.removeEventListener('pointerup',U);d.removeEventListener('pointercancel',U);if(mv)saveS();else{P[TC]=+P[TC]?0:1;saveS();d._h='';ver++}};
+      d.addEventListener('pointermove',M);d.addEventListener('pointerup',U);d.addEventListener('pointercancel',U)});
+    ['wheel','mousedown','touchstart','dblclick','contextmenu'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
+  const st=!s?'Setup ka wait ('+P.t1+'–'+P.t2+')':s.st===1?(s.dir>0?'BUY above '+pf(s.h):'SELL below '+pf(s.l)):s.st===2?(s.dir>0?'IN BUY':'IN SELL')+(s.hit?' · T'+s.hit+' ✔':''):(s.ev.length?s.ev[s.ev.length-1].k:'Closed');
+  let h=`<div class="tgh"><b>⠿ 🚄 VANDE BHARAT</b><span>${+P[TC]?(s?esc(st):'▸'):'▾'}</span></div>`;
+  if(!+P[TC]){if(!ok)h+='<table><tr><td colspan="2" style="color:#ffd600">5 Min timeframe lagao</td></tr></table>';
+    else if(s){const f=v=>pf(Math.round(v*20)/20);h+=`<table><tr><td>QTY : ${s.qty}</td><td>SL : ${f(s.rng)}</td></tr>`+[0,1,2].map(k=>`<tr><td style="color:#7cb3ff">R${k+1} : ${f(s.R[k])}</td><td style="color:#7CFC00">S${k+1} : ${f(s.S[k])}</td></tr>`).join('')
+      +`<tr><td colspan="2" style="color:#ccc">MID : ${f(s.mid)}</td></tr><tr><td colspan="2" style="color:#ff9800">${esc(st)}</td></tr><tr><td colspan="2" style="color:#aaa;font-weight:600">Setup ${new Date((r.raw[s.i].time-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})} · Risk ₹${P.risk}</td></tr></table>`}
+    else h+=`<table><tr><td colspan="2" style="color:#ff9800">${esc(st)}</td></tr></table>`}
+  if(d._h!==h){d._h=h;d.innerHTML=h}d.style.display='';d.style.fontSize=(mob?10.5:12)+'px';const tp=P[TP];
+  if(tp){d.style.right='auto';d.style.left=Math.min(tp.l,Math.max(0,r.bd.clientWidth-d.offsetWidth))+'px';d.style.top=tp.t+'px'}else{d.style.right='auto';d.style.left=(mob?40:48)+'px';d.style.top=(mob?60:56)+'px'}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vbt]');if(b){S.vb.on=+S.vb.on?0:1;if(+S.vb.on)delete S.hid.vb;saveS();ver++;hdrSes();legRender();return}
+  const g=e.target.closest&&e.target.closest('[data-vbs]');if(g){stDlg('vb');return}
+  const z=e.target.closest&&e.target.closest('[data-vbtp]');if(z){S.vb.tp=null;S.vb.tpM=null;S.vb.tc=0;saveS();cells.forEach(r=>{if(r.vbD)r.vbD._h=''});ver++}});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.vbk||!t.closest('#stDlg'))return;if(ev==='input'&&t.type!=='number')return;const k=t.dataset.vbk;
+  S.vb[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?+t.value:t.value;if(k==='on'&&+S.vb.on)delete S.hid.vb;cells.forEach(r=>r._vbK=null);saveS();ver++;hdrSes();legRender()}));
+
 /* Mobile: zoom buttons */
 function zoomCh(r,k){try{const ts=r.ch.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;if(k===0){ts.fitContent();return}const w=lr.to-lr.from,nw=Math.max(15,Math.min(3000,w*(k>0?.7:1.4)));ts.setVisibleLogicalRange({from:lr.to-nw,to:lr.to})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zm]');if(!b)return;const c=b.closest('.cell'),r=cells.find(x=>x.bd&&c&&c.contains(x.bd))||cells[0];if(r)zoomCh(r,+b.dataset.zm)});
@@ -1932,7 +2020,7 @@ function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
   const I=S.ind;delete S.hid[k];
   if(/^ema\d$/.test(k))I.ema[+k[3]][0]=0;else if(k==='sma')I.sma[0]=0;else if(k==='vwap')I.vwap=0;else if(k==='bb')I.bb[0]=0;else if(k==='st')I.st[0]=0;else if(k==='osc')I.osc='none';
-  else if(k==='dz'){S.dz.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='bbr'){S.bbr=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tgl'){S.tg.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='fd'){S.fd=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tl'||k==='tlsw'||k==='tlhz'){if(k==='tl')S.tl.on=0;else S.tl[k.slice(2)]=0;saveS();ver++;hdrSes();legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
+  else if(k==='dz'){S.dz.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='bbr'){S.bbr=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tgl'){S.tg.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='fd'){S.fd=0;saveS();ver++;hdrSes();legRender();return}else if(k==='vb'){S.vb.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tl'||k==='tlsw'||k==='tlhz'){if(k==='tl')S.tl.on=0;else S.tl[k.slice(2)]=0;saveS();ver++;hdrSes();legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
   saveS();cells.forEach(indApply);panel();obPanel();mpPanel();ver++;legRender()}
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{if(!tb.querySelector('[data-g]'))return;
