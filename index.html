@@ -47,7 +47,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.2.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -477,7 +477,7 @@ const fyCfg=()=>get('fy_cfg',{}),fyTok=()=>{const c=fyCfg();return c.tok&&c.exp>
 const fySym=s=>{const [ex,nm]=s.split(':');const IDX={'BSE:SENSEX':'BSE:SENSEX-INDEX','NSE:NIFTY':'NSE:NIFTY50-INDEX','NSE:BANKNIFTY':'NSE:NIFTYBANK-INDEX','NSE:CNXFINANCE':'NSE:FINNIFTY-INDEX','NSE:NIFTYMIDCAP':'NSE:MIDCPNIFTY-INDEX','NSE:CNXIT':'NSE:NIFTYIT-INDEX','BSE:BANKEX':'BSE:BANKEX-INDEX'};
   if(IDX[s])return IDX[s];if(/-(EQ|INDEX)$|\d{2}[A-Z]{3}/.test(nm))return 'NSE:'+nm;const n=nm==='M_M'?'M&M':nm.replace(/_/g,'-');return 'NSE:'+n+'-EQ'};
 async function fyGet(path){const c=fyCfg(),r=await fetch(FY.api+path,{headers:{Authorization:c.app+':'+c.tok}});const j=await r.json().catch(()=>({}));
-  if(r.status===401||j.code===-15||j.code===-16||j.code===-8){const cc=fyCfg();cc.tok=null;put('fy_cfg',cc);try{fyPanel()}catch(e){}throw new Error('fyers-auth')}if(j.s!=='ok')throw new Error('fyers '+(j.message||r.status));return j}
+  if(r.status===401||j.code===-15||j.code===-16||j.code===-8){const cc=fyCfg();cc.tok=null;put('fy_cfg',cc);try{fyPanel()}catch(e){}throw new Error('fyers-auth')}if(j.s!=='ok'){if(/limit|429/i.test(j.message||'')||r.status===429)FY.pause=Date.now()+20000;throw new Error('fyers '+(j.message||r.status))}return j}
 async function fyKl(iv,lim,endT){const res={'1m':'1','3m':'3','5m':'5','15m':'15','30m':'30','1h':'60','2h':'120','4h':'240'}[iv],to=endT?endT-19800-1:Math.floor(Date.now()/1000),cv=a=>({time:a[0]+19800,open:a[1],high:a[2],low:a[3],close:a[4],volume:a[5]||0}),sym=encodeURIComponent(fySym(cur));
   let out=[];
   if(res){const mins=+res,days=Math.min(99,Math.ceil(lim*mins/375)+4);const j=await fyGet(`/data/history?symbol=${sym}&resolution=${res}&date_format=0&range_from=${to-days*86400}&range_to=${to}&cont_flag=1`);out=(j.candles||[]).map(cv)}
@@ -490,7 +490,7 @@ async function fyQuotes(syms){const out={};for(let i=0;i<syms.length;i+=50){cons
     (j.d||[]).forEach(q=>{const s=part.find(x=>fySym(x)===q.n);if(s&&q.v)out[s]=q.v})}return out}
 /* live LTP: chart ki aakhri candle har 1 sec update */
 function fyLive(rec,id,tfc,onK){const TR=tfRow(tfc),mins={'1m':1,'3m':3,'5m':5,'15m':15,'30m':30,'1h':60,'2h':120,'4h':240}[TR[2]];
-  const tick=async()=>{if(id!==run||!rec.ch||!rec.raw||!rec.raw.length||!fyOn())return;try{const q=(await fyQuotes([cur]))[cur];if(!q||q.lp==null)return;const lp=+q.lp,now=Math.floor(Date.now()/1000)+19800,tod=now%86400;
+  const tick=q=>{if(id!==run||!rec.ch||!rec.raw||!rec.raw.length||!fyOn())return;try{if(!q||q.lp==null)return;const lp=+q.lp,now=Math.floor(Date.now()/1000)+19800,tod=now%86400;
       if(tod<33300||tod>55800)return; /* sirf market time (9:15-15:30) */
       let bt;if(mins){const sec=mins*60,d0=Math.floor(now/86400)*86400+33300;bt=d0+Math.floor((now-d0)/sec)*sec}else bt=Math.floor(now/86400)*86400;
       const raw=rec.raw,last=raw[raw.length-1];let b;
@@ -498,9 +498,13 @@ function fyLive(rec,id,tfc,onK){const TR=tfRow(tfc),mins={'1m':1,'3m':3,'5m':5,'
       else if(mins||TR[2]==='1d'){if(bt<last.time)return;b=bt===last.time?{...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp}:{time:bt,open:lp,high:lp,low:lp,close:lp,volume:0}}
       else b={...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp,time:last.time};
       onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume});rec.fyLive=Date.now()}catch(e){}};
-  timers.push(setInterval(tick,1000))}
+  FY.cbs=(FY.cbs||[]).filter(x=>x.id===run);FY.cbs.push({id,tick})}
 /* watchlist live prices */
-async function fyWL(){if(!fyOn())return;try{const ss=wl.filter(s=>isYF(s)),q=await fyQuotes(ss);Object.entries(q).forEach(([s,v])=>PX[s]={p:+v.lp,c:+v.chp||0});renderWL()}catch(e){}}
+FY.ix=0;async function fyWL(){if(!fyOn()||FY.busy||(FY.pause&&Date.now()<FY.pause)||document.hidden)return;FY.busy=1;
+  try{const all=wl.filter(s=>isYF(s)&&s!==cur),n=49,chunk=all.length?all.slice(FY.ix,FY.ix+n):[];FY.ix=FY.ix+n>=all.length?0:FY.ix+n;
+    const ss=(isYF(cur)?[cur]:[]).concat(chunk),q=await fyQuotes(ss);
+    Object.entries(q).forEach(([s,v])=>PX[s]={p:+v.lp,c:+v.chp||0});renderWL();
+    if(q[cur])(FY.cbs||[]).filter(x=>x.id===run).forEach(x=>x.tick(q[cur]))}catch(e){}finally{FY.busy=0}}
 /* login flow */
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function fyLogin(){const c=fyCfg(),app=($('fyApp').value||'').trim(),sec=($('fySec').value||'').trim();if(!app){alert('Pehle Fyers App ID daaliye');return}
@@ -2104,7 +2108,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRea
 
 chart();renderJ();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(APP==='nse'){fyCallback().then(()=>{fyPanel();if(fyOn()){chart();fyWL()}});setInterval(fyWL,5000);fyPanel();const yq=async()=>{if(fyOn())return;try{const r=await fetch(YFB+'_quotes.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();Object.entries(j.q||{}).forEach(([k,v])=>PX[k]=v);YFAT=j.at;renderWL()}catch(e){}};yq();setInterval(yq,60000)}
+if(APP==='nse'){fyCallback().then(()=>{fyPanel();if(fyOn()){chart();fyWL()}});setInterval(fyWL,2000);fyPanel();const yq=async()=>{if(fyOn())return;try{const r=await fetch(YFB+'_quotes.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();Object.entries(j.q||{}).forEach(([k,v])=>PX[k]=v);YFAT=j.at;renderWL()}catch(e){}};yq();setInterval(yq,60000)}
 (()=>{const q=$('quick');if(q)q.innerHTML=q.dataset[APP];document.title=APP==='nse'?'Trading Desk · NSE/BSE':'Trading Desk · Crypto + Gold';
   const sw=document.querySelector('.appsw');if(sw)sw.innerHTML=APP==='nse'?'<b class="appn">NSE · BSE</b><a class="appl" href="../">₿ Crypto + Gold app ↗</a>':'<b class="appn">Crypto + Gold</b><a class="appl" href="nse/">🇮🇳 NSE / BSE app ↗</a>';
   const si=$('sym');if(si)si.placeholder=APP==='nse'?'Symbol, jaise NSE:NIFTY ya BSE:RELIANCE':'Symbol, jaise DELTA:BTCUSD ya BINANCE:ETHUSDT';})();
