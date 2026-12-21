@@ -33,9 +33,10 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-nse details[data-f="cgl"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx [data-fdt],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx [data-fdt],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .tgtbl{position:absolute;z-index:6;background:rgba(0,0,0,.86);border:1px solid #555;border-radius:5px;color:#fff;font-weight:700;cursor:grab;user-select:none;touch-action:none;min-width:190px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.tgtbl:active{cursor:grabbing}
 .tgtbl .tgh{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border-bottom:1px solid #444}.tgtbl .tgh span{color:#7CFC00}.tgtbl table{border-collapse:collapse;width:100%}.tgtbl td{padding:2px 8px;white-space:nowrap}.tgtbl td+td{text-align:center}
+.bihit{padding:6px 8px;border-radius:5px;background:rgba(127,127,127,.12);font-size:12.5px;margin:4px 0;line-height:1.5}
 .dlseg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.dlseg button{height:26px;padding:0 8px;font-size:12px}
 .dlr{border-left:4px solid #888;padding:5px 8px;margin:4px 0;border-radius:4px;background:rgba(127,127,127,.08);cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}.dlr:hover{background:rgba(127,127,127,.18)}.dlr.b{border-color:#16c784}.dlr.s{border-color:#e53935}.dlr span{font-weight:700;text-align:right}.dlr small{grid-column:1/3;opacity:.8;line-height:1.45}
 .dk{font-style:normal;font-size:9.5px;font-weight:800;padding:0 4px;border-radius:3px;color:#fff;background:#666}.dk.FII{background:#2962ff}.dk.DII{background:#8e24aa}.dk.PRO{background:#00897b}
@@ -58,7 +59,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.6.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -300,6 +301,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="cgl" open><summary><span class="fi">🚀</span>Crypto Top Gainers / Losers<em></em></summary><div class="fb" id="sCgl"></div></details>
       <details class="fd" data-f="vbs"><summary><span class="fi">🚄</span>Vande Bharat Setup<em></em></summary><div class="fb" id="sVbs"></div></details>
       <details class="fd" data-f="tgs"><summary><span class="fi">⚡</span>TGL Signals (Scanner)<em></em></summary><div class="fb" id="sTgs"></div></details>
+      <details class="fd" data-f="bi"><summary><span class="fi">🔮</span>Kal ka Bias (FII/DII + delivery)<em></em></summary><div class="fb" id="sBi"></div></details>
       <details class="fd" data-f="bm"><summary><span class="fi">💰</span>Big Money (aaj LIVE)<em></em></summary><div class="fb" id="sBm"></div></details>
       <details class="fd" data-f="dl"><summary><span class="fi">🏦</span>FII / DII Deals (aaj)<em></em></summary><div class="fb" id="sDl"></div></details>
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
@@ -1961,6 +1963,25 @@ function cglPanel(){const el=$('sCgl');if(!el)return;const P=S.cgl,N=+P.n||10,mt
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-cglo]');if(r)load('DELTA:'+r.dataset.cglo)});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.cglk){S.cgl[t.dataset.cglk]=+t.value;saveS();cglPanel()}});
 if(APP!=='nse'){setTimeout(cglLoad,1200);setInterval(cglLoad,60000)}
+
+/* ════════ 🔮 Kal ka Bias (NSE app) — GitHub Action roz shaam banata hai: yf/_bias.json ════════ */
+const BI={j:null,f:S.bif||'B'};
+async function biLoad(){if(APP!=='nse')return;try{const r=await fetch(YFB+'_bias.json?t='+Math.floor(Date.now()/300000),{cache:'no-store'});if(r.ok)BI.j=await r.json()}catch(e){}biPanel()}
+function biPanel(){const el=$('sBi');if(!el)return;const j=BI.j;if(!j||!j.rows){el.innerHTML='<p class="hint">Data load ho raha hai… (roz market band hone ke baad banta hai)</p>';return}
+  const dt=s=>s?s.slice(6,8)+'-'+['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+s.slice(4,6)]:'',pc=(h,n)=>n?Math.round(h/n*100)+'%':'—',A=j.acc||{};
+  const B=j.rows.filter(r=>r.b==='B'),Sx=j.rows.filter(r=>r.b==='S').sort((a,b)=>a.sc-b.sc),N=j.rows.filter(r=>r.b==='N'),f=BI.f;
+  const row=r=>`<div class="dlr ${r.b==='B'?'b':r.b==='S'?'s':''}" data-bio="${esc(r.s)}"><b>${esc(r.s.split(':')[1])}</b><span class="${r.sc>0?'up':r.sc<0?'dn':''}">${r.sc>0?'+':''}${r.sc} ${r.b==='B'?'🟢 Bullish':r.b==='S'?'🔴 Bearish':'⚪'}</span><small>${esc((r.why||[]).join(' · ')||'—')} · close ${pf(r.c)} (${r.chg>=0?'+':''}${r.chg}%)</small></div>`;
+  const p=j.prev;let pv='';if(p&&p.rows&&p.rows.length){const bu=p.rows.filter(x=>x.b==='B'&&x.next!=null),be=p.rows.filter(x=>x.b==='S'&&x.next!=null);
+    pv=`<p class="hint" style="margin:2px 0">📋 ${dt(p.d)} ke bias ka nateeja: Bullish ${bu.filter(x=>x.next>0).length}/${bu.length} upar gaye · Bearish ${be.filter(x=>x.next<0).length}/${be.length} neeche gaye</p>`}
+  el.innerHTML=`<p class="hint" style="margin:2px 0 4px">📅 <b>${dt(j.date)}</b> ke data se → agle din ka andaza · NIFTY ${j.nifty>=0?'+':''}${j.nifty}%</p>`
+    +`<div class="bihit"><b>Hisaab (pichhle ${A.days||0} din):</b> 🟢 Bullish sahi <b>${pc(A.bh,A.bn)}</b> (${A.bh}/${A.bn}) · 🔴 Bearish sahi <b>${pc(A.sh,A.sn)}</b> (${A.sh}/${A.sn})${(A.bn&&A.bh/A.bn<.5)||(A.sn&&A.sh/A.sn<.5)?'<br><span style="color:#ffb020">⚠ Abhi 50% se kam sahi — is score par akele bharosa mat kijiye.</span>':''}</div>`+pv
+    +`<div class="seg dlseg">${[['B','🟢 Bullish ('+B.length+')'],['S','🔴 Bearish ('+Sx.length+')'],['N','⚪ Neutral ('+N.length+')']].map(([k,t])=>`<button data-bif="${k}" class="${f===k?'on':''}">${t}</button>`).join('')}</div>`
+    +((f==='B'?B:f==='S'?Sx:N).map(row).join('')||'<p class="hint">Is list mein koi stock nahi.</p>')
+    +`<p class="hint">Score = FII/DII deal (±1/2) + delivery % avg se 10%+ zyada (±1/2) + volume 2x & VWAP (±1) + close High/Low ke paas (±1) + SMA20 ke upar/neeche (±1) + NIFTY (±0.5). +2 ya zyada = Bullish, −2 ya kam = Bearish. "Sahi" = agle din ka close upar/neeche. Raat ki khabar ya gap isse badal sakta hai — sirf andaza, guarantee nahi.</p>`;
+  const em=document.querySelector('details[data-f="bi"] em');if(em)em.textContent=j.date?dt(j.date)+' · 🟢'+B.length+' 🔴'+Sx.length:''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bif]');if(b){BI.f=S.bif=b.dataset.bif;saveS();biPanel();return}
+  const r=e.target.closest&&e.target.closest('[data-bio]');if(r)load(r.dataset.bio)});
+if(APP==='nse'){setTimeout(biLoad,1800);setInterval(biLoad,600000)}
 
 /* Mobile: zoom buttons */
 function zoomCh(r,k){try{const ts=r.ch.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;if(k===0){ts.fitContent();return}const w=lr.to-lr.from,nw=Math.max(15,Math.min(3000,w*(k>0?.7:1.4)));ts.setVisibleLogicalRange({from:lr.to-nw,to:lr.to})}catch(e){}}

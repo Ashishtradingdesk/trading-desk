@@ -6,7 +6,7 @@ on:
     - cron: '15 13 * * 1-5'      # 18:45 IST - bulk/block deals ki final file
   push:
     branches: [main]
-    paths: ['.github/workflows/nse-data.yml', 'tools/nse_data.py', 'tools/nse_deals.py', 'tools/nse_symbols.json']
+    paths: ['.github/workflows/nse-data.yml', 'tools/nse_data.py', 'tools/nse_deals.py', 'tools/nse_bias.py', 'tools/nse_symbols.json']
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,6 +29,9 @@ jobs:
       - name: NSE bulk / block deals (FII / DII)
         continue-on-error: true
         run: python3 tools/nse_deals.py out
+      - name: Kal ka Bias (agle din ka andaza + hisaab)
+        continue-on-error: true
+        run: python3 tools/nse_bias.py out
       - name: data branch par daalo (sirf ek commit, purana history nahi)
         run: |
           cd out
