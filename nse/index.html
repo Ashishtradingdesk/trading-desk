@@ -54,7 +54,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1670,10 +1670,25 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
         L.push({x1,x2,y1:yt-1,y2:yt+h+1});const ym=yt+h/2,tip=left?x-gap:x+gap,tail=left?tip-al:tip+al,bx=left?x1:x2-tw,ah=left?-6:6;
         const arr=(col,wd)=>`<line x1="${tail}" y1="${ym}" x2="${tip+ah*.6}" y2="${yy}" stroke="${col}" stroke-width="${wd}" stroke-linecap="round"/><polygon points="${tip},${yy} ${tip+ah},${yy-4} ${tip+ah},${yy+4}" fill="${col}" stroke="${col}" stroke-width="${wd-2}"/>`;
         return arr('#fff',4.5)+arr('#000',2)+`<rect class="nb" x="${bx}" y="${yt}" width="${tw}" height="${h}" rx="3" fill="${c==='#000'?'#fff':c}" stroke="#000" stroke-width="1"/><text class="nb" x="${bx+tw/2}" y="${ym+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
-    T.sigs.forEach(s=>{if(+P.lvl)o+=volTag(s.i,'LV ('+(s.v!=null?fv(s.v):'–')+')','#ffd600')});
     T.ev.forEach(ev=>{if(ev.k==='CANCEL'&&!+P.cxl)return;const x=X(ev.i);if(x==null||x<0||x>R)return;const b=B[ev.i],yy=y(ev.up?b.low:b.high);if(yy==null)return;
       const m={CANCEL:['CANCEL','#787b86'],BUY:['BUY\n'+pf(ev.p),'#16a34a'],SELL:['SELL\n'+pf(ev.p),'#dc2626'],'SL HIT':['SL HIT','#7f1d1d'],'TARGET ✔':['TARGET ✔','#0d9488']}[ev.k];o+=lab(x,yy,ev.up,m[0],m[1],'#fff')});
-    if(+P.vol)T.ign.forEach(i=>{const b=B[i],d0=Math.floor(b.time/86400);let c=1;for(let k=i-1;k>=0&&Math.floor(B[k].time/86400)===d0;k--)c++;const v=tgIsIdx(cur)?TGV.m.get(b.time):b.volume;o+=volTag(i,'C'+c+' ('+(v!=null?fv(v):'–')+')',tc)})}
+    const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),hx=x2-7*Math.cos(a),hy=y2-7*Math.sin(a),px=4*Math.sin(a),py=-4*Math.cos(a),ln=(c,w)=>`<line x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+        return ln('#fff',4)+ln('#000',1.8)+`<polygon points="${x2},${y2} ${hx+px},${hy+py} ${hx-px},${hy-py}" fill="#000" stroke="#fff" stroke-width="1"/>`};
+      const box=(x,yt,t,fill)=>{const tw=t.length*fs*.62+12,h=fs+7;return{tw,h,svg:`<rect class="nb" x="${x}" y="${yt}" width="${tw}" height="${h}" rx="3" fill="${fill}" stroke="#000" stroke-width="1"/><text class="nb" x="${x+tw/2}" y="${yt+h/2+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`}};
+      if(+P.vol){const runs=[];T.ign.forEach(i=>{const l=runs[runs.length-1];if(l&&i===l[l.length-1]+1)l.push(i);else runs.push([i])});
+        runs.forEach(rn=>{const xs=rn.map(X);if(xs.some(v=>v==null)||xs[xs.length-1]<-sp||xs[0]>R)return;const d0=Math.floor(B[rn[0]].time/86400);let c0=1;for(let k=rn[0]-1;k>=0&&Math.floor(B[k].time/86400)===d0;k--)c0++;
+          /* 1) har candle ke upar number badge */
+          const bd=rn.map((i,q)=>{const x=xs[q],yh=y(B[i].high);if(yh==null)return null;const yy=lbPlace(r,x,15,15,yh-20,false);return{x,yc:yy+7.5,n:c0+q}});
+          bd.forEach(b=>{if(b)o+=`<circle class="nb" cx="${b.x}" cy="${b.yc}" r="7.5" fill="#fff" stroke="#000" stroke-width="1.3"/><text class="nb" x="${b.x}" y="${b.yc+3.6}" fill="#000" font-size="10" font-weight="800" text-anchor="middle">${b.n}</text>`});
+          /* 2) ek hi box mein sabka volume, arrow C1 badge ki taraf */
+          const t=rn.map((i,q)=>{const v=tgIsIdx(cur)?TGV.m.get(B[i].time):B[i].volume;return 'C'+(c0+q)+' '+(v!=null?fv(v):'–')}).join('  |  '),f=bd[0];if(!f)return;
+          const bx=box(0,0,t,'#fff'),al=26;let x1=f.x-10-al-bx.tw,yt=f.yc-bx.h/2,ok1=x1>2&&!(r._lb||[]).some(q=>x1<q.x2&&x1+bx.tw>q.x1&&yt<q.y2&&yt+bx.h>q.y1);
+          if(ok1){r._lb.push({x1,x2:x1+bx.tw+al,y1:yt-1,y2:yt+bx.h+1});o+=arrow(x1+bx.tw+2,yt+bx.h/2,f.x-9,f.yc)+box(x1,yt,t,'#fff').svg}
+          else{x1=Math.max(2,Math.min(R-bx.tw-2,f.x-bx.tw/2));yt=lbPlace(r,x1+bx.tw/2,bx.tw,bx.h,f.yc-bx.h-30,false);o+=arrow(f.x,yt+bx.h+1,f.x,f.yc-9)+box(x1,yt,t,'#fff').svg}})}
+      /* 3) LV: candle ke neeche (BUY) / upar (SELL), seedha arrow */
+      if(+P.lvl)T.sigs.forEach(sg=>{const x=X(sg.i);if(x==null||x<0||x>R)return;const b=B[sg.i],up=sg.dir===1,ye=y(up?b.low:b.high);if(ye==null)return;
+        const t='LV '+(sg.v!=null?fv(sg.v):'–'),bx=box(0,0,t,'#ffd600'),x1=Math.max(2,Math.min(R-bx.tw-2,x-bx.tw/2)),yt=lbPlace(r,x,bx.tw,bx.h,up?ye+26:ye-26-bx.h,up);
+        o+=arrow(x,up?yt-1:yt+bx.h+1,x,up?ye+3:ye-3)+box(x1,yt,t,'#ffd600').svg});}
   tgTable(r,ok,T0);
   return o}
 function tgTable(r,ok,T){const P=S.tg;let d=r.tgD;if(!+P.tbl){if(d)d.style.display='none';return}
