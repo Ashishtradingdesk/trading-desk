@@ -1999,7 +1999,19 @@ function pzSetup(r){if(!matchMedia('(pointer:coarse)').matches||!r.se||!r.bd)ret
     apply()},{passive:false});
   z.addEventListener('touchend',e=>{e.stopPropagation();if(e.touches.length===0)t0=null},{passive:false})}
 /* Mobile: zoom buttons */
-function zoomCh(r,k){try{const ts=r.ch.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;if(k===0){ts.fitContent();return}const w=lr.to-lr.from,nw=Math.max(15,Math.min(3000,w*(k>0?.7:1.4)));ts.setVisibleLogicalRange({from:lr.to-nw,to:lr.to})}catch(e){}}
+/* Phone: price scale (right side) par 2 ungli se pinch ya 1 ungli upar-neeche = chart lamba/chhota; double-tap = wapas auto */
+function axTouch(r){const el=r.bd;if(!el||el._axT)return;el._axT=1;let st=null,lastTap=0;
+  const axW=()=>{try{return r.ch.priceScale('right').width()||60}catch(e){return 60}},inAx=x=>{const rc=el.getBoundingClientRect();return x>rc.right-axW()-6&&x<=rc.right+2};
+  const range=()=>{try{const h=el.clientHeight-(r.ch.timeScale().height()||26),a=r.se.coordinateToPrice(4),b=r.se.coordinateToPrice(h-4);return a!=null&&b!=null?[Math.min(a,b),Math.max(a,b)]:null}catch(e){return null}};
+  const setR=(lo,hi)=>{try{r.se.applyOptions({autoscaleInfoProvider:()=>({priceRange:{minValue:lo,maxValue:hi}})});r.axMan=1;ver++}catch(e){}};
+  el.addEventListener('touchstart',e=>{const t=e.touches;if(!t.length||!inAx(t[0].clientX))return;
+    if(t.length===1){const n=Date.now();if(n-lastTap<320){try{r.se.applyOptions({autoscaleInfoProvider:undefined});r.axMan=0;ver++}catch(_){};lastTap=0;st=null;e.preventDefault();e.stopPropagation();return}lastTap=n}
+    const R0=range();if(!R0)return;st={R0,two:t.length>1,y0:t.length>1?Math.abs(t[0].clientY-t[1].clientY)||1:t[0].clientY};e.preventDefault();e.stopPropagation()},{passive:false,capture:true});
+  el.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches;let f;
+    if(st.two&&t.length>1){f=st.y0/(Math.abs(t[0].clientY-t[1].clientY)||1)}else if(!st.two&&t.length===1){f=Math.exp((t[0].clientY-st.y0)/180)}else return;
+    f=Math.max(.05,Math.min(20,f));const [a,b]=st.R0,m=(a+b)/2,h=(b-a)/2*f;setR(m-h,m+h);e.preventDefault();e.stopPropagation()},{passive:false,capture:true});
+  el.addEventListener('touchend',e=>{if(!e.touches.length)st=null},{capture:true});el.addEventListener('touchcancel',()=>{st=null},{capture:true})}
+function zoomCh(r,k){try{const ts=r.ch.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;if(k===0){ts.fitContent();try{r.se.applyOptions({autoscaleInfoProvider:undefined});r.axMan=0}catch(e){}return}const w=lr.to-lr.from,nw=Math.max(15,Math.min(3000,w*(k>0?.7:1.4)));ts.setVisibleLogicalRange({from:lr.to-nw,to:lr.to})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zm]');if(!b)return;const c=b.closest('.cell'),r=cells.find(x=>x.bd&&c&&c.contains(x.bd))||cells[0];if(r)zoomCh(r,+b.dataset.zm)});
 
 
@@ -2154,7 +2166,7 @@ function lw(bd,tfc,rec,id){
   const tb=document.createElement('div');tb.className='tb';tb.innerHTML=tbHTML();bd.appendChild(tb);
   const ohlc=document.createElement('div');ohlc.className='ohlc';bd.appendChild(ohlc);rec.ohlc=ohlc;
   const leg=document.createElement('div');leg.className='leg';bd.appendChild(leg);if(vs)try{vs.applyOptions({visible:!S.hid.vol})}catch(e){}
-  Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});try{pzSetup(rec)}catch(e){console.warn('pz',e)}
+  Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});try{axTouch(rec)}catch(e){}try{pzSetup(rec)}catch(e){console.warn('pz',e)}
   ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');otxApply();document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());
   tb.classList.toggle('mini',!!S.tbH);
   tb.onclick=e=>{if(e.target.closest('[data-tbx]')){S.tbH=S.tbH?0:1;saveS();document.querySelectorAll('.tb').forEach(t=>{t.innerHTML=tbHTML();t.classList.toggle('mini',!!S.tbH)});if(!S.tbH)tools();return}
