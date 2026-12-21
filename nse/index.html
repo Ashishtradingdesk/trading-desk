@@ -59,7 +59,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.7.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -164,7 +164,7 @@ body.noscroll{overflow:hidden}
 #stDlg .cw button{min-height:26px;height:26px;width:26px;padding:0;font-size:12px}#stDlg .cps{display:grid;grid-template-columns:1fr 1fr;gap:4px}#stDlg .cps button{min-height:30px;justify-content:flex-start;gap:4px;font-size:12px}#stDlg .cps i{width:12px;height:12px;border-radius:2px;display:inline-block}
 #stDlg .stf{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid #2a2e39}#stDlg .stf span{flex:1;font-size:11px;color:#787b86;text-align:center}#stDlg .stf .pri{background:#2962ff;border-color:#2962ff;color:#fff;font-weight:700}
 @media(max-width:560px){#stDlg nav{width:96px}#stDlg nav button{font-size:11px;padding:0 4px}}
-#wlNav{display:none}#mNav{display:none}.zmb{display:none}
+#wlNav{display:none}#mNav{display:none}.zmb{display:none}.pzax{position:absolute;right:0;top:0;bottom:28px;width:60px;z-index:5;touch-action:none;background:transparent}
 @media(max-width:700px){
  header{padding:6px 10px;gap:4px 8px;position:static}header h1{font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#asv,#ver{display:none}
  .clock{gap:6px;font-size:11px;width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.clock .pill{font-size:10.5px;padding:2px 7px;white-space:nowrap}
@@ -1887,7 +1887,7 @@ function vbSVG(r,R,H){if(!vbOn()||S.hid.vb||!r.raw||!r.raw.length){if(r.vbD)r.vb
     s.ev.forEach(e=>{const m=e.k==='BUY'?['BUY '+pf(e.p),'#16a34a',1]:e.k==='SELL'?['SELL '+pf(e.p),'#dc2626',0]:/^T/.test(e.k)?[e.k,'#0d9488',!up]:e.k==='CANCEL'?['CANCEL','#787b86',up]:[e.k,'#7f1d1d',up];o+=lab(e.i,m[0],m[1],m[2])})});
   const last=(r.vb||[]).filter(s=>Math.floor(B[s.i].time/86400)===Math.floor(B[n-1].time/86400)).pop();vbBox(r,ok,last||null);return o}
 /* AmiBroker jaisa QTY/SL/R/S box — pakad kar hilao, click = chhota/bada */
-function vbBox(r,ok,s){const P=S.vb,mob=matchMedia('(max-width:700px)').matches,TC=mob?'tcM':'tc',TP=mob?'tpM':'tp';let d=r.vbD;
+function vbBox(r,ok,s){const P=S.vb,mob=matchMedia('(max-width:700px)').matches,TC=mob?'tcM':'tc',TP=mob?'tpM':'tp';if(mob&&P.tcM==null)P.tcM=1;let d=r.vbD;
   if(!d||!d.isConnected){d=document.createElement('div');d.className='tgtbl vbbox';r.bd.appendChild(d);r.vbD=d;
     d.addEventListener('pointerdown',e=>{e.stopPropagation();const pr=r.bd.getBoundingClientRect(),dr=d.getBoundingClientRect(),ox=e.clientX-dr.left,oy=e.clientY-dr.top,sx=e.clientX,sy=e.clientY,thr=e.pointerType==='mouse'?4:10;let mv=0;try{d.setPointerCapture(e.pointerId)}catch(_){}
       const M=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>thr)mv=1;if(!mv)return;const L=Math.max(0,Math.min(pr.width-dr.width,ev.clientX-pr.left-ox)),T=Math.max(0,Math.min(pr.height-30,ev.clientY-pr.top-oy));d.style.left=L+'px';d.style.top=T+'px';P[TP]={l:Math.round(L),t:Math.round(T)}},
@@ -1983,6 +1983,21 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const r=e.target.closest&&e.target.closest('[data-bio]');if(r)load(r.dataset.bio)});
 if(APP==='nse'){setTimeout(biLoad,1800);setInterval(biLoad,600000)}
 
+/* Mobile/touch: price scale (right side) par 2 ungli se pinch ya 1 ungli upar-neeche = price chhota/bada; double-tap = wapas auto */
+function pzSetup(r){if(!matchMedia('(pointer:coarse)').matches||!r.se||!r.bd)return;r.pz=1;r.pzs=0;
+  r.se.applyOptions({autoscaleInfoProvider:orig=>{const res=orig();if(!res||!res.priceRange||(r.pz===1&&!r.pzs))return res;const a=res.priceRange.minValue,b=res.priceRange.maxValue,m=(a+b)/2+r.pzs,h=(b-a)/2*r.pz;return{priceRange:{minValue:m-h,maxValue:m+h},margins:res.margins}}});
+  const z=document.createElement('div');z.className='pzax';r.bd.appendChild(z);r.pzD=z;
+  const fit=()=>{try{const w=r.ch.priceScale('right').width();z.style.width=Math.max(44,w)+'px'}catch(e){}};fit();setTimeout(fit,800);setTimeout(fit,2500);
+  const apply=()=>{r.pz=Math.max(.05,Math.min(20,r.pz));try{r.se.applyOptions({})}catch(e){}try{r.ch.timeScale().applyOptions({})}catch(e){}ver++};
+  let t0=null,lastTap=0;
+  z.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fit();const T=e.touches;
+    if(T.length===1&&Date.now()-lastTap<300){r.pz=1;r.pzs=0;apply();lastTap=0;t0=null;return}if(T.length===1)lastTap=Date.now();
+    t0={n:T.length,y:T[0].clientY,d:T.length>1?Math.abs(T[0].clientY-T[1].clientY)||1:0,pz:r.pz,s:r.pzs}},{passive:false});
+  z.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();if(!t0)return;const T=e.touches,H=z.clientHeight||300;
+    if(T.length>1&&t0.n>1){const d=Math.abs(T[0].clientY-T[1].clientY)||1;r.pz=t0.pz*(t0.d/d)}
+    else if(T.length===1){const dy=T[0].clientY-t0.y;r.pz=t0.pz*Math.exp(dy/H*1.6)}
+    apply()},{passive:false});
+  z.addEventListener('touchend',e=>{e.stopPropagation();if(e.touches.length===0)t0=null},{passive:false})}
 /* Mobile: zoom buttons */
 function zoomCh(r,k){try{const ts=r.ch.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;if(k===0){ts.fitContent();return}const w=lr.to-lr.from,nw=Math.max(15,Math.min(3000,w*(k>0?.7:1.4)));ts.setVisibleLogicalRange({from:lr.to-nw,to:lr.to})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zm]');if(!b)return;const c=b.closest('.cell'),r=cells.find(x=>x.bd&&c&&c.contains(x.bd))||cells[0];if(r)zoomCh(r,+b.dataset.zm)});
@@ -2139,7 +2154,7 @@ function lw(bd,tfc,rec,id){
   const tb=document.createElement('div');tb.className='tb';tb.innerHTML=tbHTML();bd.appendChild(tb);
   const ohlc=document.createElement('div');ohlc.className='ohlc';bd.appendChild(ohlc);rec.ohlc=ohlc;
   const leg=document.createElement('div');leg.className='leg';bd.appendChild(leg);if(vs)try{vs.applyOptions({visible:!S.hid.vol})}catch(e){}
-  Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});
+  Object.assign(rec,{vs,leg,ch,se,lines:[],bd,svg,pts:[],sec:SEC[tfc]||900,tf:tfc,is:{}});try{pzSetup(rec)}catch(e){console.warn('pz',e)}
   ohlc.style.display=+stG('ohlc')?'':'none';ohlc.style.fontSize=stG('sfs')+'px';ohlc.classList.toggle('nochg',!+stG('chg'));ohlc.classList.toggle('novol',!+stG('vol'));leg.style.display=+stG('leg')?'':'none';svg.style.fontFamily=stG('ff');otxApply();document.documentElement.style.setProperty('--ctx',stG('txt')||thTx());
   tb.classList.toggle('mini',!!S.tbH);
   tb.onclick=e=>{if(e.target.closest('[data-tbx]')){S.tbH=S.tbH?0:1;saveS();document.querySelectorAll('.tb').forEach(t=>{t.innerHTML=tbHTML();t.classList.toggle('mini',!!S.tbH)});if(!S.tbH)tools();return}
