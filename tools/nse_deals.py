@@ -112,3 +112,88 @@ else:
     except Exception as e:
         json.dump({'at': int(time.time()), 'src': '', 'date': '', 'deals': [], 'log': log + [f'old: {e}']}, open(path, 'w'))
         print('deals fail', log, e)
+
+# ═════════ Deals history (60 din) — chart par nishaan ke liye ═════════
+def raw(name):
+    try:
+        return json.loads(urllib.request.urlopen(f'https://raw.githubusercontent.com/{REPO}/data/yf/{name}', timeout=15).read().decode())
+    except Exception as e:
+        log.append(f'raw {name}: {e}')
+        return None
+
+try:
+    cur_deals = json.load(open(path)).get('deals', [])
+except Exception:
+    cur_deals = []
+hist = raw('_deals_hist.json') or {'days': {}}
+days = hist.get('days', {})
+for d in cur_deals:
+    if d.get('d'):
+        days.setdefault(d['d'], [])
+by = {}
+for d in cur_deals:
+    by.setdefault(d.get('d', ''), []).append(d)
+for k, v in by.items():
+    if k:
+        days[k] = v  # us din ki poori list naye se
+def dkey(s):
+    try:
+        return time.mktime(time.strptime(s.title(), '%d-%b-%Y'))
+    except Exception:
+        return 0
+keep = sorted(days.keys(), key=dkey)[-60:]
+json.dump({'at': int(time.time()), 'days': {k: days[k] for k in keep}}, open(os.path.join(OUT, '_deals_hist.json'), 'w'), separators=(',', ':'))
+print('deals hist days', len(keep))
+
+# ═════════ Delivery % (NSE sec_bhavdata_full) — Nifty 50 + deal wale stocks ═════════
+try:
+    N50 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nse_symbols.json')))['n50']
+except Exception:
+    N50 = []
+want = set(x.replace('_', '-') if x not in ('M&M',) else x for x in N50) | {'M&M', 'BAJAJ-AUTO'} | {d['s'] for d in cur_deals}
+dv = raw('_deliv.json') or {'d': {}, 'miss': []}
+D, miss = dv.get('d', {}), set(dv.get('miss', []))
+have = set()
+for arr in D.values():
+    for r in arr:
+        have.add(r[0])
+ist = time.gmtime(time.time() + 19800)
+today = time.strftime('%Y%m%d', ist)
+tries = 0
+for back in range(0, 45):
+    t = time.gmtime(time.time() + 19800 - back * 86400)
+    if t.tm_wday >= 5:
+        continue
+    ymd = time.strftime('%Y%m%d', t)
+    if ymd in have or (ymd in miss and ymd != today):
+        continue
+    if tries >= 10:
+        break
+    tries += 1
+    url = 'https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_' + time.strftime('%d%m%Y', t) + '.csv'
+    try:
+        txt = get(url)
+        if '<html' in txt[:200].lower():
+            raise Exception('html')
+        rd = csv.reader(io.StringIO(txt))
+        head = [h.strip().upper() for h in next(rd)]
+        n = 0
+        for r in rd:
+            x = dict(zip(head, [c.strip() for c in r]))
+            if x.get('SERIES') not in ('EQ', 'BE') or x.get('SYMBOL') not in want:
+                continue
+            dp = num(x.get('DELIV_PER'))
+            D.setdefault(x['SYMBOL'], []).append([ymd, round(dp, 2), int(num(x.get('TTL_TRD_QNTY'))), int(num(x.get('DELIV_QTY'))), num(x.get('CLOSE_PRICE'))])
+            n += 1
+        log.append(f'deliv {ymd}: {n}')
+    except Exception as e:
+        if ymd != today:
+            miss.add(ymd)
+        log.append(f'deliv {ymd}: {str(e)[:60]}')
+for k in D:
+    seen = {}
+    for r in D[k]:
+        seen[r[0]] = r
+    D[k] = sorted(seen.values())[-40:]
+json.dump({'at': int(time.time()), 'd': D, 'miss': sorted(miss)[-60:]}, open(os.path.join(OUT, '_deliv.json'), 'w'), separators=(',', ':'))
+print('deliv syms', len(D), log[-5:])

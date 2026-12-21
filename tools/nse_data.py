@@ -104,6 +104,13 @@ for app, (m5, d1) in data.items():
     if d1 and len(d1) > 1:
         prev = d1[-2][4] if d1[-1][0] >= time.time() - 86400 else d1[-1][4]
     quotes[app] = {'p': last, 'c': round((last - prev) / prev * 100, 2) if prev else 0}
+# 20 din ka average volume (aaj chhodkar) — app mein 'Big Money' (relative volume) ke liye
+for app, (m5, d1) in data.items():
+    if app in quotes and d1:
+        today0 = int(time.time()) - 86400
+        vols = [r[5] for r in d1 if r[0] < today0][-20:]
+        if vols:
+            quotes[app]['av'] = int(sum(vols) / len(vols))
 json.dump({'at': int(time.time()), 'q': quotes}, open(os.path.join(OUT, '_quotes.json'), 'w'), separators=(',', ':'))
 log['ok'] = len(quotes)
 json.dump(log, open(os.path.join(OUT, '_log.json'), 'w'))
