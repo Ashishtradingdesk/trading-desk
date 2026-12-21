@@ -33,7 +33,8 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-cx #wlN50{display:none!important}
+.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.fyst{padding:8px;border-radius:6px;background:#1b1f26;font-size:12px;margin-bottom:8px}.fyst.on{background:#0f2a1d;color:#6ee7a8}.fyl{display:flex;flex-direction:column;gap:3px;font-size:12px;margin:6px 0}.fyl input{height:30px}.fyh{margin-top:8px;font-size:12px}.fyh ol{padding-left:18px;margin:6px 0}.fyh li{margin:4px 0}.fyh code{font-size:11px;word-break:break-all;background:#0b0d10;padding:2px 4px;border-radius:3px}
 
 </style>
 <body>
@@ -46,7 +47,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.1.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -263,6 +264,7 @@ body.noscroll{overflow:hidden}
   </section>
   <div class="sidecol">
     <aside class="card fdc">
+      <details class="fd" data-f="fy"><summary><span class="fi">🔑</span>Fyers Live Data<em></em></summary><div class="fb" id="sFy"></div></details>
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
         <div class="bar"><input id="wlIn" list="wlSug" placeholder="Stock ka naam likho, jaise TCS ya RELIANCE → +" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
         <div id="wl"></div>
@@ -469,6 +471,64 @@ const isDelta=s=>/^DELTA:/.test(s||cur);
 /* NSE/BSE app: candles GitHub Action (Yahoo Finance) se, repo ke 'data' branch se */
 const isYF=s=>APP==='nse'&&/^(NSE|BSE):/.test(s||cur),YFB='https://raw.githubusercontent.com/Ashishtradingdesk/trading-desk/data/yf/',YFC={};
 async function yfFile(sym){const k=sym.replace(':','_'),c=YFC[k];if(c&&Date.now()-c.t<60000)return c.j;const r=await fetch(YFB+encodeURIComponent(k)+'.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw new Error('yf '+r.status);const j=await r.json();YFC[k]={t:Date.now(),j};return j}
+/* ════════ Fyers live data (NSE/BSE app) — token sirf isi device ke browser mein ════════ */
+const FY={api:'https://api-t1.fyers.in',redir:location.origin+location.pathname.replace(/index\.html$/,'')};
+const fyCfg=()=>get('fy_cfg',{}),fyTok=()=>{const c=fyCfg();return c.tok&&c.exp>Date.now()?c.tok:null},fyOn=()=>APP==='nse'&&!!fyTok();
+const fySym=s=>{const [ex,nm]=s.split(':');const IDX={'BSE:SENSEX':'BSE:SENSEX-INDEX','NSE:NIFTY':'NSE:NIFTY50-INDEX','NSE:BANKNIFTY':'NSE:NIFTYBANK-INDEX','NSE:CNXFINANCE':'NSE:FINNIFTY-INDEX','NSE:NIFTYMIDCAP':'NSE:MIDCPNIFTY-INDEX','NSE:CNXIT':'NSE:NIFTYIT-INDEX','BSE:BANKEX':'BSE:BANKEX-INDEX'};
+  if(IDX[s])return IDX[s];if(/-(EQ|INDEX)$|\d{2}[A-Z]{3}/.test(nm))return 'NSE:'+nm;const n=nm==='M_M'?'M&M':nm.replace(/_/g,'-');return 'NSE:'+n+'-EQ'};
+async function fyGet(path){const c=fyCfg(),r=await fetch(FY.api+path,{headers:{Authorization:c.app+':'+c.tok}});const j=await r.json().catch(()=>({}));
+  if(r.status===401||j.code===-15||j.code===-16||j.code===-8){const cc=fyCfg();cc.tok=null;put('fy_cfg',cc);try{fyPanel()}catch(e){}throw new Error('fyers-auth')}if(j.s!=='ok')throw new Error('fyers '+(j.message||r.status));return j}
+async function fyKl(iv,lim,endT){const res={'1m':'1','3m':'3','5m':'5','15m':'15','30m':'30','1h':'60','2h':'120','4h':'240'}[iv],to=endT?endT-19800-1:Math.floor(Date.now()/1000),cv=a=>({time:a[0]+19800,open:a[1],high:a[2],low:a[3],close:a[4],volume:a[5]||0}),sym=encodeURIComponent(fySym(cur));
+  let out=[];
+  if(res){const mins=+res,days=Math.min(99,Math.ceil(lim*mins/375)+4);const j=await fyGet(`/data/history?symbol=${sym}&resolution=${res}&date_format=0&range_from=${to-days*86400}&range_to=${to}&cont_flag=1`);out=(j.candles||[]).map(cv)}
+  else{const yrs=iv==='1d'?1:iv==='1w'?3:5;let all=[];for(let k=yrs-1;k>=0;k--){const t2=to-k*365*86400,t1=t2-365*86400+1;try{const j=await fyGet(`/data/history?symbol=${sym}&resolution=D&date_format=0&range_from=${t1}&range_to=${t2}&cont_flag=1`);all=all.concat(j.candles||[])}catch(e){if(String(e.message).includes('auth'))throw e}}
+    const d1=all.map(cv).map(b=>({...b,time:Math.floor(b.time/86400)*86400})).filter((b,i,a)=>!i||b.time>a[i-1].time);
+    if(iv==='1d')out=d1;else d1.forEach(b=>{const dt=new Date(b.time*1000),t=iv==='1w'?b.time-((dt.getUTCDay()+6)%7)*86400:Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),1)/1000,l=out[out.length-1];
+      if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else out.push({...b,time:t})})}
+  if(endT)out=out.filter(b=>b.time<endT);return out.slice(-lim)}
+async function fyQuotes(syms){const out={};for(let i=0;i<syms.length;i+=50){const part=syms.slice(i,i+50),j=await fyGet('/data/quotes?symbols='+encodeURIComponent(part.map(fySym).join(',')));
+    (j.d||[]).forEach(q=>{const s=part.find(x=>fySym(x)===q.n);if(s&&q.v)out[s]=q.v})}return out}
+/* live LTP: chart ki aakhri candle har 1 sec update */
+function fyLive(rec,id,tfc,onK){const TR=tfRow(tfc),mins={'1m':1,'3m':3,'5m':5,'15m':15,'30m':30,'1h':60,'2h':120,'4h':240}[TR[2]];
+  const tick=async()=>{if(id!==run||!rec.ch||!rec.raw||!rec.raw.length||!fyOn())return;try{const q=(await fyQuotes([cur]))[cur];if(!q||q.lp==null)return;const lp=+q.lp,now=Math.floor(Date.now()/1000)+19800,tod=now%86400;
+      if(tod<33300||tod>55800)return; /* sirf market time (9:15-15:30) */
+      let bt;if(mins){const sec=mins*60,d0=Math.floor(now/86400)*86400+33300;bt=d0+Math.floor((now-d0)/sec)*sec}else bt=Math.floor(now/86400)*86400;
+      const raw=rec.raw,last=raw[raw.length-1];let b;
+      if(TR[3]>1){const base=rec.bm&&[...rec.bm.values()].find(x=>x.time===bt);b=base?{...base,high:Math.max(base.high,lp),low:Math.min(base.low,lp),close:lp}:{time:bt,open:lp,high:lp,low:lp,close:lp,volume:0}}
+      else if(mins||TR[2]==='1d'){if(bt<last.time)return;b=bt===last.time?{...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp}:{time:bt,open:lp,high:lp,low:lp,close:lp,volume:0}}
+      else b={...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp,time:last.time};
+      onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume});rec.fyLive=Date.now()}catch(e){}};
+  timers.push(setInterval(tick,1000))}
+/* watchlist live prices */
+async function fyWL(){if(!fyOn())return;try{const ss=wl.filter(s=>isYF(s)),q=await fyQuotes(ss);Object.entries(q).forEach(([s,v])=>PX[s]={p:+v.lp,c:+v.chp||0});renderWL()}catch(e){}}
+/* login flow */
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function fyLogin(){const c=fyCfg(),app=($('fyApp').value||'').trim(),sec=($('fySec').value||'').trim();if(!app){alert('Pehle Fyers App ID daaliye');return}
+  if(sec)c.hash=await sha256(app+':'+sec);if(!c.hash){alert('Secret ID daaliye (sirf pehli baar)');return}c.app=app;const st=Math.random().toString(36).slice(2);c.state=st;put('fy_cfg',c);
+  location.href=`${FY.api}/api/v3/generate-authcode?client_id=${encodeURIComponent(app)}&redirect_uri=${encodeURIComponent(FY.redir)}&response_type=code&state=${st}`}
+async function fyCallback(){const u=new URL(location.href),code=u.searchParams.get('auth_code');if(!code)return;const c=fyCfg();
+  history.replaceState(null,'',FY.redir);if(u.searchParams.get('state')&&c.state&&u.searchParams.get('state')!==c.state){c.err='State match nahi hua — dobara login kijiye';put('fy_cfg',c);return}
+  try{const r=await fetch(FY.api+'/api/v3/validate-authcode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({grant_type:'authorization_code',appIdHash:c.hash,code})}),j=await r.json();
+    if(j.s!=='ok'||!j.access_token)throw new Error(j.message||'token nahi mila');
+    const n=new Date(),ist=new Date(n.getTime()+19800000),nx=Date.UTC(ist.getUTCFullYear(),ist.getUTCMonth(),ist.getUTCDate()+(ist.getUTCHours()>=6?1:0),0,30); /* agle din 6:00 IST tak */
+    Object.assign(c,{tok:j.access_token,exp:nx,at:Date.now(),err:''});delete c.state;put('fy_cfg',c);YFC.ok=0}catch(e){c.err='Login fail: '+e.message;put('fy_cfg',c)}}
+function fyPanel(){const el=$('sFy');if(!el)return;const c=fyCfg(),on=!!fyTok();
+  el.innerHTML=`<div class="fyst ${on?'on':''}">${on?'🟢 Fyers LIVE — connected (token '+new Date(c.exp).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' tak)':'⚪ Connect nahi — abhi delayed data (5–15 min) chal raha hai'}</div>`
+  +(c.err?`<p class="hint" style="color:#ff6b6b">${esc(c.err)}</p>`:'')
+  +`<label class="fyl">App ID<input id="fyApp" value="${esc(c.app||'')}" placeholder="jaise ABCD1234-100" autocomplete="off"></label>`
+  +`<label class="fyl">Secret ID ${c.hash?'<small>(save hai — badalna ho tabhi daaliye)</small>':''}<input id="fySec" type="password" placeholder="${c.hash?'••••••••':'Secret ID'}" autocomplete="off"></label>`
+  +`<div class="seg"><button id="fyGo" class="pri">${on?'🔄 Dobara login':'🔑 Fyers se Login'}</button>${on||c.hash?'<button id="fyOff">Disconnect</button>':''}</div>`
+  +`<details class="fyh"><summary>Pehli baar setup kaise karein</summary><ol>
+      <li><b>myapi.fyers.in</b> par Fyers account se login → <b>Create App</b>.</li>
+      <li>App ka naam kuch bhi. <b>Redirect URL</b> mein ye daaliye:<br><code id="fyRd">${esc(FY.redir)}</code> <button id="fyCp">Copy</button></li>
+      <li>Permissions mein <b>Data / Market data</b> chuniye (order wali zaroorat nahi).</li>
+      <li>App ban jaane par <b>App ID</b> aur <b>Secret ID</b> yahan daal kar <b>Fyers se Login</b> dabaiye.</li>
+      <li>Fyers ka login page khulega (OTP/TOTP) → wapas yahin aa jaayenge aur data LIVE ho jaayega.</li></ol>
+      <p class="hint">Token roz subah 6 baje expire hota hai — har din market se pehle ek baar <b>Fyers se Login</b> dabaiye. App ID / token sirf isi device ke browser mein rehte hain; Secret ID save nahi hota, sirf uska hash.</p></details>`;
+  $('fyGo').onclick=fyLogin;if($('fyOff'))$('fyOff').onclick=()=>{put('fy_cfg',{app:c.app});fyPanel();chart()};
+  if($('fyCp'))$('fyCp').onclick=()=>{try{navigator.clipboard.writeText(FY.redir);$('fyCp').textContent='✓ Copied'}catch(e){}};
+  const f=document.querySelector('details[data-f="fy"] em');if(f)f.textContent=on?'LIVE':'Delayed'}
+
 async function yfKl(iv,lim,endT){const j=await yfFile(cur),cv=a=>({time:a[0]+19800,open:a[1],high:a[2],low:a[3],close:a[4],volume:a[5]});
   let out;const mins={'1m':5,'3m':5,'5m':5,'15m':15,'30m':30,'1h':60,'2h':120,'4h':240}[iv];
   if(mins){const m5=(j.m5||[]).map(cv);if(mins===5)out=m5;else{out=[];const sec=mins*60;m5.forEach(b=>{const d0=Math.floor(b.time/86400)*86400+33300,t=d0+Math.floor((b.time-d0)/sec)*sec,l=out[out.length-1];
@@ -489,7 +549,7 @@ async function deltaKl(iv,lim,endT){
 }
 const vUnit=()=>isDelta()?(S.vu==='btc'?'BTC':'contracts'):(mpCur()||'');
 async function kl(sym,iv,lim,endT){
-  if(isYF())return yfKl(iv,lim,endT);
+  if(isYF()){if(fyOn()){try{return await fyKl(iv,lim,endT)}catch(e){if(!String(e.message).includes('auth'))console.warn('fyers',e)}}return yfKl(iv,lim,endT)}
   if(isDelta())return deltaKl(iv,lim,endT);
   for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/klines?symbol='+encodeURIComponent(sym)+'&interval='+iv+'&limit='+Math.min(1000,lim)+(endT?'&endTime='+((endT-19800)*1000-1):''));
     if(r.ok)return(await r.json()).map(k=>({time:k[0]/1000+19800,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}))}catch(e){}}
@@ -1624,7 +1684,7 @@ function lw(bd,tfc,rec,id){
     try{const ws=new WebSocket(hosts[h%2]+binSym(cur).toLowerCase()+'@kline_'+TR[2]);rec.ws=ws;let ok=false;
       ws.onmessage=e=>{ok=true;try{const m=JSON.parse(e.data);if(m.k)onK(m.k)}catch(x){}};
       ws.onclose=()=>{if(id===run&&rec.ch)setTimeout(()=>wsOpen(ok?h:h+1),3000)};}catch(e){}};
-  if(isDelta()){const pl=async()=>{if(id!==run||!rec.ch||!rec.raw)return;try{const d=await deltaKl(TR[2],3);if(id!==run)return;d.forEach(b=>onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}))}catch(e){}};timers.push(setInterval(pl,2500))}else if(!isYF())wsOpen();
+  if(isDelta()){const pl=async()=>{if(id!==run||!rec.ch||!rec.raw)return;try{const d=await deltaKl(TR[2],3);if(id!==run)return;d.forEach(b=>onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}))}catch(e){}};timers.push(setInterval(pl,2500))}else if(isYF()){if(fyOn())fyLive(rec,id,tfc,onK)}else wsOpen();
   /* purana chart: left scroll karne par aur purani candles laao */
   const loadOld=async()=>{if(rec.oldBusy||rec.oldEnd||!rec.raw||!rec.raw.length||rec.raw.length>30000)return;rec.oldBusy=1;rec.msg.textContent='⏳ Purani candles load ho rahi hain…';
     try{const t0=rec.raw[0].time;let d=await bars(binSym(cur),tfc,1000,t0);if(id!==run)return;d=d.filter(b=>b.time<t0);if(TR[3]>1&&d.length>1)d=d.slice(1);
@@ -2044,7 +2104,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRea
 
 chart();renderJ();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(APP==='nse'){const yq=async()=>{try{const r=await fetch(YFB+'_quotes.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();Object.entries(j.q||{}).forEach(([k,v])=>PX[k]=v);YFAT=j.at;renderWL()}catch(e){}};yq();setInterval(yq,60000)}
+if(APP==='nse'){fyCallback().then(()=>{fyPanel();if(fyOn()){chart();fyWL()}});setInterval(fyWL,5000);fyPanel();const yq=async()=>{if(fyOn())return;try{const r=await fetch(YFB+'_quotes.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();Object.entries(j.q||{}).forEach(([k,v])=>PX[k]=v);YFAT=j.at;renderWL()}catch(e){}};yq();setInterval(yq,60000)}
 (()=>{const q=$('quick');if(q)q.innerHTML=q.dataset[APP];document.title=APP==='nse'?'Trading Desk · NSE/BSE':'Trading Desk · Crypto + Gold';
   const sw=document.querySelector('.appsw');if(sw)sw.innerHTML=APP==='nse'?'<b class="appn">NSE · BSE</b><a class="appl" href="../">₿ Crypto + Gold app ↗</a>':'<b class="appn">Crypto + Gold</b><a class="appl" href="nse/">🇮🇳 NSE / BSE app ↗</a>';
   const si=$('sym');if(si)si.placeholder=APP==='nse'?'Symbol, jaise NSE:NIFTY ya BSE:RELIANCE':'Symbol, jaise DELTA:BTCUSD ya BINANCE:ETHUSDT';})();
