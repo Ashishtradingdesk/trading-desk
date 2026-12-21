@@ -57,7 +57,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -168,7 +168,8 @@ body.noscroll{overflow:hidden}
  .clock{gap:6px;font-size:11px;width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.clock .pill{font-size:10.5px;padding:2px 7px;white-space:nowrap}
  .wrap{padding:6px}
  #quick{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#quick button{flex:none;min-height:32px;height:32px;padding:0 10px;font-size:13px}
- .bar{gap:6px}#sym{flex:1 1 110px;min-width:0}#load,#qRef{padding:0 10px;flex:none}#qSave,#full{display:none}
+ .bar{gap:6px}.bar:has(#sym){flex-wrap:nowrap}#sym{flex:1 1 110px;min-width:0}#load,#qRef{padding:0 9px;flex:none;font-size:13px}#qSave,#full{display:none}
+ .ohlc{font-size:10.5px!important;gap:2px 6px!important;left:34px!important}
  #tv .cell{height:calc(100svh - 70px)!important;min-height:440px}
  .cell .hd{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cell .hd .hses{flex-wrap:nowrap!important;flex:none!important}
  .tb{left:3px;top:3px;gap:2px}.tb button{width:26px;height:24px;min-height:24px;font-size:12px}
@@ -1760,6 +1761,7 @@ if(APP==='nse'){setTimeout(dlLoad,1500);setInterval(dlLoad,600000)}
 
 /* ════════ TGL-LVB Scanner: poori watchlist (NSE/BSE) background mein ════════ */
 if(S.tg.scan==null)S.tg.scan=1;
+if(S.mob1==null){S.mob1=1;if(matchMedia('(max-width:700px)').matches){S.tbH=1;try{saveS()}catch(e){}}}
 const TGS={res:{},rr:0,t:0,busy:0,fut:{},init:{}};
 const tgDay=t=>Math.floor(t/86400),istNow=()=>Math.floor(Date.now()/1000)+19800;
 const tgMkt=()=>{const n=istNow(),d=new Date(n*1000).getUTCDay(),tod=n%86400;return d>0&&d<6&&tod>=33300&&tod<=56100};
