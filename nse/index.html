@@ -33,7 +33,12 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-cx details[data-f="tgs"],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.tgsh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.tgsh button{height:28px;padding:0 10px}.tgsh button.on{background:#0f2a1d;color:#6ee7a8;border-color:#16c784}.tgsh small{opacity:.8}
+.tgr{border-left:4px solid #888;padding:5px 8px;margin:4px 0;border-radius:4px;background:rgba(127,127,127,.08);cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}.tgr:hover{background:rgba(127,127,127,.18)}.tgr.b{border-color:#16c784}.tgr.s{border-color:#e53935}.tgr span{font-weight:700;text-align:right}.tgr small{grid-column:1/3;opacity:.75}.tgr.st3,.tgr.st0,.tgr.old{opacity:.55}
+.tgb{font-style:normal;font-size:10px;font-weight:800;margin-left:6px;padding:1px 5px;border-radius:3px;color:#fff;vertical-align:middle}.tgb.b{background:#16a34a}.tgb.s{background:#dc2626}
+body.wlmax .cell.max{right:min(300px,40vw)!important}
+body.wlmax details[data-f="wl"]{position:fixed!important;top:0;right:0;bottom:0;width:min(300px,40vw);z-index:60;margin:0;overflow:auto;background:var(--pan);border-left:1px solid var(--line);border-radius:0}
 .fyst{padding:8px;border-radius:6px;background:#1b1f26;font-size:12px;margin-bottom:8px}.fyst.on{background:#0f2a1d;color:#6ee7a8}.fyl{display:flex;flex-direction:column;gap:3px;font-size:12px;margin:6px 0}.fyl input{height:30px}.fyh{margin-top:8px;font-size:12px}.fyh ol{padding-left:18px;margin:6px 0}.fyh li{margin:4px 0}.fyh code{font-size:11px;word-break:break-all;background:#0b0d10;padding:2px 4px;border-radius:3px}
 
 </style>
@@ -47,7 +52,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.3.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -265,6 +270,7 @@ body.noscroll{overflow:hidden}
   <div class="sidecol">
     <aside class="card fdc">
       <details class="fd" data-f="fy"><summary><span class="fi">🔑</span>Fyers Live Data<em></em></summary><div class="fb" id="sFy"></div></details>
+      <details class="fd" data-f="tgs"><summary><span class="fi">⚡</span>TGL Signals (Scanner)<em></em></summary><div class="fb" id="sTgs"></div></details>
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
         <div class="bar"><input id="wlIn" list="wlSug" placeholder="Stock ka naam likho, jaise TCS ya RELIANCE → +" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
         <div id="wl"></div>
@@ -1572,11 +1578,11 @@ async function tgVolLoad(id){if(!tgOn()||!tgIsIdx(cur))return;const base=TG_FUT[
       const c=j.candles||[];if(!c.length||to-c[c.length-1][0]>4*86400)continue;const m=new Map();c.forEach(a=>m.set(a[0]+19800,a[5]||0));
       TGV={sym:cur,fut:f,m,t:Date.now(),err:''};cells.forEach(r=>r._tgK=null);ver++;return}catch(e){if(!/invalid|symbol/i.test(e.message)){if(id===run)setTimeout(()=>tgVolLoad(id),8000);return}}}
   TGV={sym:cur,fut:'',m:new Map(),t:Date.now(),err:'Futures volume nahi mila'};ver++}
-function tgCalc(B){const P=S.tg,n=B.length,skip=+P.skip,cmp=+P.cmp,pl=+P.pl,pr=+P.pr,rr=+P.rr,idx=tgIsIdx(cur);
-  const fut=idx&&TGV.sym===cur&&TGV.m.size,V=i=>idx?(fut?TGV.m.get(B[i].time):undefined):B[i].volume;
+function tgCalc(B,o){o=o||{};const sym=o.sym||cur,P=S.tg,n=B.length,skip=+P.skip,cmp=+P.cmp,pl=+P.pl,pr=+P.pr,rr=+P.rr,idx=o.idx!=null?o.idx:tgIsIdx(sym);
+  const vm=o.vm!==undefined?o.vm:(TGV.sym===sym&&TGV.m.size?TGV.m:null),fut=idx&&vm&&vm.size,V=i=>idx?(fut?vm.get(B[i].time):undefined):B[i].volume;
   const hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},t1=hm(P.s1),t2=hm(P.s2);
-  const px=PX[cur],todayPC=px&&px.p&&px.c!=null?px.p/(1+px.c/100):null,lastDay=n?Math.floor(B[n-1].time/86400):0;
-  const O={ign:[],ev:[],sigs:[],lines:[],fv:[],st:0,dir:0,e:null,s:null,t:null,chg:null,bn:0,volOk:idx?!!fut:true,src:idx?(fut?TGV.fut:(TGV.sym===cur&&TGV.err)||'Futures volume load ho raha hai…'):cur};
+  const px=PX[sym],todayPC=px&&px.p&&px.c!=null?px.p/(1+px.c/100):null,lastDay=n?Math.floor(B[n-1].time/86400):0;
+  const O={ign:[],ev:[],sigs:[],lines:[],fv:[],st:0,dir:0,e:null,s:null,t:null,chg:null,bn:0,volOk:idx?!!fut:true,src:idx?(fut?(o.vm!==undefined?'Futures':TGV.fut):(TGV.sym===sym&&TGV.err)||'Futures volume load ho raha hai…'):sym};
   let st=0,dir=0,e=null,sl=null,tg=null,sig=-1,ent=-1,done=false,swL=null,swH=null,bn=0,pc=null,lnCur=null,lbCur=null;
   for(let i=0;i<n;i++){const b=B[i],day=Math.floor(b.time/86400),nd=!i||day!==Math.floor(B[i-1].time/86400),conf=i<n-1,v=V(i);
     if(nd){bn=1;pc=i?B[i-1].close:null;if(day===lastDay&&todayPC)pc=todayPC;O.fv=[];st=0;done=false;lnCur=null}else bn++;
@@ -1640,6 +1646,62 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.tgk||!t.closest('#stDlg'))return;if(ev==='input'&&t.type!=='number')return;const k=t.dataset.tgk;
   S.tg[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?+t.value:t.value;if(k==='on'&&S.tg.on){delete S.hid.tgl;tgVolLoad(run)}cells.forEach(r=>r._tgK=null);saveS();ver++;hdrSes();legRender()}));
 function r0(){return cells&&cells[0]}
+/* ════════ TGL-LVB Scanner: poori watchlist (NSE/BSE) background mein ════════ */
+if(S.tg.scan==null)S.tg.scan=1;
+const TGS={res:{},rr:0,t:0,busy:0,fut:{},init:{}};
+const tgDay=t=>Math.floor(t/86400),istNow=()=>Math.floor(Date.now()/1000)+19800;
+const tgMkt=()=>{const n=istNow(),d=new Date(n*1000).getUTCDay(),tod=n%86400;return d>0&&d<6&&tod>=33300&&tod<=56100};
+const tgBarNow=()=>{const n=istNow()-6,d0=tgDay(n)*86400;return d0+33300+Math.floor(((n%86400)-33300)/300)*300};
+const tgList=()=>wl.filter(s=>isYF(s)&&(!tgIsIdx(s)||TG_FUT[s]));
+async function tgFutVol(sym){const base=TG_FUT[sym];if(!base||!fyOn())return null;const c=TGS.fut[base];if(c&&Date.now()-c.t<240000&&c.fb===tgBarNow())return c.m;
+  const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],d=new Date(Date.now()+19800000),to=Math.floor(Date.now()/1000);
+  const cands=[0,1,2].map(k=>{const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1));return base+String(x.getUTCFullYear()).slice(2)+M[x.getUTCMonth()]+'FUT'});if(c&&c.f)cands.unshift(c.f);
+  for(const f of cands){try{const j=await fyGet(`/data/history?symbol=${encodeURIComponent(f)}&resolution=5&date_format=0&range_from=${to-6*86400}&range_to=${to}&cont_flag=1`);const a=j.candles||[];if(!a.length||to-a[a.length-1][0]>4*86400)continue;
+      const m=new Map();a.forEach(x=>m.set(x[0]+19800,x[5]||0));TGS.fut[base]={t:Date.now(),fb:tgBarNow(),m,f};return m}catch(e){if(!/invalid|symbol/i.test(e.message))throw e}}return null}
+async function tgBars(sym){const to=Math.floor(Date.now()/1000),cv=a=>({time:a[0]+19800,open:a[1],high:a[2],low:a[3],close:a[4],volume:a[5]||0});
+  if(fyOn()){const j=await fyGet(`/data/history?symbol=${encodeURIComponent(fySym(sym))}&resolution=5&date_format=0&range_from=${to-6*86400}&range_to=${to}&cont_flag=1`);return(j.candles||[]).map(cv)}
+  const j=await yfFile(sym);return(j.m5||[]).filter(a=>a[0]>to-6*86400).map(cv)}
+function tgAlert(sym,key,txt){const k='S|'+sym+'|'+key;if(TGAL.has(k))return;TGAL.add(k);try{toast({title:txt,link:'#',src:'TGL Scanner · '+sym.split(':')[1],t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}}
+function tgSave(sym,B,T){const n=B.length,today=tgDay(B[n-1].time),nm=sym.split(':')[1],fresh=t=>istNow()-t<900,R0=TGS.res[sym];
+  const sg=T.sigs.filter(s=>tgDay(B[s.i].time)===today).pop(),evs=T.ev.filter(e=>tgDay(B[e.i].time)===today);
+  const o={sym,day:today,st:sg?T.st:0,dir:sg?sg.dir:0,e:sg?T.e:null,s:sg?T.s:null,t:sg?T.t:null,sigT:sg?B[sg.i].time:null,v:sg?sg.v:null,ev:evs.map(e=>({k:e.k,t:B[e.i].time,p:e.p})),fb:tgBarNow(),chg:T.chg,at:Date.now(),volOk:T.volOk};
+  TGS.res[sym]=o;
+  if(sym===cur&&S.tg.on&&cells[0]&&cells[0].tf==='5')return o; /* chart khud alert dega */
+  if(sg&&fresh(o.sigT+300))tgAlert(sym,o.sigT+'|SETUP','⚡ TGL SETUP: '+nm+(o.dir>0?' BUY above ':' SELL below ')+pf(o.e)+' | SL '+pf(o.s)+' | TGT '+pf(o.t));
+  evs.forEach(e=>{if(!fresh(e.t+300))return;const tx={BUY:'🟢 TGL BUY: '+nm+' @ '+pf(e.p),SELL:'🔴 TGL SELL: '+nm+' @ '+pf(e.p),CANCEL:'TGL CANCEL: '+nm,'SL HIT':'TGL SL HIT: '+nm,'TARGET ✔':'🎯 TGL TARGET HIT: '+nm}[e.k];
+    tgAlert(sym,o.sigT+'|'+e.k,tx+(e.k==='BUY'||e.k==='SELL'?' | SL '+pf(o.s)+' | TGT '+pf(o.t):''))});
+  return o}
+/* LTP se turant trigger (history ka wait nahi) */
+function tgLtp(){const nm=s=>s.split(':')[1];Object.values(TGS.res).forEach(o=>{if(!o.sigT||o.day!==tgDay(istNow()))return;const q=PX[o.sym];if(!q||!q.p)return;const p=+q.p,sk=o.sigT;
+  if(o.sym===cur&&S.tg.on&&cells[0]&&cells[0].tf==='5')return;
+  if(o.st===1){if(o.dir>0?p<=o.s:p>=o.s){o.st=0;o.ev.push({k:'CANCEL',t:istNow()});tgAlert(o.sym,sk+'|CANCEL','TGL CANCEL: '+nm(o.sym))}
+    else if(o.dir>0?p>o.e:p<o.e){o.st=2;o.ev.push({k:o.dir>0?'BUY':'SELL',t:istNow(),p:o.e});tgAlert(o.sym,sk+'|'+(o.dir>0?'BUY':'SELL'),(o.dir>0?'🟢 TGL BUY: ':'🔴 TGL SELL: ')+nm(o.sym)+' @ '+pf(o.e)+' | SL '+pf(o.s)+' | TGT '+pf(o.t))}}
+  else if(o.st===2){if(o.dir>0?p<=o.s:p>=o.s){o.st=3;o.ev.push({k:'SL HIT',t:istNow()});tgAlert(o.sym,sk+'|SL HIT','TGL SL HIT: '+nm(o.sym))}
+    else if(o.dir>0?p>=o.t:p<=o.t){o.st=3;o.ev.push({k:'TARGET ✔',t:istNow()});tgAlert(o.sym,sk+'|TARGET ✔','🎯 TGL TARGET HIT: '+nm(o.sym))}}})}
+async function tgScanTick(){if(APP!=='nse'||!S.tg.on||!+S.tg.scan||TGS.busy)return;tgLtp();
+  const L=tgList();if(!L.length)return;const mkt=tgMkt(),fb=tgBarNow(),one=+S.tg.one;
+  const need=s=>{const o=TGS.res[s];if(!o)return!TGS.init[s];if(!mkt)return false;if(o.fb>=fb)return false;if(o.day!==tgDay(istNow()))return true;if(o.st===2||o.st===3)return false;if(one&&o.sigT)return false;return true};
+  if(fyOn()&&(fyMin()>=30||(FY.pause&&Date.now()<FY.pause)))return;
+  let pick=null;for(let k=0;k<L.length;k++){const s=L[(TGS.rr+k)%L.length];if(need(s)){pick=s;TGS.rr=(TGS.rr+k+1)%L.length;break}}if(!pick){tgPanel();return}
+  TGS.busy=1;try{const idx=tgIsIdx(pick);let vm=null;if(idx){vm=await tgFutVol(pick);if(!vm){TGS.init[pick]=1;return}}
+    const B=await tgBars(pick);TGS.init[pick]=1;if(B.length<10)return;
+    const T=tgCalc(B,{sym:pick,idx,vm});tgSave(pick,B,T);TGS.t=Date.now();renderWL()}catch(e){if(/auth/.test(e.message))return}finally{TGS.busy=0;tgPanel()}}
+function tgPanel(){const el=$('sTgs');if(!el)return;const L=tgList(),done=L.filter(s=>TGS.res[s]).length,today=tgDay(istNow());
+  const A=Object.values(TGS.res).filter(o=>o.sigT&&L.includes(o.sym)).sort((a,b)=>(b.ev.length?b.ev[b.ev.length-1].t:b.sigT)-(a.ev.length?a.ev[a.ev.length-1].t:a.sigT));
+  const stx=o=>o.st===1?(o.dir>0?'BUY above ':'SELL below ')+pf(o.e):o.st===2?(o.dir>0?'IN BUY':'IN SELL'):o.st===3?(o.ev.length?o.ev[o.ev.length-1].k:'Closed'):'Cancel';
+  const tm=t=>new Date((t-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  el.innerHTML=`<div class="tgsh"><button data-tgscan class="${+S.tg.scan?'on':''}">${+S.tg.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><small>${S.tg.on?'':'(TGL-LVB band hai) '}${done}/${L.length} scan${TGS.t?' · '+new Date(TGS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''}${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi (delayed data)'}</small></div>`
+    +(A.length?A.map(o=>`<div class="tgr ${o.dir>0?'b':'s'} st${o.st}${o.day!==today?' old':''}" data-tgo="${esc(o.sym)}"><b>${esc(o.sym.split(':')[1])}</b><span>${esc(stx(o))}</span><small>SL ${pf(o.s)} · TGT ${pf(o.t)} · setup ${tm(o.sigT)}${o.day!==today?' (pichhla din)':''}</small></div>`).join(''):'<p class="hint">Abhi koi setup nahi bana.</p>');
+  const f=document.querySelector('details[data-f="tgs"] em');if(f){const act=A.filter(o=>o.day===today&&(o.st===1||o.st===2)).length;f.textContent=act?act+' active':''}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgscan]');if(b){S.tg.scan=+S.tg.scan?0:1;saveS();tgPanel();return}
+  const r=e.target.closest&&e.target.closest('[data-tgo]');if(r){if(S.tfs[0]!=='5'){S.tfs[0]='5';saveS()}load(r.dataset.tgo)}});
+if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
+/* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
+{let tmo=null;document.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],#stDlg'))return;if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const rows=[...document.querySelectorAll('#wl .wr')];if(!rows.length)return;let i=rows.findIndex(r=>r.classList.contains('on'));if(i<0)i=rows.findIndex(r=>r.dataset.s===cur);
+  const j=Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)));e.preventDefault();if(j===i)return;rows.forEach(r=>r.classList.remove('on'));rows[j].classList.add('on');rows[j].scrollIntoView&&rows[j].scrollIntoView({block:'nearest'});
+  clearTimeout(tmo);const s=rows[j].dataset.s;tmo=setTimeout(()=>load(s),280)})}
+
 
 /* ════════ Supply / Demand Zones (VKS D/S jaisa: RBR, DBR, RBD, DBD, SWING · fresh / TRADED) ════════ */
 if(!S.dz)S.dz={on:1,tfs:['15','60'],traded:0,max:5,rbr:1,dbr:1,rbd:1,dbd:1,swing:1};if(!S.dz2){S.dz.traded=0;S.dz2=1}
@@ -1929,7 +1991,7 @@ function chart(){
    const cs=document.querySelectorAll('#tv .cell');if(VIEW.max>=0&&cs[VIEW.max]&&cs[VIEW.max].querySelector('[data-m]'))maxi(cs[VIEW.max],true)}
   panel();obPanel();renderWL();mpPanel();if(own){if(APP==='nse'){tgVolLoad(id);timers.push(setInterval(()=>tgVolLoad(id),60000))}levels(id);obLoad(id);dzLoad(id);timers.push(setInterval(()=>dzLoad(id),60000));DAYV=[];dayLoad(id);mpLoad(id);comboLoad(id);timers.push(setInterval(()=>comboLoad(id),300000));timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),60000))}
 }
-function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Min':'⤢ Max'}
+function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('wlmax',on);if(on){const d=document.querySelector('details[data-f="wl"]');if(d)d.open=true}setTimeout(()=>{try{cells.forEach(r=>r.ch&&r.ch.timeScale())}catch(e){};ver++},50);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Min':'⤢ Max'}
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
   $('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false));maxi(c,on)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false))});
@@ -2082,13 +2144,14 @@ async function topCrypto(n){for(const h of HOSTS){try{const r=await fetch(h+'/ap
 function addMany(list){let n=0;list.forEach(x=>{if(!wl.includes(x)){wl.push(x);n++}});put('td_wl',wl);renderWL();return n}
 async function addTopCrypto(){const L=await topCrypto(50);const n=addMany(L);flash(L.length?n+' crypto token add hue (Binance volume ke hisaab se top 50)':'Crypto list load nahi hui, baad mein try karo');prices()}
 if(!get('td_wl3',0)){put('td_wl3',1);setTimeout(()=>{addMany(N50.map(tvSym));addTopCrypto()},1500)}
+function tgBadge(s){if(typeof TGS==='undefined'||APP!=='nse'||!S.tg||!S.tg.on)return'';const o=TGS.res[s];if(!o||!o.sigT||o.day!==tgDay(istNow())||!(o.st===1||o.st===2))return'';return`<i class="tgb ${o.dir>0?'b':'s'}" title="TGL-LVB ${o.st===1?'setup':'trade'}">${o.st===2?(o.dir>0?'IN BUY':'IN SELL'):(o.dir>0?'⚡B':'⚡S')}</i>`}
 function renderWL(){
   const q=$('wlIn').value.trim().toUpperCase(),L=wl.filter(s=>!q||s.includes(q));
   $('wlCount').textContent=wl.length+' scripts';
   $('wl').innerHTML=GRP.map(g=>{const it=L.filter(s=>grp(s)===g);if(!it.length)return'';
     if(WLC[g])return`<div class="gh" data-g="${g}">▸ ${g} · ${it.length}</div>`;
     return`<div class="gh" data-g="${g}">▾ ${g} · ${it.length}</div>`+it.map(s=>{const [ex,nm]=s.includes(':')?s.split(':'):['',s],p=isYF(s)?PX[s]:isCrypto(s)?PX[isDelta(s)?s:binSym(s)]:null;
-      return`<div class="wr${s===cur?' on':''}" data-s="${esc(s)}" role="button" tabindex="0"><div class="wn"><b>${esc(nm)}</b><small>${esc(ex)}</small></div>`
+      return`<div class="wr${s===cur?' on':''}" data-s="${esc(s)}" role="button" tabindex="0"><div class="wn"><b>${esc(nm)}${tgBadge(s)}</b><small>${esc(ex)}</small></div>`
         +`<div class="wp">${p?`${pf(p.p)}<small class="${p.c>=0?'up':'dn'}">${p.c>=0?'+':''}${p.c.toFixed(2)}%</small>`:'<small>chart dekho</small>'}</div>`
         .replace(/<div class="wp">[\s\S]*$/,m=>ED?`<div class="ed"><button data-mv="-1" data-s2="${esc(s)}" aria-label="Upar">▲</button><button data-mv="1" data-s2="${esc(s)}" aria-label="Neeche">▼</button><button class="rm" data-x="${esc(s)}">Hatao</button></div>`:m)+`</div>`}).join('')}).join('')
     ||'<p class="hint">Koi script nahi mili. Enter dabakar add karo.</p>';
