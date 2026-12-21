@@ -47,7 +47,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.3.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1570,7 +1570,7 @@ async function tgVolLoad(id){if(!tgOn()||!tgIsIdx(cur))return;const base=TG_FUT[
   const to=Math.floor(Date.now()/1000),order=TGV.sym===cur&&TGV.fut?[TGV.fut,...cands.filter(c=>c!==TGV.fut)]:cands;
   for(const f of order){try{const j=await fyGet(`/data/history?symbol=${encodeURIComponent(f)}&resolution=5&date_format=0&range_from=${to-12*86400}&range_to=${to}&cont_flag=1`);if(id!==run)return;
       const c=j.candles||[];if(!c.length||to-c[c.length-1][0]>4*86400)continue;const m=new Map();c.forEach(a=>m.set(a[0]+19800,a[5]||0));
-      TGV={sym:cur,fut:f,m,t:Date.now(),err:''};cells.forEach(r=>r._tgK=null);ver++;return}catch(e){if(String(e.message).includes('auth'))break}}
+      TGV={sym:cur,fut:f,m,t:Date.now(),err:''};cells.forEach(r=>r._tgK=null);ver++;return}catch(e){if(!/invalid|symbol/i.test(e.message)){if(id===run)setTimeout(()=>tgVolLoad(id),8000);return}}}
   TGV={sym:cur,fut:'',m:new Map(),t:Date.now(),err:'Futures volume nahi mila'};ver++}
 function tgCalc(B){const P=S.tg,n=B.length,skip=+P.skip,cmp=+P.cmp,pl=+P.pl,pr=+P.pr,rr=+P.rr,idx=tgIsIdx(cur);
   const fut=idx&&TGV.sym===cur&&TGV.m.size,V=i=>idx?(fut?TGV.m.get(B[i].time):undefined):B[i].volume;
