@@ -32,9 +32,9 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 </head>
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
-.app-nse details[data-f="news"],.app-nse details[data-f="lv"],.app-nse details[data-f="ses"],.app-nse details[data-f="vp"],.app-nse details[data-f="ind"],.app-nse details[data-f="ob"],.app-nse #nwBell,.app-nse #wlCry{display:none!important}
+.app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
 .app-cx #wlN50{display:none!important}
-.app-nse .hses{display:none!important}
+
 </style>
 <body>
 
@@ -46,7 +46,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.0.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -466,6 +466,17 @@ const tfRow=c=>TFS.find(t=>t[0]===c)||TFS[5],tfLbl=c=>tfRow(c)[1],tfBin=c=>tfRow
 const pf=v=>v==null?'—':(+v).toLocaleString('en-IN',{maximumFractionDigits:Math.abs(v)<10?4:2});
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const isDelta=s=>/^DELTA:/.test(s||cur);
+/* NSE/BSE app: candles GitHub Action (Yahoo Finance) se, repo ke 'data' branch se */
+const isYF=s=>APP==='nse'&&/^(NSE|BSE):/.test(s||cur),YFB='https://raw.githubusercontent.com/Ashishtradingdesk/trading-desk/data/yf/',YFC={};
+async function yfFile(sym){const k=sym.replace(':','_'),c=YFC[k];if(c&&Date.now()-c.t<60000)return c.j;const r=await fetch(YFB+encodeURIComponent(k)+'.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw new Error('yf '+r.status);const j=await r.json();YFC[k]={t:Date.now(),j};return j}
+async function yfKl(iv,lim,endT){const j=await yfFile(cur),cv=a=>({time:a[0]+19800,open:a[1],high:a[2],low:a[3],close:a[4],volume:a[5]});
+  let out;const mins={'1m':5,'3m':5,'5m':5,'15m':15,'30m':30,'1h':60,'2h':120,'4h':240}[iv];
+  if(mins){const m5=(j.m5||[]).map(cv);if(mins===5)out=m5;else{out=[];const sec=mins*60;m5.forEach(b=>{const d0=Math.floor(b.time/86400)*86400+33300,t=d0+Math.floor((b.time-d0)/sec)*sec,l=out[out.length-1];
+      if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else out.push({...b,time:t})})}}
+  else{const d1=(j.d1||[]).map(a=>{const b=cv(a);b.time=Math.floor(b.time/86400)*86400;return b});
+    if(iv==='1d')out=d1;else{out=[];d1.forEach(b=>{const dt=new Date(b.time*1000),t=iv==='1w'?b.time-((dt.getUTCDay()+6)%7)*86400:Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),1)/1000,l=out[out.length-1];
+      if(l&&l.time===t){l.high=Math.max(l.high,b.high);l.low=Math.min(l.low,b.low);l.close=b.close;l.volume+=b.volume}else out.push({...b,time:t})})}}
+  if(endT)out=out.filter(b=>b.time<endT);return out.slice(-lim)}
 if(APP==='cx'&&!isCrypto(cur)&&!/GOLD|XAU|SILVER/.test(cur)){cur='DELTA:BTCUSD';put('td_sym',cur)}
 if(APP==='nse'&&(isCrypto(cur)||/GOLD|XAU|SILVER|CRUDE/.test(cur))){cur='BSE:SENSEX';put('td_sym',cur)}
 const dSym=()=>cur.split(':')[1].replace(/\.P$/,'');
@@ -478,6 +489,7 @@ async function deltaKl(iv,lim,endT){
 }
 const vUnit=()=>isDelta()?(S.vu==='btc'?'BTC':'contracts'):(mpCur()||'');
 async function kl(sym,iv,lim,endT){
+  if(isYF())return yfKl(iv,lim,endT);
   if(isDelta())return deltaKl(iv,lim,endT);
   for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/klines?symbol='+encodeURIComponent(sym)+'&interval='+iv+'&limit='+Math.min(1000,lim)+(endT?'&endTime='+((endT-19800)*1000-1):''));
     if(r.ok)return(await r.json()).map(k=>({time:k[0]/1000+19800,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}))}catch(e){}}
@@ -931,7 +943,7 @@ function showOHLC(r,t){
     el.innerHTML=a.map((d,j)=>{const v=d&&d[i]&&d[i].value;return v==null?'':`<b style="color:${(cs[j]||[])[1]||'inherit'}">${pf(v)}</b>`}).join(' ')});
 }
 /* ════════ COMBO 3in1 (port of user's Pine Script) ════════ */
-if(!S.cb)S.cb={on:1,rev:1,ribbon:1,orb:1,bbv:1,lob:1,bp:1,news:1,sd:1,pr:1,alert:1};if(S.cb.barcol==null)S.cb.barcol=1;
+if(!S.cb)S.cb={on:1,rev:1,ribbon:1,orb:1,bbv:1,lob:1,bp:1,news:1,sd:1,pr:1,alert:1};if(APP==='nse'&&!S.nse1){S.cbv=Object.assign({},S.cbv||{},{orbT:'09:15'});S.cb.news=0;S.vp.ds='ist';S.nse1=1}if(S.cb.barcol==null)S.cb.barcol=1;
 const CBD={stLen:8,sm:5,ob:80,os:20,xH:95,xL:0,rsiLen:14,rsiOb:70,rsiOs:20,amp:3,dev:3,tf:1,lobAtr:1.5,lobMax:2,orbT:'05:30',orbLen:60,slAtr:2,t1R:1,t2R:2,body:50,bbLen:20,bbM:2,zone:40,pend:3,sqz:15,bpVol:1.5,bpAbs:2.5,bpWick:50,bpCool:20,news:15,sdAtr:1.5,sdVol:1.3,sdMax:3,rows:30};
 const cbV=()=>Object.assign({},CBD,S.cbv||{});
 const CBX={h1:[],h4:[],m15:[],d1:[],t:0};
@@ -1612,7 +1624,7 @@ function lw(bd,tfc,rec,id){
     try{const ws=new WebSocket(hosts[h%2]+binSym(cur).toLowerCase()+'@kline_'+TR[2]);rec.ws=ws;let ok=false;
       ws.onmessage=e=>{ok=true;try{const m=JSON.parse(e.data);if(m.k)onK(m.k)}catch(x){}};
       ws.onclose=()=>{if(id===run&&rec.ch)setTimeout(()=>wsOpen(ok?h:h+1),3000)};}catch(e){}};
-  if(isDelta()){const pl=async()=>{if(id!==run||!rec.ch||!rec.raw)return;try{const d=await deltaKl(TR[2],3);if(id!==run)return;d.forEach(b=>onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}))}catch(e){}};timers.push(setInterval(pl,2500))}else wsOpen();
+  if(isDelta()){const pl=async()=>{if(id!==run||!rec.ch||!rec.raw)return;try{const d=await deltaKl(TR[2],3);if(id!==run)return;d.forEach(b=>onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume}))}catch(e){}};timers.push(setInterval(pl,2500))}else if(!isYF())wsOpen();
   /* purana chart: left scroll karne par aur purani candles laao */
   const loadOld=async()=>{if(rec.oldBusy||rec.oldEnd||!rec.raw||!rec.raw.length||rec.raw.length>30000)return;rec.oldBusy=1;rec.msg.textContent='⏳ Purani candles load ho rahi hain…';
     try{const t0=rec.raw[0].time;let d=await bars(binSym(cur),tfc,1000,t0);if(id!==run)return;d=d.filter(b=>b.time<t0);if(TR[3]>1&&d.length>1)d=d.slice(1);
@@ -1741,7 +1753,7 @@ function chart(){
   {const mc=[...document.querySelectorAll('#tv .cell')].findIndex(c=>c.classList.contains('max'));VIEW={sym:cur+'|'+S.tfs.join(),max:mc,rng:cells.map(r=>{try{return r.ch&&r.ch.timeScale().getVisibleLogicalRange()}catch(e){return null}})}}
   const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;if($('dprop'))$('dprop').style.display='none';
   $('sym').value=cur;$('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(cur);
-  const own=isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv';
+  const own=(isCrypto(cur)||isYF(cur))&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
   $('tv').className='l'+S.lay+(S.th==='light'?' light':'');
   $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span><span class="hses"></span><select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-sto title="Chart Settings (rang, font, time, watermark…)">⚙</button><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc) — header par double-click bhi">⤢ Max</button></div><div class="bd"><div class="msg"></div></div></div>`).join('');
@@ -1890,7 +1902,7 @@ layRender();
 {const fds=[...document.querySelectorAll('.fd')],op=get('td_fold','wl');
   fds.forEach(f=>{f.open=f.dataset.f===op;f.addEventListener('toggle',()=>{if(f.open){fds.forEach(x=>{if(x!==f)x.open=false});put('td_fold',f.dataset.f)}})})}
 /* ---- watchlist ---- */
-let ED=false,wl=get('td_wl',['BSE:SENSEX','NSE:NIFTY','NSE:BANKNIFTY','BSE:RELIANCE','BSE:HDFCBANK','BSE:TCS','BSE:SBIN','BSE:INFY']),PX={};
+let YFAT=0,ED=false,wl=get('td_wl',['BSE:SENSEX','NSE:NIFTY','NSE:BANKNIFTY','BSE:RELIANCE','BSE:HDFCBANK','BSE:TCS','BSE:SBIN','BSE:INFY']),PX={};
 if(!get('td_wl4',0)){if(!wl.includes('DELTA:XAUTUSD'))wl.splice(Math.max(0,wl.indexOf('OANDA:XAUUSD')+1),0,'DELTA:XAUTUSD');put('td_wl',wl);put('td_wl4',1)}
 if(!get('td_wl2',0)){['MCX:GOLD1!','MCX:GOLDM1!','OANDA:XAUUSD','BINANCE:BTCUSDT','BITSTAMP:BTCUSD'].forEach(s=>{if(!wl.includes(s))wl.push(s)});put('td_wl',wl);put('td_wl2',1)}
 const N50=['ADANIENT','ADANIPORTS','APOLLOHOSP','ASIANPAINT','AXISBANK','BSE','BAJAJ-AUTO','BAJFINANCE','BAJAJFINSV','BEL','BHARTIARTL','CIPLA','COALINDIA','DRREDDY','EICHERMOT','ETERNAL','GRASIM','HCLTECH','HDFCBANK','HDFCLIFE','HINDALCO','HINDUNILVR','ICICIBANK','ITC','INFY','INDIGO','JSWSTEEL','JIOFIN','KOTAKBANK','LT','M&M','MARUTI','MAXHEALTH','NTPC','NESTLEIND','ONGC','POWERGRID','RELIANCE','SBILIFE','SHRIRAMFIN','SBIN','SUNPHARMA','TCS','TATACONSUM','TMPV','TATASTEEL','TECHM','TITAN','TRENT','ULTRACEMCO'];
@@ -1912,7 +1924,7 @@ function renderWL(){
   $('wlCount').textContent=wl.length+' scripts';
   $('wl').innerHTML=GRP.map(g=>{const it=L.filter(s=>grp(s)===g);if(!it.length)return'';
     if(WLC[g])return`<div class="gh" data-g="${g}">▸ ${g} · ${it.length}</div>`;
-    return`<div class="gh" data-g="${g}">▾ ${g} · ${it.length}</div>`+it.map(s=>{const [ex,nm]=s.includes(':')?s.split(':'):['',s],p=isCrypto(s)?PX[isDelta(s)?s:binSym(s)]:null;
+    return`<div class="gh" data-g="${g}">▾ ${g} · ${it.length}</div>`+it.map(s=>{const [ex,nm]=s.includes(':')?s.split(':'):['',s],p=isYF(s)?PX[s]:isCrypto(s)?PX[isDelta(s)?s:binSym(s)]:null;
       return`<div class="wr${s===cur?' on':''}" data-s="${esc(s)}" role="button" tabindex="0"><div class="wn"><b>${esc(nm)}</b><small>${esc(ex)}</small></div>`
         +`<div class="wp">${p?`${pf(p.p)}<small class="${p.c>=0?'up':'dn'}">${p.c>=0?'+':''}${p.c.toFixed(2)}%</small>`:'<small>chart dekho</small>'}</div>`
         .replace(/<div class="wp">[\s\S]*$/,m=>ED?`<div class="ed"><button data-mv="-1" data-s2="${esc(s)}" aria-label="Upar">▲</button><button data-mv="1" data-s2="${esc(s)}" aria-label="Neeche">▼</button><button class="rm" data-x="${esc(s)}">Hatao</button></div>`:m)+`</div>`}).join('')}).join('')
@@ -2032,6 +2044,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRea
 
 chart();renderJ();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(APP==='nse'){const yq=async()=>{try{const r=await fetch(YFB+'_quotes.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();Object.entries(j.q||{}).forEach(([k,v])=>PX[k]=v);YFAT=j.at;renderWL()}catch(e){}};yq();setInterval(yq,60000)}
 (()=>{const q=$('quick');if(q)q.innerHTML=q.dataset[APP];document.title=APP==='nse'?'Trading Desk · NSE/BSE':'Trading Desk · Crypto + Gold';
   const sw=document.querySelector('.appsw');if(sw)sw.innerHTML=APP==='nse'?'<b class="appn">NSE · BSE</b><a class="appl" href="../">₿ Crypto + Gold app ↗</a>':'<b class="appn">Crypto + Gold</b><a class="appl" href="nse/">🇮🇳 NSE / BSE app ↗</a>';
   const si=$('sym');if(si)si.placeholder=APP==='nse'?'Symbol, jaise NSE:NIFTY ya BSE:RELIANCE':'Symbol, jaise DELTA:BTCUSD ya BINANCE:ETHUSDT';})();
