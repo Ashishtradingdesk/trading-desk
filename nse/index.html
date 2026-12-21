@@ -54,7 +54,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.5.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -529,7 +529,7 @@ function fyLive(rec,id,tfc,onK){const TR=tfRow(tfc),mins={'1m':1,'3m':3,'5m':5,'
       onK({t:(b.time-19800)*1000,o:b.open,h:b.high,l:b.low,c:b.close,v:b.volume});rec.fyLive=Date.now()}catch(e){}};
   FY.cbs=(FY.cbs||[]).filter(x=>x.id===run);FY.cbs.push({id,tick})}
 /* watchlist live prices */
-FY.ix=0;async function fyWL(){if(!fyOn()||FY.busy||(FY.pause&&Date.now()<FY.pause)||document.hidden||fyMin()>=34)return;FY.busy=1;
+FY.ix=0;async function fyWL(){if(!fyOn()||FY.busy||(FY.pause&&Date.now()<FY.pause)||document.hidden||FY.fg>0||fyMin()>=30)return;FY.busy=1;
   try{const all=wl.filter(s=>isYF(s)&&s!==cur),n=49,chunk=all.length?all.slice(FY.ix,FY.ix+n):[];FY.ix=FY.ix+n>=all.length?0:FY.ix+n;
     const ss=(isYF(cur)?[cur]:[]).concat(chunk),q=await fyQuotes(ss);
     Object.entries(q).forEach(([s,v])=>PX[s]={p:+v.lp,c:+v.chp||0});renderWL();
@@ -1713,7 +1713,7 @@ function tgLtp(){const nm=s=>s.split(':')[1];Object.values(TGS.res).forEach(o=>{
 async function tgScanTick(){if(APP!=='nse'||!S.tg.on||!+S.tg.scan||TGS.busy)return;tgLtp();
   const L=tgList();if(!L.length)return;const mkt=tgMkt(),fb=tgBarNow(),one=+S.tg.one;
   const need=s=>{const o=TGS.res[s];if(!o)return!TGS.init[s];if(!mkt)return false;if(o.fb>=fb)return false;if(o.day!==tgDay(istNow()))return true;if(o.st===2||o.st===3)return false;if(one&&o.sigT)return false;return true};
-  if(fyOn()&&(FY.fg>0||fyMin()>=26||(FY.pause&&Date.now()<FY.pause)))return;
+  if(fyOn()&&(FY.fg>0||fyMin()>=22||(FY.pause&&Date.now()<FY.pause)))return;
   let pick=null;for(let k=0;k<L.length;k++){const s=L[(TGS.rr+k)%L.length];if(need(s)){pick=s;TGS.rr=(TGS.rr+k+1)%L.length;break}}if(!pick){tgPanel();return}
   TGS.busy=1;try{const idx=tgIsIdx(pick);let vm=null;if(idx){vm=await tgFutVol(pick);if(!vm){TGS.init[pick]=1;return}}
     const B=await tgBars(pick);TGS.init[pick]=1;if(B.length<10)return;
