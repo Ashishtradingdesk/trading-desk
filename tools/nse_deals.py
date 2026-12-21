@@ -42,6 +42,15 @@ def cat(name):
         return 'PRO'
     return 'OTH'
 
+GENERIC = {'LIMITED', 'LTD', 'INDIA', 'INDIAN', 'THE', 'AND', 'COMPANY', 'CORPORATION', 'INDUSTRIES', 'ENTERPRISES', 'INTERNATIONAL', 'HOLDINGS', 'GROUP', 'BANK', 'FINANCE', 'FINANCIAL', 'SERVICES', 'TECHNOLOGIES', 'PRIVATE', 'PVT', 'NATIONAL', 'GLOBAL'}
+
+def prom_like(client, secname, sym):
+    """Promoter group entity aksar company ka naam rakhti hai (jaise 'ADANI PROPERTIES' -> Adani Enterprises). Andaza."""
+    c = ' ' + client.upper() + ' '
+    words = [w for w in ''.join(ch if ch.isalnum() else ' ' for ch in (secname or sym).upper()).split() if len(w) >= 4 and w not in GENERIC]
+    return bool(words) and (' ' + words[0] + ' ') in c
+
+
 def num(x):
     try:
         return float(str(x).replace(',', '').strip())
@@ -66,7 +75,10 @@ def parse_csv(txt, kind):
         qty = num(d.get('quantity traded') or d.get('quantity') or 0)
         px = num(next((v for k, v in d.items() if 'price' in k), 0))
         cl = d.get('client name', '')
-        rows.append({'d': d.get('date', ''), 's': sym, 'n': d.get('security name', ''), 'c': cl, 'k': cat(cl), 'b': 1 if side.startswith('B') else -1,
+        k = cat(cl)
+        if k in ('OTH', 'PRO') and prom_like(cl, d.get('security name', ''), sym):
+            k = 'PROM'
+        rows.append({'d': d.get('date', ''), 's': sym, 'n': d.get('security name', ''), 'c': cl, 'k': k, 'b': 1 if side.startswith('B') else -1,
                      'q': int(qty), 'p': round(px, 2), 'v': round(qty * px / 1e7, 2), 't': kind})
     return rows
 
