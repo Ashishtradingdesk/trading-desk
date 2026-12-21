@@ -25,10 +25,17 @@ DII = ['MUTUAL FUND', ' MF ', ' MF', 'ASSET MANAGEMENT', 'AMC', 'LIFE INSURANCE'
        'NPS TRUST', 'EPFO', 'TRUSTEE', 'A/C ', 'SCHEME', 'BANK LTD', 'BANK LIMITED']
 PROP = ['GRAVITON', 'SECURITIES', 'BROKING', 'CAPITAL', 'STOCK', 'TRADING', 'FINVEST', 'COMMODITIES', 'HFT', 'ALGO', 'QUANT']
 
+MFK = ['MUTUAL FUND', ' MF ', ' MF', ' AMC', 'ASSET MANAGEMENT', 'ASSET MGMT']
+INSK = ['INSURANCE', 'ASSURANCE']
+
 def cat(name):
     n = ' ' + name.upper() + ' '
     if any(k in n for k in FII):
         return 'FII'
+    if any(k in n for k in MFK):
+        return 'MF'
+    if any(k in n for k in INSK):
+        return 'INS'
     if any(k in n for k in DII):
         return 'DII'
     if any(k in n for k in PROP):
@@ -238,3 +245,34 @@ for k in list(BH):
 json.dump({'at': int(time.time()), 'd': BH, 'have': sorted(have500)[-40:]}, open(os.path.join(OUT, '_bh500.json'), 'w'), separators=(',', ':'))
 json.dump({'at': int(time.time()), 'a': AV}, open(os.path.join(OUT, '_av500.json'), 'w'), separators=(',', ':'))
 print('n500', len(N500), 'av500', len(AV))
+
+
+# ═════════ Promoter buying / selling (NSE insider trading — PIT disclosures), pichhle 10 din ═════════
+prom, plog = [], []
+try:
+    get('https://www.nseindia.com/', 15)
+    time.sleep(1)
+    t2 = time.gmtime(time.time() + 19800)
+    t1 = time.gmtime(time.time() + 19800 - 10 * 86400)
+    url = 'https://www.nseindia.com/api/corporates-pit?index=equities&from_date=' + time.strftime('%d-%m-%Y', t1) + '&to_date=' + time.strftime('%d-%m-%Y', t2)
+    j = json.loads(get(url, 25))
+    rows = j.get('data', j) if isinstance(j, dict) else j
+    for r in rows or []:
+        pc = str(r.get('personCategory', '')).upper()
+        tt = str(r.get('tdpTransactionType', r.get('acqMode', ''))).upper()
+        if 'PROMOTER' not in pc or not (tt.startswith('BUY') or tt.startswith('SELL')):
+            continue
+        q = num(r.get('secAcq', 0))
+        v = num(r.get('secVal', 0))
+        d = str(r.get('date', r.get('intimDt', r.get('acqtoDt', ''))))[:11]
+        prom.append({'s': r.get('symbol', ''), 'd': d, 'b': 1 if tt.startswith('BUY') else -1, 'q': int(q), 'v': round(v / 1e7, 2), 'n': str(r.get('acqName', ''))[:60], 'c': pc.title()})
+    plog.append(f'pit {len(prom)} of {len(rows or [])}')
+except Exception as e:
+    plog.append(f'pit: {str(e)[:80]}')
+if not prom:
+    old = raw('_prom.json')
+    if old and old.get('rows'):
+        prom = old['rows']
+        plog.append('purana rakha')
+json.dump({'at': int(time.time()), 'rows': prom, 'log': plog}, open(os.path.join(OUT, '_prom.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+print('promoter', plog)

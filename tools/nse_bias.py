@@ -28,6 +28,14 @@ dv = (ld('_deliv.json') or {}).get('d', {})
 dh = (ld('_deals_hist.json') or {}).get('days', {})
 MON = {m: i for i, m in enumerate(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], 1)}
 deals = {}  # (date, sym) -> net FII+DII crore
+prom = {}  # sym -> [(date, net crore)]
+for x in (ld('_prom.json') or {}).get('rows', []):
+    try:
+        dd, mm, yy = x['d'].replace(' ', '-').split('-')[:3]
+        key = f'{int(yy):04d}{MON[mm.upper()[:3]]:02d}{int(dd):02d}'
+    except Exception:
+        continue
+    prom.setdefault(x['s'], []).append((key, x['b'] * x['v']))
 for d, L in dh.items():
     try:
         dd, mm, yy = d.split('-')
@@ -35,7 +43,7 @@ for d, L in dh.items():
     except Exception:
         continue
     for x in L:
-        if x.get('k') in ('FII', 'DII'):
+        if x.get('k') in ('FII', 'DII', 'MF', 'INS'):
             deals[(key, x['s'])] = deals.get((key, x['s']), 0) + x['b'] * x['v']
 
 def daily(j):
@@ -81,6 +89,13 @@ def score(sym_nm, D, dates, d1, vw):
         w = 2 if abs(net) >= 25 else 1
         sc += w if net > 0 else -w
         why.append(f"FII/DII {'BUY' if net > 0 else 'SELL'} ₹{abs(net):.0f}Cr")
+        if abs(chg) >= 2 and (chg > 0) == (net > 0):
+            sc += 1 if net > 0 else -1
+            why.append('bada move + institution saath')
+    pn = sum(v for d, v in prom.get(ns, []) if d <= D and d >= dates[max(0, i - 3)])
+    if pn:
+        sc += 2 if pn > 0 else -2
+        why.append(f"Promoter {'BUY' if pn > 0 else 'SELL'} ₹{abs(pn):.1f}Cr")
     # 2) delivery %
     arr = dv.get(ns) or []
     dmap = {r[0]: r[1] for r in arr}
