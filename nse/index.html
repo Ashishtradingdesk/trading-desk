@@ -2010,7 +2010,13 @@ function axTouch(r){const el=r.bd;if(!el||el._axT)return;el._axT=1;let st=null,l
   el.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches;let f;
     if(st.two&&t.length>1){f=st.y0/(Math.abs(t[0].clientY-t[1].clientY)||1)}else if(!st.two&&t.length===1){f=Math.exp((t[0].clientY-st.y0)/180)}else return;
     f=Math.max(.05,Math.min(20,f));const [a,b]=st.R0,m=(a+b)/2,h=(b-a)/2*f;setR(m-h,m+h);e.preventDefault();e.stopPropagation()},{passive:false,capture:true});
-  el.addEventListener('touchend',e=>{if(!e.touches.length)st=null},{capture:true});el.addEventListener('touchcancel',()=>{st=null},{capture:true})}
+  el.addEventListener('touchend',e=>{if(!e.touches.length)st=null},{capture:true});el.addEventListener('touchcancel',()=>{st=null},{capture:true});
+  /* chart squeeze/stretch hone ke baad: 1 ungli upar-neeche = chart upar-neeche khiske (page scroll nahi); daaye-baaye = pehle jaisa */
+  let pv=null;el.addEventListener('touchstart',e=>{pv=null;const t=e.touches;if(t.length!==1||!r.axMan||inAx(t[0].clientX)||(e.target.closest&&e.target.closest('.tgtbl,.zmb,.tb,.lg,.leg,button,select,input')))return;const R0=range();if(!R0)return;pv={x0:t[0].clientX,y0:t[0].clientY,R0,m:null,h:Math.max(50,el.clientHeight-(r.ch.timeScale().height()||26))}},{passive:true,capture:true});
+  el.addEventListener('touchmove',e=>{if(!pv||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-pv.x0,dy=t.clientY-pv.y0;
+    if(!pv.m){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)*1.2)pv.m='v';else if(Math.abs(dx)>8)pv.m='h';else return}
+    if(pv.m!=='v')return;const [a,b]=pv.R0,pp=(b-a)/pv.h;setR(a+dy*pp,b+dy*pp);e.preventDefault();e.stopPropagation()},{passive:false,capture:true});
+  el.addEventListener('touchend',()=>{pv=null},{capture:true})}
 function zoomCh(r,k){try{const ts=r.ch.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;if(k===0){ts.fitContent();try{r.se.applyOptions({autoscaleInfoProvider:undefined});r.axMan=0}catch(e){}return}const w=lr.to-lr.from,nw=Math.max(15,Math.min(3000,w*(k>0?.7:1.4)));ts.setVisibleLogicalRange({from:lr.to-nw,to:lr.to})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zm]');if(!b)return;const c=b.closest('.cell'),r=cells.find(x=>x.bd&&c&&c.contains(x.bd))||cells[0];if(r)zoomCh(r,+b.dataset.zm)});
 
