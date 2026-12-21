@@ -33,7 +33,7 @@ def chart(y, interval, rng):
     for host in ('query1', 'query2'):
         url = f'https://{host}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(y)}?interval={interval}&range={rng}&includePrePost=false'
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=8) as r:
                 j = json.load(r)
             res = j['chart']['result'][0]
             ts = res.get('timestamp') or []
@@ -49,21 +49,62 @@ def chart(y, interval, rng):
             err = e
             time.sleep(1)
     print('fail', y, interval, err)
+    try:
+        log['err'].append(f'{y} {interval}: {err}')
+    except Exception:
+        pass
     return [], {}
 
+log = {'mode': '', 'err': []}
+data = {}
+try:
+    import yfinance as yf
+    log['mode'] = 'yfinance ' + getattr(yf, '__version__', '?')
+    tick = list(SYM.values())
+    def grab(period, interval):
+        out = {}
+        try:
+            df = yf.download(tick, period=period, interval=interval, group_by='ticker', auto_adjust=False, threads=True, progress=False)
+        except Exception as e:
+            log['err'].append(f'{interval}: {e}')
+            return out
+        for y in tick:
+            try:
+                d = df[y].dropna(subset=['Open', 'High', 'Low', 'Close'])
+            except Exception:
+                continue
+            rows = []
+            for ts, r in d.iterrows():
+                rows.append([int(ts.timestamp()), round(float(r['Open']), 2), round(float(r['High']), 2), round(float(r['Low']), 2), round(float(r['Close']), 2), int(r['Volume'] or 0) if r['Volume'] == r['Volume'] else 0])
+            if rows:
+                out[y] = rows
+        return out
+    m5all = grab('1mo', '5m')
+    d1all = grab('5y', '1d')
+    for app, y in SYM.items():
+        data[app] = (m5all.get(y, []), d1all.get(y, []))
+except Exception as e:
+    log['err'].append('yfinance: ' + repr(e))
+if not any(m or d for m, d in data.values()):
+    log['mode'] += ' + urllib fallback'
+    for app, y in SYM.items():
+        m5, _ = chart(y, '5m', '1mo')
+        d1, _ = chart(y, '1d', '5y')
+        data[app] = (m5, d1)
+        time.sleep(0.25)
+
 quotes = {}
-for app, y in SYM.items():
-    m5, meta = chart(y, '5m', '1mo')
-    d1, _ = chart(y, '1d', '5y')
+for app, (m5, d1) in data.items():
     if not m5 and not d1:
         continue
     key = app.replace(':', '_')
-    json.dump({'s': app, 'y': y, 'at': int(time.time()), 'm5': m5, 'd1': d1}, open(os.path.join(OUT, key + '.json'), 'w'), separators=(',', ':'))
+    json.dump({'s': app, 'y': SYM[app], 'at': int(time.time()), 'm5': m5, 'd1': d1}, open(os.path.join(OUT, key + '.json'), 'w'), separators=(',', ':'))
     last = (m5 or d1)[-1][4]
-    prev = meta.get('chartPreviousClose') or meta.get('previousClose') or (d1[-2][4] if len(d1) > 1 else last)
+    prev = last
     if d1 and len(d1) > 1:
         prev = d1[-2][4] if d1[-1][0] >= time.time() - 86400 else d1[-1][4]
     quotes[app] = {'p': last, 'c': round((last - prev) / prev * 100, 2) if prev else 0}
-    time.sleep(0.25)
 json.dump({'at': int(time.time()), 'q': quotes}, open(os.path.join(OUT, '_quotes.json'), 'w'), separators=(',', ':'))
-print('ok', len(quotes), 'symbols')
+log['ok'] = len(quotes)
+json.dump(log, open(os.path.join(OUT, '_log.json'), 'w'))
+print('ok', len(quotes), 'symbols', log)

@@ -15,9 +15,14 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: yfinance install
+        run: pip install -q yfinance
       - name: Yahoo Finance se candles
         run: python3 tools/nse_data.py out
       - name: data branch par daalo (sirf ek commit, purana history nahi)
