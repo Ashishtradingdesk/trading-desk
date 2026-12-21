@@ -59,7 +59,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.7.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1974,7 +1974,7 @@ function biPanel(){const el=$('sBi');if(!el)return;const j=BI.j;if(!j||!j.rows){
   const p=j.prev;let pv='';if(p&&p.rows&&p.rows.length){const bu=p.rows.filter(x=>x.b==='B'&&x.next!=null),be=p.rows.filter(x=>x.b==='S'&&x.next!=null);
     pv=`<p class="hint" style="margin:2px 0">📋 ${dt(p.d)} ke bias ka nateeja: Bullish ${bu.filter(x=>x.next>0).length}/${bu.length} upar gaye · Bearish ${be.filter(x=>x.next<0).length}/${be.length} neeche gaye</p>`}
   el.innerHTML=`<p class="hint" style="margin:2px 0 4px">📅 <b>${dt(j.date)}</b> ke data se → agle din ka andaza · NIFTY ${j.nifty>=0?'+':''}${j.nifty}%</p>`
-    +`<div class="bihit"><b>Hisaab (pichhle ${A.days||0} din):</b> 🟢 Bullish sahi <b>${pc(A.bh,A.bn)}</b> (${A.bh}/${A.bn}) · 🔴 Bearish sahi <b>${pc(A.sh,A.sn)}</b> (${A.sh}/${A.sn})${(A.bn&&A.bh/A.bn<.5)||(A.sn&&A.sh/A.sn<.5)?'<br><span style="color:#ffb020">⚠ Abhi 50% se kam sahi — is score par akele bharosa mat kijiye.</span>':''}</div>`+pv
+    +`<div class="bihit"><b>Hisaab (pichhle ${A.days||0} din):</b> 🟢 Bullish sahi <b>${pc(A.bh,A.bn)}</b> (${A.bh}/${A.bn}) · 🔴 Bearish sahi <b>${pc(A.sh,A.sn)}</b> (${A.sh}/${A.sn})${A.rb!=null?`<br>🔄 <b>Ulta padhne par</b> (Bullish → neeche, Bearish → upar): <b>${pc(A.rb,A.bn)}</b> / <b>${pc(A.rs,A.sn)}</b> sahi`:''}${(A.bn&&A.bh/A.bn<.5)||(A.sn&&A.sh/A.sn<.5)?'<br><span style="color:#ffb020">⚠ Seedha score abhi 50% se kam sahi — akele bharosa mat kijiye. 5 saal ke test mein dono taraf ~50% (sikke jaisa) raha.</span>':''}</div>`+pv
     +`<div class="seg dlseg">${[['B','🟢 Bullish ('+B.length+')'],['S','🔴 Bearish ('+Sx.length+')'],['N','⚪ Neutral ('+N.length+')']].map(([k,t])=>`<button data-bif="${k}" class="${f===k?'on':''}">${t}</button>`).join('')}</div>`
     +((f==='B'?B:f==='S'?Sx:N).map(row).join('')||'<p class="hint">Is list mein koi stock nahi.</p>')
     +`<p class="hint">Score = FII/DII deal (±1/2) + delivery % avg se 10%+ zyada (±1/2) + volume 2x & VWAP (±1) + close High/Low ke paas (±1) + SMA20 ke upar/neeche (±1) + NIFTY (±0.5). +2 ya zyada = Bullish, −2 ya kam = Bearish. "Sahi" = agle din ka close upar/neeche. Raat ki khabar ya gap isse badal sakta hai — sirf andaza, guarantee nahi.</p>`;

@@ -160,7 +160,7 @@ if latest:
 out_rows.sort(key=lambda x: -x['sc'])
 
 # hisaab: jin dinon ka agla din aa chuka
-byday, tb, hb, ts_, hs = [], 0, 0, 0, 0
+byday, tb, hb, ts_, hs, rb, rs = [], 0, 0, 0, 0, 0, 0
 for D in sorted(hist):
     if D == latest:
         continue
@@ -175,13 +175,14 @@ for D in sorted(hist):
                   'bavg': round(sum(r['next'] for r in bu) / len(bu), 2) if bu else None,
                   'savg': round(sum(r['next'] for r in be) / len(be), 2) if be else None})
     tb += len(bu); hb += bh; ts_ += len(be); hs += sh
+    rb += sum(1 for r in bu if r['next'] < 0); rs += sum(1 for r in be if r['next'] > 0)
 prev = None
 if byday:
     pd = byday[-1]['d']
     prev = {'d': pd, 'rows': sorted([{'s': k, 'b': r['b'], 'sc': r['sc'], 'next': r.get('next')} for k, r in hist[pd].items() if r['b'] != 'N'], key=lambda x: -x['sc'])}
 
 json.dump({'at': int(time.time()), 'date': latest, 'nifty': round(nchg.get(latest, 0), 2) if latest else None,
-           'rows': out_rows, 'acc': {'bn': tb, 'bh': hb, 'sn': ts_, 'sh': hs, 'days': len(byday), 'by': byday[-25:]}, 'prev': prev,
+           'rows': out_rows, 'acc': {'bn': tb, 'bh': hb, 'sn': ts_, 'sh': hs, 'rb': rb, 'rs': rs, 'days': len(byday), 'by': byday[-25:]}, 'prev': prev,
            'note': 'deals sirf jamaa hone wale dinon ke; delivery ~30 din'},
           open(os.path.join(OUT, '_bias.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print('bias', latest, len(out_rows), 'acc', tb, hb, ts_, hs)
