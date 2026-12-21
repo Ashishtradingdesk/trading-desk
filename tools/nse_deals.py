@@ -151,6 +151,25 @@ try:
 except Exception:
     N50 = []
 want = set(x.replace('_', '-') if x not in ('M&M',) else x for x in N50) | {'M&M', 'BAJAJ-AUTO'} | {d['s'] for d in cur_deals}
+# Nifty 500 ki official list (NSE) — roz; fail ho to pichhli
+N500 = []
+try:
+    txt = get('https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv')
+    rd = csv.reader(io.StringIO(txt))
+    hd = [h.strip().lower() for h in next(rd)]
+    for r in rd:
+        x = dict(zip(hd, [c.strip() for c in r]))
+        if x.get('symbol'):
+            N500.append({'s': x['symbol'], 'n': x.get('company name', ''), 'i': x.get('industry', '')})
+    log.append(f'n500 {len(N500)}')
+except Exception as e:
+    log.append(f'n500: {e}')
+if len(N500) < 400:
+    N500 = (raw('_n500.json') or {}).get('l', N500)
+json.dump({'at': int(time.time()), 'l': N500}, open(os.path.join(OUT, '_n500.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+W500 = {x['s'] for x in N500}
+bh = raw('_bh500.json') or {'d': {}, 'have': []}
+BH, have500 = bh.get('d', {}), set(bh.get('have', []))
 dv = raw('_deliv.json') or {'d': {}, 'miss': []}
 D, miss = dv.get('d', {}), set(dv.get('miss', []))
 have = set()
@@ -165,7 +184,7 @@ for back in range(0, 45):
     if t.tm_wday >= 5:
         continue
     ymd = time.strftime('%Y%m%d', t)
-    if ymd in have or (ymd in miss and ymd != today):
+    if (ymd in have and (ymd in have500 or not W500)) or (ymd in miss and ymd != today):
         continue
     if tries >= 10:
         break
@@ -180,12 +199,18 @@ for back in range(0, 45):
         n = 0
         for r in rd:
             x = dict(zip(head, [c.strip() for c in r]))
-            if x.get('SERIES') not in ('EQ', 'BE') or x.get('SYMBOL') not in want:
+            if x.get('SERIES') not in ('EQ', 'BE'):
                 continue
             dp = num(x.get('DELIV_PER'))
+            if x.get('SYMBOL') in W500:
+                BH.setdefault(x['SYMBOL'], []).append([ymd, round(dp, 1), int(num(x.get('TTL_TRD_QNTY')))])
+            if x.get('SYMBOL') not in want:
+                continue
             D.setdefault(x['SYMBOL'], []).append([ymd, round(dp, 2), int(num(x.get('TTL_TRD_QNTY'))), int(num(x.get('DELIV_QTY'))), num(x.get('CLOSE_PRICE'))])
             n += 1
         log.append(f'deliv {ymd}: {n}')
+        if W500:
+            have500.add(ymd)
     except Exception as e:
         if ymd != today:
             miss.add(ymd)
@@ -197,3 +222,19 @@ for k in D:
     D[k] = sorted(seen.values())[-40:]
 json.dump({'at': int(time.time()), 'd': D, 'miss': sorted(miss)[-60:]}, open(os.path.join(OUT, '_deliv.json'), 'w'), separators=(',', ':'))
 print('deliv syms', len(D), log[-5:])
+# Nifty 500: compact itihaas (sirf Action ke kaam ka) + app ke liye chhoti file (avg volume, delivery)
+AV = {}
+for k in list(BH):
+    seen = {}
+    for r in BH[k]:
+        seen[r[0]] = r
+    BH[k] = sorted(seen.values())[-25:]
+    rows = BH[k]
+    if not rows:
+        continue
+    prev = [r for r in rows if r[0] < today][-20:]
+    if prev:
+        AV[k] = [int(sum(r[2] for r in prev) / len(prev)), rows[-1][1], round(sum(r[1] for r in prev) / len(prev), 1), rows[-1][0]]
+json.dump({'at': int(time.time()), 'd': BH, 'have': sorted(have500)[-40:]}, open(os.path.join(OUT, '_bh500.json'), 'w'), separators=(',', ':'))
+json.dump({'at': int(time.time()), 'a': AV}, open(os.path.join(OUT, '_av500.json'), 'w'), separators=(',', ':'))
+print('n500', len(N500), 'av500', len(AV))

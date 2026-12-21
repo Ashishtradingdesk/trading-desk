@@ -1,7 +1,7 @@
 name: NSE BSE data
 on:
   schedule:
-    - cron: '*/5 3-10 * * 1-5'   # 08:30-16:30 IST, Mon-Fri, har 5 min
+    - cron: '*/15 3-10 * * 1-5'  # 08:30-16:30 IST, Mon-Fri, har 15 min (live data Fyers se aata hai)
     - cron: '30 11 * * 1-5'      # market band hone ke baad ek baar
     - cron: '15 13 * * 1-5'      # 18:45 IST - bulk/block deals ki final file
   push:
