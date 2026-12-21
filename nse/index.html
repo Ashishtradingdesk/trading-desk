@@ -57,7 +57,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -162,7 +162,7 @@ body.noscroll{overflow:hidden}
 #stDlg .cw button{min-height:26px;height:26px;width:26px;padding:0;font-size:12px}#stDlg .cps{display:grid;grid-template-columns:1fr 1fr;gap:4px}#stDlg .cps button{min-height:30px;justify-content:flex-start;gap:4px;font-size:12px}#stDlg .cps i{width:12px;height:12px;border-radius:2px;display:inline-block}
 #stDlg .stf{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid #2a2e39}#stDlg .stf span{flex:1;font-size:11px;color:#787b86;text-align:center}#stDlg .stf .pri{background:#2962ff;border-color:#2962ff;color:#fff;font-weight:700}
 @media(max-width:560px){#stDlg nav{width:96px}#stDlg nav button{font-size:11px;padding:0 4px}}
-#wlNav{display:none}
+#wlNav{display:none}#mNav{display:none}
 @media(max-width:700px){
  header{padding:6px 10px;gap:4px 8px;position:static}header h1{font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#asv,#ver{display:none}
  .clock{gap:6px;font-size:11px;width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.clock .pill{font-size:10.5px;padding:2px 7px;white-space:nowrap}
@@ -170,7 +170,9 @@ body.noscroll{overflow:hidden}
  #quick{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#quick button{flex:none;min-height:32px;height:32px;padding:0 10px;font-size:13px}
  .bar{gap:6px}.bar:has(#sym){flex-wrap:nowrap}#sym{flex:1 1 110px;min-width:0}#load,#qRef{padding:0 9px;flex:none;font-size:13px}#qSave,#full{display:none}
  .ohlc{font-size:10.5px!important;gap:2px 6px!important;left:34px!important}
- #tv .cell{height:calc(100svh - 70px)!important;min-height:440px}
+ #tv .cell{height:calc(100svh - 130px)!important;min-height:420px}
+ body{padding-bottom:58px}#mNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:350;height:56px;background:var(--pan);border-top:1px solid var(--line)}#mNav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:56px;min-height:56px;border:0;border-radius:0;background:none;font-size:11px;padding:0}#mNav button span{font-size:18px;line-height:1}
+ body.wlmax #mNav{display:none}
  .cell .hd{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cell .hd .hses{flex-wrap:nowrap!important;flex:none!important}
  .tb{left:3px;top:3px;gap:2px}.tb button{width:26px;height:24px;min-height:24px;font-size:12px}
  .tgtbl{font-size:10.5px!important;min-width:140px}.tgtbl td{padding:1px 5px}.tgtbl .tgh{padding:3px 6px}
@@ -1355,7 +1357,7 @@ function stDate(t,mode){ /* t = IST-shifted seconds → chosen time zone */
   if(mode==='time'||mode==='sec')return tm;if(mode==='date')return dt;if(mode==='day')return p.day;if(mode==='month')return p.month;if(mode==='year')return p.year;return dt+'  '+tm}
 function chartOpts(rec){
   const bg=stG('bg')||thBg(),tx=stG('txt')||thTx(),gr=thGr(),bd=stG('psC')||thBd(),ls=+stG('gs');
-  const o={layout:{background:stG('bgT')==='grad'?{type:'gradient',topColor:bg,bottomColor:stG('bg2')||bg}:{type:'solid',color:bg},textColor:tx,fontSize:+stG('fs'),fontFamily:stG('ff')},
+  const MOB=matchMedia('(max-width:700px)').matches,o={handleScroll:{vertTouchDrag:!MOB},layout:{background:stG('bgT')==='grad'?{type:'gradient',topColor:bg,bottomColor:stG('bg2')||bg}:{type:'solid',color:bg},textColor:tx,fontSize:+stG('fs'),fontFamily:stG('ff')},
     grid:{vertLines:{visible:!!+stG('vg'),color:stG('vgC')||gr,style:ls},horzLines:{visible:!!+stG('hg'),color:stG('hgC')||gr,style:ls}},
     crosshair:{mode:+stG('chM'),vertLine:{color:stG('chC'),style:+stG('chS'),width:+stG('chW'),labelVisible:!!+stG('chL'),labelBackgroundColor:'#363a45'},horzLine:{color:stG('chC'),style:+stG('chS'),width:+stG('chW'),labelVisible:!!+stG('chL'),labelBackgroundColor:'#363a45'}},
     rightPriceScale:{borderVisible:!!+stG('psB'),borderColor:bd,mode:+stG('psM'),invertScale:!!+stG('inv')},
@@ -1813,6 +1815,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const r=e.target.closest&&e.target.closest('[data-tgo]');if(r){if(S.tfs[0]!=='5'){S.tfs[0]='5';saveS()}load(r.dataset.tgo)}});
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
+{const mk=()=>{if($('mNav'))return;const n=document.createElement('nav');n.id='mNav';
+  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['tgs','⚡','TGL'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'||!['tgs','dl','fy'].includes(x[0]));
+  n.innerHTML=it.map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
+  n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;let el=k==='tv'?$('tv'):document.querySelector(`details[data-f="${k}"]`);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
+    const y=el.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mk);else mk()}
 let wlTmo=null;function wlStep(dir){const rows=[...document.querySelectorAll('#wl .wr')];if(!rows.length)return false;let i=rows.findIndex(r=>r.classList.contains('on'));if(i<0)i=rows.findIndex(r=>r.dataset.s===cur);
   const j=Math.max(0,Math.min(rows.length-1,i+dir));if(j===i)return true;rows.forEach(r=>r.classList.remove('on'));rows[j].classList.add('on');rows[j].scrollIntoView&&rows[j].scrollIntoView({block:'nearest'});
   clearTimeout(wlTmo);const s=rows[j].dataset.s;const nv=$('wlNav');if(nv)nv.querySelector('b').textContent=s.split(':')[1];wlTmo=setTimeout(()=>load(s),280);return true}
