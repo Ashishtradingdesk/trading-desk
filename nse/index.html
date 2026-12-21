@@ -33,7 +33,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .fyst{padding:8px;border-radius:6px;background:#1b1f26;font-size:12px;margin-bottom:8px}.fyst.on{background:#0f2a1d;color:#6ee7a8}.fyl{display:flex;flex-direction:column;gap:3px;font-size:12px;margin:6px 0}.fyl input{height:30px}.fyh{margin-top:8px;font-size:12px}.fyh ol{padding-left:18px;margin:6px 0}.fyh li{margin:4px 0}.fyh code{font-size:11px;word-break:break-all;background:#0b0d10;padding:2px 4px;border-radius:3px}
 
 </style>
@@ -47,7 +47,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.2.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -887,6 +887,7 @@ function paint(r){
   try{o+=dzSVG(r,R,H)}catch(e){console.warn('dzSVG',e)}
   try{o+=tlSVG(r,R,H)}catch(e){console.warn('tlSVG',e)}
   try{o+=bbrSVG(r,R,H)}catch(e){console.warn('bbrSVG',e)}
+  try{o+=tgSVG(r,R,H)}catch(e){console.warn('tgSVG',e)}
   try{o+=comboSVG(r,R,H)}catch(e){console.warn('comboSVG',e)}
   if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
@@ -995,12 +996,12 @@ function legItems(){const I=S.ind,a=[];
   I.ema.forEach(([on,n,c],i)=>{if(on)a.push(['ema'+i,'EMA '+n,c])});if(I.sma[0])a.push(['sma','SMA '+I.sma[1],I.sma[2]]);if(I.vwap)a.push(['vwap','VWAP',I.vwapC||'#e2c9ff']);
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#2962ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
   if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
-  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.dz&&S.dz.on)a.push(['dz','Supply / Demand Zones','#e53935']);if(S.bbr)a.push(['bbr','BB Reversal Signal','#ff9800']);if(S.tl&&S.tl.sw)a.push(['tlsw','Swing trend lines','#e53935']);if(S.tl&&S.tl.hz)a.push(['tlhz','Horizontal S/R','#00a86b']);if(S.tl&&S.tl.on)a.push(['tl',S.tl.mode==='channel'?'Auto Trend Channel':'Auto Trend Line',S.tl.mode==='channel'?'#16c784':(S.tl.cL||'#4a6cf7')]);
+  if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.dz&&S.dz.on)a.push(['dz','Supply / Demand Zones','#e53935']);if(S.bbr)a.push(['bbr','BB Reversal Signal','#ff9800']);if(APP==='nse'&&S.tg&&S.tg.on)a.push(['tgl','TGL-LVB (Low Vol Breakout)','#ff9800']);if(S.tl&&S.tl.sw)a.push(['tlsw','Swing trend lines','#e53935']);if(S.tl&&S.tl.hz)a.push(['tlhz','Horizontal S/R','#00a86b']);if(S.tl&&S.tl.on)a.push(['tl',S.tl.mode==='channel'?'Auto Trend Channel':'Auto Trend Line',S.tl.mode==='channel'?'#16c784':(S.tl.cL||'#4a6cf7')]);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
 function sesChips(){return SES.map(([k,n,,,,c])=>`<button data-ls="${k}" class="${S.ses[k]?'on':''}" style="--c:${c}" title="${n} session on/off">${({syd:'SYD',asia:'Asia',ldn:'LDN',ny:'NY'})[k]}</button>`).join('')
   +`<button data-ls="brk" class="${S.ses.brk?'on':''}" style="--c:#9aa0a6" title="Day break line on/off">Day</button><button data-ls="hl" class="${S.ses.hl?'on':''}" style="--c:#e9eaec" title="Session High/Low on/off">H/L</button>`}
-function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML=sesChips()+`<span class="hsep"></span><select data-vpm title="Volume Profile chart par">${[['off','📊 VP Off'],['sess','📊 Session VP'],['tsess','📊 Sess A/L/N'],['day','📊 Aaj'],['pday','📊 Kal'],['vis','📊 Visible']].map(([v,t])=>`<option value="${v}"${(S.vp.on?S.vp.mode:'off')===v?' selected':''}>${t}</option>`).join('')}</select><button data-tlt class="${S.tl&&S.tl.on?'on':''}" style="--c:#16c784" title="Badi auto trend line ON/OFF — settings ⚙ Chart Settings → 📐 Trend">📐 Trend</button><button data-dzt class="${S.dz&&S.dz.on?'on':''}" style="--c:#e53935" title="Supply / Demand zones ON/OFF (settings: ⚙ → 🟥 D/S Zones)">🟥 D/S</button><button data-bbr class="${S.bbr?'on':''}" style="--c:#ff9800" title="BB 2-candle reversal BUY/SELL signal ON/OFF (band ke upar/neeche ulti candle)">🎯 BB Sig</button><button data-bbrf class="${S.bbrF!=='off'?'on':''}" style="--c:#ff9800" title="Filter badlo: 📍 Level par (Top/Bottom, S/R, PDH/PDL, OB, Max Pain) → ⇅ Trend ke saath → Sab signal">${S.bbrF==='level'?'📍 Level':S.bbrF==='trend'?'⇅ Trend':'Sab'}</button><button data-tlx="sw" class="${S.tl&&S.tl.sw?'on':''}" style="--c:#e53935" title="Chhoti swing trend lines (do swing jodkar) ON/OFF">╱ Swing</button><button data-tlx="hz" class="${S.tl&&S.tl.hz?'on':''}" style="--c:#00a86b" title="Horizontal Support / Resistance (2+ baar chhua level) ON/OFF">═ S/R</button><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
+function hdrSes(){document.querySelectorAll('.hses').forEach(el=>el.innerHTML=sesChips()+`<span class="hsep"></span><select data-vpm title="Volume Profile chart par">${[['off','📊 VP Off'],['sess','📊 Session VP'],['tsess','📊 Sess A/L/N'],['day','📊 Aaj'],['pday','📊 Kal'],['vis','📊 Visible']].map(([v,t])=>`<option value="${v}"${(S.vp.on?S.vp.mode:'off')===v?' selected':''}>${t}</option>`).join('')}</select><button data-tlt class="${S.tl&&S.tl.on?'on':''}" style="--c:#16c784" title="Badi auto trend line ON/OFF — settings ⚙ Chart Settings → 📐 Trend">📐 Trend</button><button data-dzt class="${S.dz&&S.dz.on?'on':''}" style="--c:#e53935" title="Supply / Demand zones ON/OFF (settings: ⚙ → 🟥 D/S Zones)">🟥 D/S</button><button data-tgl class="${S.tg&&S.tg.on?'on':''}" style="--c:#ff9800" title="TGL-LVB: Top Gainer/Loser Low Volume Breakout ON/OFF (sirf 5m)">⚡ TGL-LVB</button><button data-tgs title="TGL-LVB settings">⚙</button><button data-bbr class="${S.bbr?'on':''}" style="--c:#ff9800" title="BB 2-candle reversal BUY/SELL signal ON/OFF (band ke upar/neeche ulti candle)">🎯 BB Sig</button><button data-bbrf class="${S.bbrF!=='off'?'on':''}" style="--c:#ff9800" title="Filter badlo: 📍 Level par (Top/Bottom, S/R, PDH/PDL, OB, Max Pain) → ⇅ Trend ke saath → Sab signal">${S.bbrF==='level'?'📍 Level':S.bbrF==='trend'?'⇅ Trend':'Sab'}</button><button data-tlx="sw" class="${S.tl&&S.tl.sw?'on':''}" style="--c:#e53935" title="Chhoti swing trend lines (do swing jodkar) ON/OFF">╱ Swing</button><button data-tlx="hz" class="${S.tl&&S.tl.hz?'on':''}" style="--c:#00a86b" title="Horizontal Support / Resistance (2+ baar chhua level) ON/OFF">═ S/R</button><button data-cbt class="${S.cb&&S.cb.on?'on':''}" style="--c:#ff9800" title="COMBO 3in1 indicator ON/OFF">⭐ COMBO</button><button data-cbs title="COMBO settings / values badlo">⚙</button>`)}
 function showOHLC(r,t){
   const raw=r.raw;if(!raw||!raw.length||!r.ohlc)return;let i=raw.length-1;
   if(t!=null){let lo=0,hi=raw.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(raw[m].time<=t)lo=m;else hi=m-1}i=lo}
@@ -1329,7 +1330,7 @@ function applySt(){otxApply();const tv=$('tv');if(tv)tv.classList.toggle('light'
     if(r.ohlc){r.ohlc.style.display=+stG('ohlc')?'':'none';r.ohlc.style.fontSize=stG('sfs')+'px';r.ohlc.classList.toggle('nochg',!+stG('chg'));r.ohlc.classList.toggle('novol',!+stG('vol'))}
     if(r.leg)r.leg.style.display=+stG('leg')?'':'none';if(r.svg)r.svg.style.fontFamily=stG('ff');r._bcK=null});
   document.documentElement.style.setProperty('--cff',stG('ff'));ver++;cells.forEach(r=>{if(r.cb)cbBarCol(r)})}
-const STT=[['dz','🟥 D/S Zones'],['tl','📐 Trend'],['sym','🕯 Symbol'],['st','📋 Status line'],['sc','📏 Scales'],['cv','🎨 Canvas'],['tm','🕐 Time'],['wm','💧 Watermark']];
+const STT=[['tg','⚡ TGL-LVB'],['dz','🟥 D/S Zones'],['tl','📐 Trend'],['sym','🕯 Symbol'],['st','📋 Status line'],['sc','📏 Scales'],['cv','🎨 Canvas'],['tm','🕐 Time'],['wm','💧 Watermark']];
 const DLGP={};
 function dragDlg(d){if(d._drg)return;d._drg=1;const p=DLGP[d.id];if(p){d.style.left=p.l+'px';d.style.top=p.t+'px';d.style.transform='none'}
   d.addEventListener('pointerdown',e=>{const h=e.target.closest('.cbh');if(!h||e.target.closest('button,select,input,label,a'))return;e.preventDefault();
@@ -1360,6 +1361,14 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +H('Crosshair')+Sel('chM','Mode',[[0,'Normal'],[1,'Magnet (candle par chipke)'],[2,'Chhupa do']])+C('chC','Rang','#758696')+Sel('chS','Style',LS)+N('chW','Width',1,4)+B('chL','Axis par label'),
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
       +`<p class="hint">Time zone sirf dikhne wala time badalta hai — candles wahi rehti hain.</p>`,
+    tg:H('TGL-LVB · Top Gainer/Loser – Low Volume Breakout')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tgk="on"${S.tg.on?' checked':''}></label>`
+      +H('Setup')+`<label class="sr"><span>Trade Mode</span><select data-tgk="mode">${['Auto','Only Buy','Only Sell'].map(v=>`<option${S.tg.mode===v?' selected':''}>${v}</option>`).join('')}</select></label>`
+      +[['skip','Ignore First Candles',1,10],['cmp','Volume Compare (Previous Candles)',1,10],['pl','Swing Left Bars',1,10],['pr','Swing Right Bars',1,10]].map(([k,l,a,b2])=>`<label class="sr"><span>${l}</span><input type="number" data-tgk="${k}" min="${a}" max="${b2}" value="${S.tg[k]}"></label>`).join('')
+      +`<label class="sr"><span>Target (Risk : Reward)</span><input type="number" data-tgk="rr" min="0.5" max="10" step="0.5" value="${S.tg.rr}"></label>`
+      +`<label class="sr"><span>Din Me Sirf Pehla Setup</span><input type="checkbox" data-tgk="one"${+S.tg.one?' checked':''}></label>`
+      +`<label class="sr"><span>Setup Allowed Time (IST) — se</span><input type="time" data-tgk="s1" value="${S.tg.s1}"></label><label class="sr"><span>tak</span><input type="time" data-tgk="s2" value="${S.tg.s2}"></label>`
+      +H('Display')+`<label class="sr"><span>Ignore Candles Ka Volume Dikhao</span><input type="checkbox" data-tgk="vol"${+S.tg.vol?' checked':''}></label><label class="sr"><span>Info Table</span><input type="checkbox" data-tgk="tbl"${+S.tg.tbl?' checked':''}></label>`
+      +`<p class="hint">Sirf 5 Min chart par chalta hai. Auto mode: din ka % change +ve (Top Gainer) = BUY, -ve (Top Loser) = SELL. Index (NIFTY / BANKNIFTY / SENSEX / FINNIFTY / MIDCPNIFTY / BANKEX) mein volume nahi hota — uske current-month Futures ka volume Fyers se liya jaata hai (Fyers login zaroori).</p>`,
     dz:H('Supply / Demand Zones')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-dzk="on"${S.dz.on?' checked':''}></label>`
       +H('Kis timeframe ke zone')+`<div class="cps">${[['5','5m'],['15','15m'],['30','30m'],['60','1H'],['240','4H'],['D','1D']].map(([v,t])=>`<label class="sr"><span>${t}</span><input type="checkbox" data-dztf="${v}"${S.dz.tfs.includes(v)?' checked':''}></label>`).join('')}</div>`
       +H('Pattern')+[['rbr','RBR (Rally-Base-Rally) · Demand'],['dbr','DBR (Drop-Base-Rally) · Demand'],['rbd','RBD (Rally-Base-Drop) · Supply'],['dbd','DBD (Drop-Base-Drop) · Supply'],['swing','SWING (bada swing high/low)']].map(([k,t])=>`<label class="sr"><span>${t}</span><input type="checkbox" data-dzk="${k}"${S.dz[k]?' checked':''}></label>`).join('')
@@ -1383,7 +1392,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     wm:H('Watermark')+B('wm','Watermark dikhao')+Tx('wmT','Text (khaali = symbol + TF)','BTCUSD · 1m')+C('wmC','Rang',S.th==='light'?'#dddddd':'#2a2e36')+N('wmS','Font size',12,160)
       +Sel('wmH','Left / Right',[['left','Left'],['center','Beech'],['right','Right']])+Sel('wmV','Upar / Neeche',[['top','Upar'],['center','Beech'],['bottom','Neeche']])};
   d.innerHTML=`<div class="cbh"><b>▦ Chart Settings</b><select data-tpl><option value="">Template…</option><option value="tvd">TradingView Dark</option><option value="tvl">TradingView Light</option><option value="def">App default</option></select><button data-sx="close">✕</button></div>
-    <div class="stw"><nav>${STT.map(([k,t])=>`<button data-stt="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</nav><div class="stb">${body[tab]}</div></div>
+    <div class="stw"><nav>${STT.filter(([k])=>k!=='tg'||APP==='nse').map(([k,t])=>`<button data-stt="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</nav><div class="stb">${body[tab]}</div></div>
     <div class="stf"><button data-sx="reset">↺ Sab reset</button><span>Har badlaav turant lagta hai aur save rehta hai</span><button data-sx="close" class="pri">Theek hai</button></div>`}
 const toHex=c=>{if(/^#[0-9a-f]{6}$/i.test(c||''))return c;const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||'');return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#808080'};
 const isLt=h=>{h=toHex(h);const n=parseInt(h.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>150};
@@ -1546,6 +1555,91 @@ function bbrSVG(r,R,H){if(!S.bbr||S.hid.bbr||!r.raw)return'';const B=r.raw,n=B.l
   return o}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bbrf]');if(!b)return;S.bbrF=S.bbrF==='level'?'trend':S.bbrF==='trend'?'off':'level';cells.forEach(r=>r._brK=null);saveS();ver++;hdrSes()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bbr]');if(!b)return;S.bbr=S.bbr?0:1;if(S.bbr)delete S.hid.bbr;saveS();ver++;hdrSes();legRender()});
+/* ════════ TGL-LVB: Top Gainer/Loser – Low Volume Breakout (sirf NSE/BSE app, 5m) ════════ */
+const TGD={on:1,mode:'Auto',skip:3,cmp:3,pl:2,pr:2,rr:2,one:1,s1:'09:15',s2:'14:30',vol:1,tbl:1};
+if(!S.tg)S.tg={...TGD,on:APP==='nse'?1:0};for(const k in TGD)if(S.tg[k]==null)S.tg[k]=TGD[k];
+let TGAL=new Set(),TGV={sym:'',fut:'',m:new Map(),t:0,err:''};
+const TG_FUT={'NSE:NIFTY':'NSE:NIFTY','NSE:BANKNIFTY':'NSE:BANKNIFTY','NSE:CNXFINANCE':'NSE:FINNIFTY','NSE:NIFTYMIDCAP':'NSE:MIDCPNIFTY','BSE:SENSEX':'BSE:SENSEX','BSE:BANKEX':'BSE:BANKEX'};
+const tgIsIdx=s=>/^(NSE:(NIFTY|BANKNIFTY|CNXFINANCE|NIFTYMIDCAP|CNX[A-Z]+|NIFTY[A-Z0-9_]*)|BSE:(SENSEX|BANKEX|BSE[0-9A-Z_]*))$/.test(s)&&!/^NSE:NIFTY[A-Z]*-EQ$/.test(s);
+const tgOn=()=>APP==='nse'&&S.tg&&S.tg.on&&isYF(cur);
+/* Index ka volume = current-month Futures ka volume (Fyers se) */
+async function tgVolLoad(id){if(!tgOn()||!tgIsIdx(cur))return;const base=TG_FUT[cur];
+  if(!base){TGV={sym:cur,fut:'',m:new Map(),t:Date.now(),err:'Is index ka Futures nahi hai — volume nahi milega'};ver++;return}
+  if(!fyOn()){TGV={sym:cur,fut:'',m:new Map(),t:Date.now(),err:'Index volume ke liye Fyers login chahiye'};ver++;return}
+  const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],d=new Date(Date.now()+19800000),cands=[0,1,2].map(k=>{const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1));return base+String(x.getUTCFullYear()).slice(2)+M[x.getUTCMonth()]+'FUT'});
+  const to=Math.floor(Date.now()/1000),order=TGV.sym===cur&&TGV.fut?[TGV.fut,...cands.filter(c=>c!==TGV.fut)]:cands;
+  for(const f of order){try{const j=await fyGet(`/data/history?symbol=${encodeURIComponent(f)}&resolution=5&date_format=0&range_from=${to-12*86400}&range_to=${to}&cont_flag=1`);if(id!==run)return;
+      const c=j.candles||[];if(!c.length||to-c[c.length-1][0]>4*86400)continue;const m=new Map();c.forEach(a=>m.set(a[0]+19800,a[5]||0));
+      TGV={sym:cur,fut:f,m,t:Date.now(),err:''};cells.forEach(r=>r._tgK=null);ver++;return}catch(e){if(String(e.message).includes('auth'))break}}
+  TGV={sym:cur,fut:'',m:new Map(),t:Date.now(),err:'Futures volume nahi mila'};ver++}
+function tgCalc(B){const P=S.tg,n=B.length,skip=+P.skip,cmp=+P.cmp,pl=+P.pl,pr=+P.pr,rr=+P.rr,idx=tgIsIdx(cur);
+  const fut=idx&&TGV.sym===cur&&TGV.m.size,V=i=>idx?(fut?TGV.m.get(B[i].time):undefined):B[i].volume;
+  const hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},t1=hm(P.s1),t2=hm(P.s2);
+  const px=PX[cur],todayPC=px&&px.p&&px.c!=null?px.p/(1+px.c/100):null,lastDay=n?Math.floor(B[n-1].time/86400):0;
+  const O={ign:[],ev:[],sigs:[],lines:[],fv:[],st:0,dir:0,e:null,s:null,t:null,chg:null,bn:0,volOk:idx?!!fut:true,src:idx?(fut?TGV.fut:(TGV.sym===cur&&TGV.err)||'Futures volume load ho raha hai…'):cur};
+  let st=0,dir=0,e=null,sl=null,tg=null,sig=-1,ent=-1,done=false,swL=null,swH=null,bn=0,pc=null,lnCur=null,lbCur=null;
+  for(let i=0;i<n;i++){const b=B[i],day=Math.floor(b.time/86400),nd=!i||day!==Math.floor(B[i-1].time/86400),conf=i<n-1,v=V(i);
+    if(nd){bn=1;pc=i?B[i-1].close:null;if(day===lastDay&&todayPC)pc=todayPC;O.fv=[];st=0;done=false;lnCur=null}else bn++;
+    const j=i-pr;if(j-pl>=0){let lo=true,hi=true;for(let k=j-pl;k<=i;k++){if(k===j)continue;if(k<j?B[k].low<B[j].low:B[k].low<=B[j].low)lo=false;if(k<j?B[k].high>B[j].high:B[k].high>=B[j].high)hi=false}if(lo)swL=B[j].low;if(hi)swH=B[j].high}
+    if(bn<=skip){O.ign.push(i);if(conf&&v!=null)O.fv.push(v)}
+    if(st===1&&i>sig){if(dir===1){if(b.low<=sl){st=0;O.ev.push({i,k:'CANCEL',up:1});lnCur=null}else if(b.high>e){st=2;ent=i;O.ev.push({i,k:'BUY',p:e,up:1})}}
+      else{if(b.high>=sl){st=0;O.ev.push({i,k:'CANCEL',up:0});lnCur=null}else if(b.low<e){st=2;ent=i;O.ev.push({i,k:'SELL',p:e,up:0})}}}
+    if(st===2&&i>ent){const slH=dir===1?b.low<=sl:b.high>=sl,tH=dir===1?b.high>=tg:b.low<=tg;
+      if(slH){st=3;O.ev.push({i,k:'SL HIT',up:dir===1?1:0});lnCur=null}else if(tH){st=3;O.ev.push({i,k:'TARGET ✔',up:dir===1?0:1});lnCur=null}}
+    let pm=null;if(i-cmp>=0){pm=Infinity;for(let k=i-cmp;k<i;k++){const vv=V(k);if(vv==null){pm=null;break}pm=Math.min(pm,vv)}}
+    const tod=b.time%86400,inT=tod>=t1&&tod<t2,chg=pc?(b.close-pc)/pc*100:0;
+    if(conf&&bn>skip&&v!=null&&pm!=null&&v<pm&&inT&&st!==2&&!done){
+      if(st===1&&lnCur){O.lines.splice(O.lines.indexOf(lnCur),1);O.sigs.splice(O.sigs.indexOf(lbCur),1)}
+      dir=P.mode==='Only Buy'?1:P.mode==='Only Sell'?-1:(chg>=0?1:-1);let l5=Infinity,h5=-Infinity;for(let k=Math.max(0,i-4);k<=i;k++){l5=Math.min(l5,B[k].low);h5=Math.max(h5,B[k].high)}
+      if(dir===1){e=b.high;sl=swL==null||swL>=b.low?l5:swL}else{e=b.low;sl=swH==null||swH<=b.high?h5:swH}
+      tg=e+dir*rr*Math.abs(e-sl);sig=i;st=1;if(+P.one)done=true;
+      lnCur={i0:i,i1:i+1,e,s:sl,t:tg,dir};O.lines.push(lnCur);lbCur={i,dir,v};O.sigs.push(lbCur)}
+    if((st===1||st===2)&&lnCur)lnCur.i1=i+1;
+    if(i===n-1){O.bn=bn;O.chg=pc?(b.close-pc)/pc*100:null;O.lv=v}}
+  Object.assign(O,{st,dir,e,s:sl,t:tg});return O}
+function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length)return'';const B=r.raw,n=B.length,P=S.tg,ok=r.tf==='5';let o='';
+  if(ok){const k='G'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+JSON.stringify(P)+'|'+TGV.t+'|'+((PX[cur]||{}).c);
+    if(r._tgK!==k){r._tgK=k;try{r.tg=tgCalc(B)}catch(e){console.warn('tgCalc',e);r.tg=null}
+      if(r.tg){const al=[];r.tg.sigs.filter(s=>s.i===n-2).forEach(s=>al.push(['SETUP',s.dir===1?'🟠 TGL SETUP: BUY above '+pf(B[s.i].high):'🟠 TGL SETUP: SELL below '+pf(B[s.i].low)]));
+        r.tg.ev.filter(x=>x.i>=n-2).forEach(x=>al.push([x.k,(x.k==='BUY'?'🟢 TGL BUY @ ':x.k==='SELL'?'🔴 TGL SELL @ ':'TGL '+x.k+' · ')+(x.p!=null?pf(x.p):pf(B[x.i].close))+(x.k==='BUY'||x.k==='SELL'?' | SL '+pf(r.tg.s)+' | TGT '+pf(r.tg.t):'')]));
+        al.forEach(([kk,t])=>{const key=cur+'|'+B[n-1].time+'|'+kk;if(TGAL.has(key))return;TGAL.add(key);try{toast({title:t+' · '+cur.split(':')[1],link:'#',src:'TGL-LVB',t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}})}}}
+  const T=r.tg,y=v=>r.se.priceToCoordinate(v),sp=n>1?Math.abs((t2x(r,B[n-1].time)??0)-(t2x(r,B[n-2].time)??0))||6:6,X=i=>i<n?t2x(r,B[i].time):(t2x(r,B[n-1].time)??0)+sp*(i-n+1);
+  const lab=(x,yy,up,t,bg,fg)=>{const L=t.split('\n'),w=Math.max(...L.map(s=>s.length))*6.6+12,h=L.length*13+5,ty=up?yy+8:yy-8-h;
+    return `<polygon class="nb" points="${x},${up?ty-6:ty+h+6} ${x-5},${up?ty:ty+h} ${x+5},${up?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/>`+L.map((s,q)=>`<text class="nb" x="${x}" y="${ty+13+q*13}" fill="${fg}" font-size="11" font-weight="700" text-anchor="middle">${esc(s)}</text>`).join('')};
+  if(ok&&T){
+    /* ignore zone (pehli candles) */
+    let run0=null;const flush=(a,b)=>{const xa=X(a),xb=X(b);if(xa==null||xb==null||xb<-sp||xa>R)return;o+=`<rect x="${xa-sp/2}" y="0" width="${xb-xa+sp}" height="${H}" fill="rgba(128,128,128,.15)"/>`};
+    T.ign.forEach((i,q)=>{if(run0==null)run0=[i,i];else if(i===run0[1]+1)run0[1]=i;else{flush(...run0);run0=[i,i]}});if(run0)flush(...run0);
+    /* low-vol candle orange */
+    T.sigs.forEach(s=>{const b=B[s.i],x=X(s.i);if(x==null||x<-sp||x>R)return;const a=y(Math.max(b.open,b.close)),c=y(Math.min(b.open,b.close)),hh=y(b.high),ll=y(b.low);if(a==null||c==null)return;const w=Math.max(2,sp*.7);
+      o+=`<line x1="${x}" y1="${hh}" x2="${x}" y2="${ll}" stroke="#ff9800" stroke-width="1.5"/><rect x="${x-w/2}" y="${a}" width="${w}" height="${Math.max(1,c-a)}" fill="#ff9800"/>`});
+    /* entry / SL / target lines */
+    T.lines.forEach(L=>{const xa=X(L.i0),xb=X(Math.min(L.i1,n+3));if(xa==null||xb==null||xb<0||xa>R)return;
+      [[L.e,'#2962ff','',2,'Entry'],[L.s,'#e53935','6 4',2,'SL'],[L.t,'#16c784','2 3',2,'Target']].forEach(([v,c,da,w,nm])=>{const yy=y(v);if(yy==null)return;
+        o+=`<line x1="${xa}" y1="${yy}" x2="${xb}" y2="${yy}" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/><text class="nb" x="${xb+4}" y="${yy+4}" fill="${c}" font-size="11" font-weight="700">${nm} ${pf(v)}</text>`})});
+    /* labels */
+    if(+P.vol)T.ign.forEach(i=>{const x=X(i);if(x==null||x<0||x>R)return;const b=B[i],v=tgIsIdx(cur)?(TGV.m.get(b.time)):b.volume,yy=y(b.high);if(yy==null)return;
+      let c=1;for(let k=i-1;k>=0&&Math.floor(B[k].time/86400)===Math.floor(b.time/86400);k--)c++;
+      o+=lab(x,yy,0,'C'+c+'\nVol: '+(v!=null?fv(v):'–'),'rgba(110,110,110,.9)','#fff')});
+    T.sigs.forEach(s=>{const x=X(s.i);if(x==null||x<0||x>R)return;const b=B[s.i],yy=y(s.dir===1?b.low:b.high);if(yy!=null)o+=lab(x,yy,s.dir===1,'LOW VOL\n'+(s.v!=null?fv(s.v):''),'#ff9800','#111')});
+    T.ev.forEach(ev=>{const x=X(ev.i);if(x==null||x<0||x>R)return;const b=B[ev.i],yy=y(ev.up?b.low:b.high);if(yy==null)return;
+      const m={CANCEL:['CANCEL','#787b86'],BUY:['BUY\n'+pf(ev.p),'#16a34a'],SELL:['SELL\n'+pf(ev.p),'#dc2626'],'SL HIT':['SL HIT','#7f1d1d'],'TARGET ✔':['TARGET ✔','#0d9488']}[ev.k];o+=lab(x,yy,ev.up,m[0],m[1],'#fff')})}
+  /* info table */
+  if(+P.tbl){const rows=[['TGL-LVB','ACTIVE','#7CFC00'],['Symbol',cur,'#fff'],['Timeframe',ok?'5m ✔':TFS.find(t=>t[0]===r.tf)?.[1]+'  ✖ 5 Min lagao',ok?'#fff':'#ff5252']];
+    if(!ok)rows.push(['⚠ ERROR','5 Min timeframe lagao','#ffd600']);
+    else if(T){const c=T.chg;rows.push(['Day %',c==null?'—':c.toFixed(2)+'%  '+(c>=0?'GAINER → BUY':'LOSER → SELL'),c==null?'#fff':c>=0?'#7CFC00':'#ff5252'],['Aaj Candle No.',String(T.bn),'#fff']);
+      for(let q=0;q<+P.skip;q++)rows.push(['C'+(q+1)+' Vol',q<T.fv.length?fv(T.fv[q]):(q===T.fv.length&&T.bn===q+1&&T.lv!=null?fv(T.lv)+' (live)':'-'),'#c0c0c0']);
+      rows.push(['Status',T.st===0?'Setup ka wait':T.st===1?(T.dir===1?'BUY above ':'SELL below ')+pf(T.e):T.st===2?(T.dir===1?'IN BUY':'IN SELL'):'Trade Closed','#ff9800']);
+      if(T.st>=1)rows.push(['SL',pf(T.s),'#ff5252'],['Target',pf(T.t),'#7CFC00'])}
+    rows.push(['Vol Source',T&&!T.volOk?'⚠ '+T.src:(T?T.src:cur),T&&!T.volOk?'#ffd600':'#00e5ff']);
+    const w1=96,w2=Math.max(120,...rows.map(x=>String(x[1]).length*6.7+12)),rh=18,x0=R-w1-w2-70,y0=34;
+    o+=`<g class="tgt"><rect class="nb" x="${x0}" y="${y0}" width="${w1+w2}" height="${rows.length*rh+4}" rx="3" fill="rgba(0,0,0,.85)" stroke="#555"/>`+rows.map(([a,b,c],q)=>`<text class="nb" x="${x0+6}" y="${y0+15+q*rh}" fill="#fff" font-size="11.5" font-weight="700">${esc(a)}</text><text class="nb" x="${x0+w1+w2/2}" y="${y0+15+q*rh}" fill="${c}" font-size="11.5" font-weight="700" text-anchor="middle">${esc(String(b))}</text>`).join('')+'</g>'}
+  return o}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgl]');if(!b)return;S.tg.on=S.tg.on?0:1;if(S.tg.on){delete S.hid.tgl;if(r0())tgVolLoad(run)}saveS();ver++;hdrSes();legRender()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgs]');if(!b)return;stDlg('tg')});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.tgk||!t.closest('#stDlg'))return;if(ev==='input'&&t.type!=='number')return;const k=t.dataset.tgk;
+  S.tg[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?+t.value:t.value;if(k==='on'&&S.tg.on){delete S.hid.tgl;tgVolLoad(run)}cells.forEach(r=>r._tgK=null);saveS();ver++;hdrSes();legRender()}));
+function r0(){return cells&&cells[0]}
 
 /* ════════ Supply / Demand Zones (VKS D/S jaisa: RBR, DBR, RBD, DBD, SWING · fresh / TRADED) ════════ */
 if(!S.dz)S.dz={on:1,tfs:['15','60'],traded:0,max:5,rbr:1,dbr:1,rbd:1,dbd:1,swing:1};if(!S.dz2){S.dz.traded=0;S.dz2=1}
@@ -1597,7 +1691,7 @@ function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
   const I=S.ind;delete S.hid[k];
   if(/^ema\d$/.test(k))I.ema[+k[3]][0]=0;else if(k==='sma')I.sma[0]=0;else if(k==='vwap')I.vwap=0;else if(k==='bb')I.bb[0]=0;else if(k==='st')I.st[0]=0;else if(k==='osc')I.osc='none';
-  else if(k==='dz'){S.dz.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='bbr'){S.bbr=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tl'||k==='tlsw'||k==='tlhz'){if(k==='tl')S.tl.on=0;else S.tl[k.slice(2)]=0;saveS();ver++;hdrSes();legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
+  else if(k==='dz'){S.dz.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='bbr'){S.bbr=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tgl'){S.tg.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tl'||k==='tlsw'||k==='tlhz'){if(k==='tl')S.tl.on=0;else S.tl[k.slice(2)]=0;saveS();ver++;hdrSes();legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
   saveS();cells.forEach(indApply);panel();obPanel();mpPanel();ver++;legRender()}
 function tools(){
   document.querySelectorAll('.tb').forEach(tb=>{if(!tb.querySelector('[data-g]'))return;
@@ -1833,7 +1927,7 @@ function chart(){
   $('chHint').textContent=own?'Crypto chart: apna chart engine, Heikin Ashi + levels ke saath, har 15–60 sec mein update.':'TradingView chart: RSI, VWAP, BB, EMA lage hain. Kuch NSE/MCX symbols embed mein nahi dikhte — tab full chart kholein.';
   {const same=VIEW.sym===cur+'|'+S.tfs.join();cells.forEach((r,i)=>{if(same&&VIEW.rng[i])r.keepRng=VIEW.rng[i]});
    const cs=document.querySelectorAll('#tv .cell');if(VIEW.max>=0&&cs[VIEW.max]&&cs[VIEW.max].querySelector('[data-m]'))maxi(cs[VIEW.max],true)}
-  panel();obPanel();renderWL();mpPanel();if(own){levels(id);obLoad(id);dzLoad(id);timers.push(setInterval(()=>dzLoad(id),60000));DAYV=[];dayLoad(id);mpLoad(id);comboLoad(id);timers.push(setInterval(()=>comboLoad(id),300000));timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),60000))}
+  panel();obPanel();renderWL();mpPanel();if(own){if(APP==='nse'){tgVolLoad(id);timers.push(setInterval(()=>tgVolLoad(id),60000))}levels(id);obLoad(id);dzLoad(id);timers.push(setInterval(()=>dzLoad(id),60000));DAYV=[];dayLoad(id);mpLoad(id);comboLoad(id);timers.push(setInterval(()=>comboLoad(id),300000));timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),60000))}
 }
 function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Min':'⤢ Max'}
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
