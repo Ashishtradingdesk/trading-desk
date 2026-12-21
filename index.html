@@ -58,7 +58,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1417,7 +1417,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     tm:H('Time')+Sel('tz','Time zone',TZS)+Sel('h12','Time format',[[0,'24 ghante (14:30)'],[1,'12 ghante (2:30 PM)']])+B('secs','Seconds dikhao')+Sel('df','Date format',[['dmy','17 Dec \'26'],['dmy2','17-12-2026'],['ymd','2026-12-17'],['mdy','Dec 17, \'26']])+N('ro','Right margin (khaali candles)',0,100)
       +`<p class="hint">Time zone sirf dikhne wala time badalta hai — candles wahi rehti hain.</p>`,
     vb:H('🚄 Vande Bharat Setup')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-vbk="on"${+S.vb.on?' checked':''}></label>`
-      +`<label class="sr"><span>Setup time — se</span><input type="time" data-vbk="t1" value="${S.vb.t1}"></label><label class="sr"><span>tak</span><input type="time" data-vbk="t2" value="${S.vb.t2}"></label>`
+      +`<label class="sr"><span>Setup time — se (default poora din)</span><input type="time" data-vbk="t1" value="${S.vb.t1}"></label><label class="sr"><span>tak</span><input type="time" data-vbk="t2" value="${S.vb.t2}"></label>`
       +`<label class="sr"><span>Ek trade ka risk (₹) — QTY = Risk ÷ SL</span><input type="number" data-vbk="risk" min="100" max="100000" step="100" value="${S.vb.risk}"></label>`
       +`<label class="sr"><span>Volume kitni pichhli candles se kam ho</span><input type="number" data-vbk="cmp" min="1" max="5" value="${S.vb.cmp}"></label>`
       +`<label class="sr"><span>Setup candle INSIDE ho (pichhli candle ke High–Low ke andar)</span><input type="checkbox" data-vbk="inside"${+S.vb.inside?' checked':''}></label><label class="sr"><span>Inside mein chhoot (% pichhli candle ki range) — 0 = bilkul andar</span><input type="number" data-vbk="itol" min="0" max="50" step="5" value="${S.vb.itol}"></label>`
@@ -1425,7 +1425,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +`<label class="sr"><span>Kitne din ke setup chart par</span><select data-vbk="days">${[['1','Sirf aaj'],['2','Aaj + kal'],['5','5 din'],['all','Sab']].map(([v,t])=>`<option value="${v}"${String(S.vb.days)===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Din ki pehli candle neeli</span><input type="checkbox" data-vbk="blue"${+S.vb.blue?' checked':''}></label><label class="sr"><span>Ulti taraf ke levels bhi (BUY mein S1-S3, SELL mein R1-R3)</span><input type="checkbox" data-vbk="both"${+S.vb.both?' checked':''}></label>`
       +`<label class="sr"><span>Box ki jagah wapas default</span><button data-vbtp>↺ Reset</button></label>`
-      +`<p class="hint">Setup: stock din ke open se tez chal raha ho (rally), ${S.vb.t1}–${S.vb.t2} ke beech pehli ULTI candle (uptrend mein laal / downtrend mein hari) jiska volume pichhli ${S.vb.cmp} candles se kam ho${+S.vb.inside?' aur jo pichhli candle ke andar (INSIDE) bane':''}. BUY = us candle ke High ke upar, SELL = Low ke neeche. SL = range (H−L). R1/R2/R3 = High + 1/2/3×range, S1/S2/S3 = Low − 1/2/3×range. Sirf 5 Min chart.</p>`,
+      +`<p class="hint">Setup: stock din ke open se tez chal raha ho (rally), poore din (${S.vb.t1}–${S.vb.t2}) mein pehli ULTI candle (uptrend mein laal / downtrend mein hari) jiska volume pichhli ${S.vb.cmp} candles se kam ho${+S.vb.inside?' aur jo pichhli candle ke andar (INSIDE) bane':''}. BUY = us candle ke High ke upar, SELL = Low ke neeche. SL = range (H−L). R1/R2/R3 = High + 1/2/3×range, S1/S2/S3 = Low − 1/2/3×range. Sirf 5 Min chart.</p>`,
     tg:H('TGL-LVB · Top Gainer/Loser – Low Volume Breakout')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tgk="on"${S.tg.on?' checked':''}></label>`
       +H('Setup')+`<label class="sr"><span>Trade Mode</span><select data-tgk="mode">${['Auto','Only Buy','Only Sell'].map(v=>`<option${S.tg.mode===v?' selected':''}>${v}</option>`).join('')}</select></label>`
       +[['skip','Ignore First Candles',1,10],['cmp','Volume Compare (Previous Candles)',1,10],['pl','Swing Left Bars',1,10],['pr','Swing Right Bars',1,10]].map(([k,l,a,b2])=>`<label class="sr"><span>${l}</span><input type="number" data-tgk="${k}" min="${a}" max="${b2}" value="${S.tg[k]}"></label>`).join('')
@@ -1824,14 +1824,15 @@ if(APP==='nse'){setTimeout(fdLoad,2000);setInterval(fdLoad,600000);setInterval((
 /* ════════ 🚄 VANDE BHARAT SETUP (sirf NSE app, 5m) ════════
    Rally ke baad (10:00–10:30) pehli ULTI candle jiska volume pichhli candles se kam ho = setup candle.
    BUY = High ke upar, SELL = Low ke neeche, SL = range (H−L), R1/R2/R3 = H + 1/2/3×range, S1/S2/S3 = L − 1/2/3×range, MID = (H+L)/2, QTY = Risk ÷ range. */
-const VBD={inside:1,itol:10,on:1,t1:'10:00',t2:'10:30',risk:1000,cmp:2,rally:0.5,days:'1',blue:1,both:0,tc:0,tp:null,tcM:null,tpM:null};
-if(!S.vb)S.vb={...VBD,on:APP==='nse'?1:0};for(const k in VBD)if(S.vb[k]===undefined)S.vb[k]=VBD[k];
+const VBD={inside:1,itol:10,on:1,t1:'09:15',t2:'15:30',risk:1000,cmp:2,rally:0.5,days:'1',blue:1,both:0,tc:0,tp:null,tcM:null,tpM:null};
+if(!S.vb)S.vb={...VBD,on:APP==='nse'?1:0};for(const k in VBD)if(S.vb[k]===undefined)S.vb[k]=VBD[k];if(!S.vb.v2){S.vb.t1='09:15';S.vb.t2='15:30';S.vb.v2=1}
 let VBAL=new Set();
 const vbOn=()=>APP==='nse'&&S.vb&&+S.vb.on&&isYF(cur);
 function vbCalc(B){const P=S.vb,n=B.length,hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},t1=hm(P.t1),t2=hm(P.t2),cmp=Math.max(1,+P.cmp||2),rp=+P.rally||0;
   const out=[];let d0=-1,dOpen=0,sig=null;
   for(let i=0;i<n;i++){const b=B[i],day=Math.floor(b.time/86400),tod=b.time%86400,conf=i<n-1;
     if(day!==d0){if(sig)out.push(sig);d0=day;dOpen=b.open;sig=null}
+    if(sig&&sig.st===3&&i>sig.end+1){out.push(sig);sig=null}
     if(sig){ /* trade chal raha hai */
       if(i>sig.i&&sig.st<3){const up=sig.dir>0;
         if(sig.st===1){if(up?b.low<sig.l:b.high>sig.h){sig.st=3;sig.ev.push({i,k:'CANCEL'})}else if(up?b.high>sig.h:b.low<sig.l){sig.st=2;sig.ent=i;sig.ev.push({i,k:up?'BUY':'SELL',p:up?sig.h:sig.l})}}
@@ -1848,7 +1849,7 @@ function vbCalc(B){const P=S.vb,n=B.length,hm=s=>{const [h,m]=String(s).split(':
     if(+P.inside){const tl=(p.high-p.low)*(+P.itol||0)/100;if(!(b.high<=p.high+tl&&b.low>=p.low-tl))continue} /* inside candle: pichhli candle ke andar (thodi chhoot) */
     let dir=0;if(up&&red)dir=1;else if(dn&&green)dir=-1;if(!dir)continue;
     const h=b.high,l=b.low,r=Math.max(h-l,1e-9),q=Math.round((+P.risk||1000)/r);
-    sig={i,dir,h,l,rng:r,mid:(h+l)/2,qty:q,R:[h+r,h+2*r,h+3*r],S:[l-r,l-2*r,l-3*r],st:1,hit:0,ev:[],end:i,v:b.volume,mv}}
+    sig={i,dir,h,l,rng:r,mid:(h+l)/2,qty:q,R:[h+r,h+2*r,h+3*r],S:[l-r,l-2*r,l-3*r],st:1,hit:0,ev:[],end:i,v:b.volume,pv:p.volume,mv}}
   if(sig)out.push(sig);return out}
 function vbSVG(r,R,H){if(!vbOn()||S.hid.vb||!r.raw||!r.raw.length){if(r.vbD)r.vbD.style.display='none';return''}
   const B=r.raw,n=B.length,P=S.vb,ok=r.tf==='5',y=v=>r.se.priceToCoordinate(v);let o='';
@@ -1876,6 +1877,8 @@ function vbSVG(r,R,H){if(!vbOn()||S.hid.vb||!r.raw||!r.raw.length){if(r.vbD)r.vb
     const lab=(i,t,bg,below)=>{const x=X(i),bb=B[i],ye=y(below?bb.low:bb.high);if(x==null||ye==null)return'';const w=t.length*fs*.62+12,h=fs+7,ty=lbPlace(r,x,w,h,below?ye+8:ye-8-h,below);
       return`<polygon class="nb" points="${x},${below?ty-5:ty+h+5} ${x-5},${below?ty:ty+h} ${x+5},${below?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/><text class="nb" x="${x}" y="${ty+h/2+fs*.36}" fill="#fff" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
     o+=lab(s.i,'🚄 VB '+(up?'BUY':'SELL')+' · QTY '+s.qty,'#b45309',!up);
+    {const xb=X(s.i),yb=y(up?b.low:b.high);if(xb!=null&&yb!=null){const t='Pichhli Vol '+fv(s.pv)+'  |  Entry Vol '+fv(s.v),w=t.length*fs*.6+14,h=fs+8,ty=lbPlace(r,xb,w,h,up?yb+30:yb-30-h,up),x1=Math.max(2,Math.min(R-w-2,xb-w/2));
+      o+=`<line x1="${xb}" y1="${up?ty:ty+h}" x2="${xb}" y2="${up?yb+3:yb-3}" stroke="#fff" stroke-width="3.5"/><line x1="${xb}" y1="${up?ty:ty+h}" x2="${xb}" y2="${up?yb+3:yb-3}" stroke="#000" stroke-width="1.5"/><rect class="nb" x="${x1}" y="${ty}" width="${w}" height="${h}" rx="3" fill="#fff" stroke="#000"/><text class="nb" x="${x1+w/2}" y="${ty+h/2+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`}}
     s.ev.forEach(e=>{const m=e.k==='BUY'?['BUY '+pf(e.p),'#16a34a',1]:e.k==='SELL'?['SELL '+pf(e.p),'#dc2626',0]:/^T/.test(e.k)?[e.k,'#0d9488',!up]:e.k==='CANCEL'?['CANCEL','#787b86',up]:[e.k,'#7f1d1d',up];o+=lab(e.i,m[0],m[1],m[2])})});
   const last=(r.vb||[]).filter(s=>Math.floor(B[s.i].time/86400)===Math.floor(B[n-1].time/86400)).pop();vbBox(r,ok,last||null);return o}
 /* AmiBroker jaisa QTY/SL/R/S box — pakad kar hilao, click = chhota/bada */
@@ -1886,11 +1889,11 @@ function vbBox(r,ok,s){const P=S.vb,mob=matchMedia('(max-width:700px)').matches,
         U=()=>{d.removeEventListener('pointermove',M);d.removeEventListener('pointerup',U);d.removeEventListener('pointercancel',U);if(mv)saveS();else{P[TC]=+P[TC]?0:1;saveS();d._h='';ver++}};
       d.addEventListener('pointermove',M);d.addEventListener('pointerup',U);d.addEventListener('pointercancel',U)});
     ['wheel','mousedown','touchstart','dblclick','contextmenu'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
-  const st=!s?'Setup ka wait ('+P.t1+'–'+P.t2+')':s.st===1?(s.dir>0?'BUY above '+pf(s.h):'SELL below '+pf(s.l)):s.st===2?(s.dir>0?'IN BUY':'IN SELL')+(s.hit?' · T'+s.hit+' ✔':''):(s.ev.length?s.ev[s.ev.length-1].k:'Closed');
+  const st=!s?'Setup ka wait':s.st===1?(s.dir>0?'BUY above '+pf(s.h):'SELL below '+pf(s.l)):s.st===2?(s.dir>0?'IN BUY':'IN SELL')+(s.hit?' · T'+s.hit+' ✔':''):(s.ev.length?s.ev[s.ev.length-1].k:'Closed');
   let h=`<div class="tgh"><b>⠿ 🚄 VANDE BHARAT</b><span>${+P[TC]?(s?esc(st):'▸'):'▾'}</span></div>`;
   if(!+P[TC]){if(!ok)h+='<table><tr><td colspan="2" style="color:#ffd600">5 Min timeframe lagao</td></tr></table>';
     else if(s){const f=v=>pf(Math.round(v*20)/20);h+=`<table><tr><td>QTY : ${s.qty}</td><td>SL : ${f(s.rng)}</td></tr>`+[0,1,2].map(k=>`<tr><td style="color:#7cb3ff">R${k+1} : ${f(s.R[k])}</td><td style="color:#7CFC00">S${k+1} : ${f(s.S[k])}</td></tr>`).join('')
-      +`<tr><td colspan="2" style="color:#ccc">MID : ${f(s.mid)}</td></tr><tr><td colspan="2" style="color:#ff9800">${esc(st)}</td></tr><tr><td colspan="2" style="color:#aaa;font-weight:600">Setup ${new Date((r.raw[s.i].time-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})} · Risk ₹${P.risk}</td></tr></table>`}
+      +`<tr><td colspan="2" style="color:#ccc">MID : ${f(s.mid)}</td></tr><tr><td>Pichhli Vol : ${fv(s.pv)}</td><td>Entry Vol : ${fv(s.v)}</td></tr><tr><td colspan="2" style="color:#ff9800">${esc(st)}</td></tr><tr><td colspan="2" style="color:#aaa;font-weight:600">Setup ${new Date((r.raw[s.i].time-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})} · Risk ₹${P.risk}</td></tr></table>`}
     else h+=`<table><tr><td colspan="2" style="color:#ff9800">${esc(st)}</td></tr></table>`}
   if(d._h!==h){d._h=h;d.innerHTML=h}d.style.display='';d.style.fontSize=(mob?10.5:12)+'px';const tp=P[TP];
   if(tp){d.style.right='auto';d.style.left=Math.min(tp.l,Math.max(0,r.bd.clientWidth-d.offsetWidth))+'px';d.style.top=tp.t+'px'}else{d.style.right='auto';d.style.left=(mob?40:48)+'px';d.style.top=(mob?60:56)+'px'}}
@@ -1907,7 +1910,7 @@ const vbList=()=>wl.filter(s=>isYF(s)&&!tgIsIdx(s));
 function vbAlert(sym,key,txt){const k='V|'+sym+'|'+key;if(VBAL.has(k))return;VBAL.add(k);if(sym===cur&&vbOn()&&cells[0]&&cells[0].tf==='5')return;try{toast({title:txt,link:'#',src:'Vande Bharat · '+sym.split(':')[1],t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}}
 function vbSave(sym,B,L){const n=B.length,today=tgDay(B[n-1].time),nm=sym.split(':')[1],fresh=t=>istNow()-t<900;
   const sg=L.filter(s=>tgDay(B[s.i].time)===today).pop();
-  const o=sg?{sym,day:today,dir:sg.dir,h:sg.h,l:sg.l,R:sg.R,S:sg.S,mid:sg.mid,rng:sg.rng,qty:sg.qty,st:sg.st,hit:sg.hit,sigT:B[sg.i].time,ev:sg.ev.map(e=>({k:e.k,t:B[e.i].time,p:e.p})),fb:tgBarNow()}:{sym,day:today,st:0,sigT:null,ev:[],fb:tgBarNow()};
+  const o=sg?{v:sg.v,pv:sg.pv,sym,day:today,dir:sg.dir,h:sg.h,l:sg.l,R:sg.R,S:sg.S,mid:sg.mid,rng:sg.rng,qty:sg.qty,st:sg.st,hit:sg.hit,sigT:B[sg.i].time,ev:sg.ev.map(e=>({k:e.k,t:B[e.i].time,p:e.p})),fb:tgBarNow()}:{sym,day:today,st:0,sigT:null,ev:[],fb:tgBarNow()};
   VBS.res[sym]=o;if(!sg)return;const up=o.dir>0;
   if(fresh(o.sigT+300))vbAlert(sym,o.sigT+'|SETUP','🚄 VANDE BHARAT: '+nm+(up?' BUY above '+pf(o.h):' SELL below '+pf(o.l))+' | SL '+pf(up?o.l:o.h)+' | QTY '+o.qty);
   o.ev.forEach(e=>{if(fresh(e.t+300))vbAlert(sym,o.sigT+'|'+e.k,'🚄 VB '+nm+': '+e.k+(e.p!=null?' @ '+pf(e.p):''))})}
@@ -1917,17 +1920,17 @@ function vbLtp(){const today=tgDay(istNow());Object.values(VBS.res).forEach(o=>{
   else if(o.st===2){if(up?p<o.l:p>o.h){o.st=3;const k=o.hit?'SL (T'+o.hit+' ke baad)':'SL HIT';o.ev.push({k,t:istNow()});vbAlert(o.sym,o.sigT+'|'+k,'🚄 VB '+nm+': '+k)}
     else{while(o.hit<3&&(up?p>=T[o.hit]:p<=T[o.hit])){o.hit++;const k='T'+o.hit+' ✔';o.ev.push({k,t:istNow()});vbAlert(o.sym,o.sigT+'|'+k,'🎯 🚄 VB '+nm+': '+k+' ('+pf(T[o.hit-1])+')')}if(o.hit>=3)o.st=3}}})}
 async function vbScanTick(){if(APP!=='nse'||!+S.vb.on||!+S.vb.scan||VBS.busy)return;vbLtp();const L=vbList();if(!L.length)return;
-  const mkt=tgMkt(),fb=tgBarNow(),tod=istNow()%86400,hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},w1=hm(S.vb.t1)+300,w2=hm(S.vb.t2)+600,inW=tod>=w1&&tod<=w2,today=tgDay(istNow());
-  const need=s=>{const o=VBS.res[s];if(!o)return!VBS.init[s];if(!mkt)return false;if(o.day!==today)return tod>=w1;if(o.sigT)return false;return inW&&o.fb<fb};
+  const mkt=tgMkt(),fb=tgBarNow(),tod=istNow()%86400,hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},w1=hm(S.vb.t1)+300,w2=hm(S.vb.t2)+300,inW=tod>=w1&&tod<=w2,today=tgDay(istNow());
+  const need=s=>{const o=VBS.res[s];if(!o)return!VBS.init[s];if(!mkt)return false;if(o.st===1||o.st===2)return false;return inW&&o.fb<fb};
   if(fyOn()&&(FY.fg>0||fyMin()>=22||(FY.pause&&Date.now()<FY.pause)))return;
   let pick=null;for(let k=0;k<L.length;k++){const s=L[(VBS.rr+k)%L.length];if(need(s)){pick=s;VBS.rr=(VBS.rr+k+1)%L.length;break}}if(!pick){vbPanel();return}
   VBS.busy=1;try{const B=await tgBars(pick);VBS.init[pick]=1;if(B.length<10)return;vbSave(pick,B,vbCalc(B));VBS.t=Date.now();renderWL()}catch(e){VBS.init[pick]=1}finally{VBS.busy=0;vbPanel()}}
 function vbPanel(){const el=$('sVbs');if(!el)return;const L=vbList(),done=L.filter(s=>VBS.res[s]).length,today=tgDay(istNow());
   const A=Object.values(VBS.res).filter(o=>o.sigT&&o.day===today&&L.includes(o.sym)),tm=t=>new Date((t-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
   const stx=o=>o.st===1?(o.dir>0?'BUY above '+pf(o.h):'SELL below '+pf(o.l)):o.st===2?(o.dir>0?'IN BUY':'IN SELL')+(o.hit?' · T'+o.hit+' ✔':''):(o.ev.length?o.ev[o.ev.length-1].k:'Closed');
-  const row=o=>{const up=o.dir>0,T=up?o.R:o.S;return`<div class="tgr ${up?'b':'s'} st${o.st}" data-vbo="${esc(o.sym)}"><b>${esc(o.sym.split(':')[1])}</b><span>${esc(stx(o))}</span><small>QTY ${o.qty} · SL ${pf(up?o.l:o.h)} (${pf(o.rng)}) · ${up?'R':'S'}1 ${pf(T[0])} · ${up?'R':'S'}2 ${pf(T[1])} · ${up?'R':'S'}3 ${pf(T[2])} · setup ${tm(o.sigT)}</small></div>`};
+  const row=o=>{const up=o.dir>0,T=up?o.R:o.S;return`<div class="tgr ${up?'b':'s'} st${o.st}" data-vbo="${esc(o.sym)}"><b>${esc(o.sym.split(':')[1])}</b><span>${esc(stx(o))}</span><small>QTY ${o.qty} · SL ${pf(up?o.l:o.h)} (${pf(o.rng)}) · ${up?'R':'S'}1 ${pf(T[0])} · ${up?'R':'S'}2 ${pf(T[1])} · ${up?'R':'S'}3 ${pf(T[2])} · setup ${tm(o.sigT)} · Vol pichhli ${fv(o.pv||0)} → entry ${fv(o.v||0)}</small></div>`};
   const ord=(a,b)=>((a.st===3)-(b.st===3))||(b.sigT-a.sigT),Bu=A.filter(o=>o.dir>0).sort(ord),Se=A.filter(o=>o.dir<0).sort(ord);
-  el.innerHTML=`<div class="tgsh"><button data-vbscan class="${+S.vb.scan?'on':''}">${+S.vb.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><small>${+S.vb.on?'':'(Vande Bharat band hai) '}${done}/${L.length} scan${VBS.t?' · '+new Date(VBS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''} · setup ${S.vb.t1}–${S.vb.t2}${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi'}</small></div>`
+  el.innerHTML=`<div class="tgsh"><button data-vbscan class="${+S.vb.scan?'on':''}">${+S.vb.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><small>${+S.vb.on?'':'(Vande Bharat band hai) '}${done}/${L.length} scan${VBS.t?' · '+new Date(VBS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''} · poora din${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi'}</small></div>`
     +`<p class="vbh b">🟢 BUY (${Bu.length})</p>`+(Bu.length?Bu.map(row).join(''):'<p class="hint">Aaj abhi koi BUY setup nahi.</p>')
     +`<p class="vbh s">🔴 SELL (${Se.length})</p>`+(Se.length?Se.map(row).join(''):'<p class="hint">Aaj abhi koi SELL setup nahi.</p>');
   const em=document.querySelector('details[data-f="vbs"] em');if(em){const a=A.filter(o=>o.st===1||o.st===2);em.textContent=A.length?'🟢'+Bu.length+' 🔴'+Se.length:''}}
