@@ -54,7 +54,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1656,21 +1656,23 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
     let run0=null;const flush=(a,b)=>{const xa=X(a),xb=X(b);if(xa==null||xb==null||xb<-sp||xa>R)return;o+=`<rect x="${xa-sp/2}" y="0" width="${xb-xa+sp}" height="${H}" fill="rgba(128,128,128,.15)"/>`};
     T.ign.forEach(i=>{if(run0==null)run0=[i,i];else if(i===run0[1]+1)run0[1]=i;else{flush(...run0);run0=[i,i]}});if(run0)flush(...run0);
     T.sigs.forEach(s=>{const b=B[s.i],x=X(s.i);if(x==null||x<-sp||x>R)return;const a=y(Math.max(b.open,b.close)),c=y(Math.min(b.open,b.close)),hh=y(b.high),ll=y(b.low);if(a==null||c==null)return;const w=Math.max(2,sp*.7);
-      o+=`<line x1="${x}" y1="${hh}" x2="${x}" y2="${ll}" stroke="#ff9800" stroke-width="1.5"/><rect x="${x-w/2}" y="${a}" width="${w}" height="${Math.max(1,c-a)}" fill="#ff9800"/>`});
+      o+=`<line x1="${x}" y1="${hh}" x2="${x}" y2="${ll}" stroke="#ffd600" stroke-width="1.5"/><rect x="${x-w/2}" y="${a}" width="${w}" height="${Math.max(1,c-a)}" fill="#ffd600" stroke="#b38f00"/>`});
     T.lines.forEach(L=>{const xa=X(L.i0),xb=X(Math.min(L.i1,n+3));if(xa==null||xb==null||xb<0||xa>R)return;
       [[L.e,'#2962ff','',2,'Entry'],[L.s,'#e53935','6 4',2,'SL'],[L.t,'#16c784','2 3',2,'Target']].forEach(([v,c,da,w,nm])=>{const yy=y(v);if(yy==null)return;
         o+=`<line x1="${xa}" y1="${yy}" x2="${xb}" y2="${yy}" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`+(+P.lt?`<text class="nb" x="${xb+4}" y="${yy+4}" fill="${c}" font-size="${fs}" font-weight="700">${nm} ${pf(v)}</text>`:'')})});
     const bg=thBg(),lineTx=(xc,yy,t,c,up,minW)=>{const w=Math.max(minW||0,t.length*fs*.62+34),h=fs+6,ty0=up?yy+6:yy-6-h,ty=lbPlace(r,xc,w,h,ty0,up),ym=ty+h/2,tw=t.length*fs*.62+10;
       return `<line x1="${xc-w/2}" y1="${ym}" x2="${xc+w/2}" y2="${ym}" stroke="${c}" stroke-width="1.6"/><line x1="${xc-w/2}" y1="${ym-4}" x2="${xc-w/2}" y2="${ym+4}" stroke="${c}" stroke-width="1.6"/><line x1="${xc+w/2}" y1="${ym-4}" x2="${xc+w/2}" y2="${ym+4}" stroke="${c}" stroke-width="1.6"/>`
         +`<rect class="nb" x="${xc-tw/2}" y="${ym-h/2}" width="${tw}" height="${h}" rx="2" fill="${bg}" fill-opacity=".9"/><text class="nb" x="${xc}" y="${ym+fs*.36}" fill="${c}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(t)}</text>`};
-    T.sigs.forEach(s=>{if(!+P.lvl)return;const x=X(s.i);if(x==null||x<0||x>R)return;const b=B[s.i],yy=y(s.dir===1?b.low:b.high);if(yy!=null)o+=lineTx(x,yy,'LOW VOL '+(s.v!=null?fv(s.v):''),'#ff9800',s.dir===1)});
+    const tc=S.th==='light'?'#222':'#e6e6e6',volTag=(i,t,c)=>{const x=X(i);if(x==null||x<-sp||x>R+sp)return'';const b=B[i],yy=y((b.open+b.close)/2);if(yy==null)return'';
+        const tw=t.length*fs*.6,seg=28,W=seg*2+tw+12,h=fs+4,L=r._lb||(r._lb=[]),hit=(x1,x2,yt)=>x1<0||x2>R||L.some(q=>x1<q.x2&&x2>q.x1&&yt<q.y2&&yt+h>q.y1);
+        let x1=x+sp*.5,x2=x1+W,yt=yy-h/2;if(hit(x1,x2,yt)){const lx2=x-sp*.5,lx1=lx2-W;if(!hit(lx1,lx2,yt)){x1=lx1;x2=lx2}else{for(let k=1;k<6&&hit(x1,x2,yt);k++)yt=yy-h/2+(k%2?1:-1)*Math.ceil(k/2)*(h+2)}}
+        L.push({x1,x2,y1:yt-1,y2:yt+h+1});const ym=yt+h/2,left=x1<x,a1=left?x1:x1,tx=x1+seg+6;
+        return `<line x1="${left?x2:x1}" y1="${yy}" x2="${left?x2:x1}" y2="${ym}" stroke="${c}" stroke-width="1"/><line x1="${x1}" y1="${ym}" x2="${x1+seg}" y2="${ym}" stroke="${c}" stroke-width="1.6"/><line x1="${x2-seg}" y1="${ym}" x2="${x2}" y2="${ym}" stroke="${c}" stroke-width="1.6"/>`
+          +`<text class="nb" x="${tx+tw/2}" y="${ym+fs*.36}" fill="${c===tc?tc:c}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(t)}</text>`};
+    T.sigs.forEach(s=>{if(+P.lvl)o+=volTag(s.i,'LV '+(s.v!=null?fv(s.v):''),'#e0a800')});
     T.ev.forEach(ev=>{if(ev.k==='CANCEL'&&!+P.cxl)return;const x=X(ev.i);if(x==null||x<0||x>R)return;const b=B[ev.i],yy=y(ev.up?b.low:b.high);if(yy==null)return;
       const m={CANCEL:['CANCEL','#787b86'],BUY:['BUY\n'+pf(ev.p),'#16a34a'],SELL:['SELL\n'+pf(ev.p),'#dc2626'],'SL HIT':['SL HIT','#7f1d1d'],'TARGET ✔':['TARGET ✔','#0d9488']}[ev.k];o+=lab(x,yy,ev.up,m[0],m[1],'#fff')});
-    if(+P.vol){const runs=[];T.ign.forEach(i=>{const l=runs[runs.length-1];if(l&&i===l[l.length-1]+1)l.push(i);else runs.push([i])});
-      runs.forEach(rn=>{const xa=X(rn[0]),xb=X(rn[rn.length-1]);if(xa==null||xb==null||xb<0||xa>R)return;let hi=-Infinity;rn.forEach(i=>hi=Math.max(hi,B[i].high));const yy=y(hi);if(yy==null)return;
-        const d0=Math.floor(B[rn[0]].time/86400);let c0=1;for(let k=rn[0]-1;k>=0&&Math.floor(B[k].time/86400)===d0;k--)c0++;
-        const t=rn.map((i,q)=>{const v=tgIsIdx(cur)?TGV.m.get(B[i].time):B[i].volume;return 'C'+(c0+q)+' '+(v!=null?fv(v):'–')}).join(' | ');
-        o+=lineTx((xa+xb)/2,yy,t,S.th==='light'?'#555':'#aab',0,xb-xa+sp)})}}
+    if(+P.vol)T.ign.forEach(i=>{const b=B[i],d0=Math.floor(b.time/86400);let c=1;for(let k=i-1;k>=0&&Math.floor(B[k].time/86400)===d0;k--)c++;const v=tgIsIdx(cur)?TGV.m.get(b.time):b.volume;o+=volTag(i,'C'+c+' '+(v!=null?fv(v):'–'),tc)})}
   tgTable(r,ok,T0);
   return o}
 function tgTable(r,ok,T){const P=S.tg;let d=r.tgD;if(!+P.tbl){if(d)d.style.display='none';return}
