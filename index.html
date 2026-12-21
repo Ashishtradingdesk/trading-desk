@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trading Dashboard</title>
+<title>Trading Desk</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1013">
 <link rel="icon" href="icon-192.png">
@@ -30,6 +30,11 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
+<style>
+.appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
+.app-nse details[data-f="news"],.app-nse details[data-f="lv"],.app-nse details[data-f="ses"],.app-nse details[data-f="vp"],.app-nse details[data-f="ind"],.app-nse details[data-f="ob"],.app-nse #nwBell,.app-nse #wlCry{display:none!important}
+.app-cx #wlN50{display:none!important}
+</style>
 <body>
 
 <style>
@@ -40,7 +45,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v8.8</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.0</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -240,7 +245,7 @@ body.noscroll{overflow:hidden}
 <div class="wrap">
 <div class="top">
   <section class="card">
-    <div class="bar" id="quick">
+    <div class="bar" id="quick" data-cx='<button data-q="DELTA:BTCUSD">Delta BTC Perp</button><button data-q="DELTA:XAUTUSD" title="Delta Exchange ka Gold (XAUT) — apne chart par, sab tools ke saath">Delta Gold</button><button data-q="BINANCE:BTCUSDT">BTC/USDT</button><button data-q="BITSTAMP:BTCUSD">BTC/USD</button><button data-q="OANDA:XAUUSD">XAU/USD</button><button data-q="MCX:GOLD1!">MCX Gold</button><button data-q="MCX:GOLDM1!">Gold Mini</button>' data-nse='<button data-q="BSE:SENSEX">Sensex</button><button data-q="NSE:NIFTY">Nifty</button><button data-q="NSE:BANKNIFTY">Bank Nifty</button><button data-q="NSE:CNXFINANCE">Fin Nifty</button><button data-q="BSE:RELIANCE">Reliance</button><button data-q="BSE:HDFCBANK">HDFC Bank</button><button data-q="BSE:ICICIBANK">ICICI Bank</button>'>
       <button data-q="BSE:SENSEX">Sensex</button><button data-q="NSE:NIFTY">Nifty</button>
       <button data-q="MCX:GOLD1!">MCX Gold</button><button data-q="MCX:GOLDM1!">Gold Mini</button><button data-q="OANDA:XAUUSD">XAU/USD</button><button data-q="DELTA:XAUTUSD" title="Delta Exchange ka Gold (XAUT) perpetual — apne chart par, sab tools ke saath">Delta Gold</button>
       <button data-q="DELTA:BTCUSD">Delta BTC Perp</button><button data-q="BINANCE:BTCUSDT">BTC/USDT</button><button data-q="BITSTAMP:BTCUSD">BTC/USD</button>
@@ -409,8 +414,12 @@ td.n{max-width:260px;white-space:normal;color:var(--mut)}
 const $=id=>document.getElementById(id);
 const fmt=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:0});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* do alag app: root = Crypto + Gold, /nse/ = NSE + BSE — har app ka data alag */
+const APP=/\/nse(\/|\/index\.html)?$/.test(location.pathname)?'nse':'cx',LSP=APP==='nse'?'nse_':'';
+const LS={getItem:k=>localStorage.getItem(LSP+k),setItem:(k,v)=>localStorage.setItem(LSP+k,v),removeItem:k=>localStorage.removeItem(LSP+k)};
+document.documentElement.classList.add('app-'+APP);
+const get=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---- clock ---- */
 function tick(){
@@ -439,13 +448,13 @@ const bktEnd=(c,t)=>{const n=MONTF[c];if(!n)return t+SEC[c];const d=new Date((t-
 const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['PWH','Prev Week High','#4da3ff'],['PWL','Prev Week Low','#ff9f43'],['CWH','Current Week High','#7fd1ff'],['CWL','Current Week Low','#ffc27a'],['PMH','Prev Month High','#c08bff'],['PML','Prev Month Low','#ff7ab6'],['CMH','Current Month High','#e2c9ff'],['CML','Current Month Low','#ffb3d1']];
 let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:'',src:'delta'},ses:{asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1},vol:1},get('td_cs',{}));
 if(!S.ct)S.ct=S.ha?'ha':'c';
-if(!S.vp3){if(S.vp.mode==='vis')S.vp.mode='day';S.vp3=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
+if(!S.vp3){if(S.vp.mode==='vis')S.vp.mode='day';S.vp3=1;try{LS.setItem('td_cs',JSON.stringify(S))}catch(e){}}
 if(!S.vu)S.vu='cont';
 if(!get('td_dl1',0)){put('td_dl1',1);try{const w0=get('td_wl',null);if(w0){['DELTA:ETHUSD','DELTA:BTCUSD'].forEach(x=>{if(!w0.includes(x))w0.unshift(x)});put('td_wl',w0)}}catch(e){}cur='DELTA:BTCUSD';put('td_sym',cur)}
 if(!S.ses)S.ses={asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1};
 if(!S.mp.src){S.mp.src='delta';S.mp.exp=''}
 if(S.mp.walls==null)S.mp.walls=1;
-if(S.vol==null)S.vol=1;if(!S.vp2){S.vp.on=1;S.vp2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
+if(S.vol==null)S.vol=1;if(!S.vp2){S.vp.on=1;S.vp2=1;try{LS.setItem('td_cs',JSON.stringify(S))}catch(e){}}
 const fv=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v>=10?v.toFixed(0):v.toFixed(2);
 const CT=[['c','Candle'],['ha','Heikin Ashi'],['bar','Bar (OHLC)'],['line','Line']],ctLbl=()=>CT.find(c=>c[0]===S.ct)[1];
 let cells=[],LVL={},timers=[],run=0;
@@ -456,6 +465,8 @@ const tfRow=c=>TFS.find(t=>t[0]===c)||TFS[5],tfLbl=c=>tfRow(c)[1],tfBin=c=>tfRow
 const pf=v=>v==null?'—':(+v).toLocaleString('en-IN',{maximumFractionDigits:Math.abs(v)<10?4:2});
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const isDelta=s=>/^DELTA:/.test(s||cur);
+if(APP==='cx'&&!isCrypto(cur)&&!/GOLD|XAU|SILVER/.test(cur)){cur='DELTA:BTCUSD';put('td_sym',cur)}
+if(APP==='nse'&&(isCrypto(cur)||/GOLD|XAU|SILVER|CRUDE/.test(cur))){cur='BSE:SENSEX';put('td_sym',cur)}
 const dSym=()=>cur.split(':')[1].replace(/\.P$/,'');
 const DSEC={'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'1d':86400,'1w':604800};
 async function deltaKl(iv,lim,endT){
@@ -1294,7 +1305,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     <div class="stf"><button data-sx="reset">↺ Sab reset</button><span>Har badlaav turant lagta hai aur save rehta hai</span><button data-sx="close" class="pri">Theek hai</button></div>`}
 const toHex=c=>{if(/^#[0-9a-f]{6}$/i.test(c||''))return c;const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||'');return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#808080'};
 const isLt=h=>{h=toHex(h);const n=parseInt(h.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>150};
-if(S.st&&S.st.bg){const th0=isLt(S.st.bg)?'light':'dark';if(th0!==S.th){S.th=th0;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}}
+if(S.st&&S.st.bg){const th0=isLt(S.st.bg)?'light':'dark';if(th0!==S.th){S.th=th0;try{LS.setItem('td_cs',JSON.stringify(S))}catch(e){}}}
 function stSet(k,v){S.st=S.st||{};if(v===''||v==null)delete S.st[k];else S.st[k]=v;
   if(k==='bg'){const th=v&&isLt(v)?'light':'dark';if(th!==S.th){S.th=th;['txt','vgC','hgC','psC','wmC'].forEach(x=>delete S.st[x])}}
   saveS();applySt()}
@@ -1320,7 +1331,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stDlg'))$('stDlg
   S.tl[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='color'||k==='mode'?t.value:+t.value;if(k==='on'&&S.tl.on)delete S.hid.tl;cells.forEach(r=>{r._tlK=null;r._txK=null});saveS();ver++;hdrSes();legRender()}));
 
 /* ════════ Auto Trend Channel (2-3 swing) ════════ */
-if(!S.tl)S.tl={on:1};if(S.tl.sw==null)S.tl.sw=1;if(S.tl.hz==null)S.tl.hz=1;if(!S.leg2){S.legC=0;S.leg2=1;try{localStorage.setItem('td_cs',JSON.stringify(S))}catch(e){}}
+if(!S.tl)S.tl={on:1};if(S.tl.sw==null)S.tl.sw=1;if(S.tl.hz==null)S.tl.hz=1;if(!S.leg2){S.legC=0;S.leg2=1;try{LS.setItem('td_cs',JSON.stringify(S))}catch(e){}}
 const TL0={mode:'line',both:0,win:150,len:10,gap:20,max:3,cU:'#16c784',cD:'#ea3943',cL:'#4a6cf7',ext:40,fill:1,dots:0};
 const tlG=k=>{const v=S.tl[k];return v==null||v===''?TL0[k]:v};
 function tlCalc(B){
@@ -1802,16 +1813,16 @@ $('nwOpt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k
   S.nw[k]=S.nw[k]?0:1;saveS();nwRender();if(k==='sound'&&S.nw.sound)beep()};
 $('nwBell').onclick=()=>{const f=document.querySelector('.fd[data-f="news"]');f.open=true;f.dispatchEvent(new Event('toggle'));f.scrollIntoView({block:'nearest'});NUNREAD=0;NEWS.forEach(n=>n.isNew=0);setTimeout(nwRender,4000);nwRender()};
 document.querySelector('.fd[data-f="news"]').addEventListener('toggle',e=>{if(e.target.open){NUNREAD=0;setTimeout(()=>{NEWS.forEach(n=>n.isNew=0);nwRender()},4000);nwRender()}});
-newsLoad();setInterval(newsLoad,300000);
+if(APP!=='nse'){newsLoad();setInterval(newsLoad,300000)}
 /* ---- Forex Factory economic calendar ---- */
 let CAL=[],CALERR='',CALWARN=new Set(get('td_calw',[]));
 const FFU='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 if(!S.cal)S.cal={on:1,usd:1,imp:'High',lines:1};
 async function calLoad(){
-  const SRC=['calendar.json?t='+Math.floor(Date.now()/600000),FFU,'https://api.codetabs.com/v1/proxy?quest='+FFU,'https://api.allorigins.win/get?url='+encodeURIComponent(FFU),'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU)];
+  const SRC=[(APP==='nse'?'../':'')+'calendar.json?t='+Math.floor(Date.now()/600000),FFU,'https://api.codetabs.com/v1/proxy?quest='+FFU,'https://api.allorigins.win/get?url='+encodeURIComponent(FFU),'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU)];
   for(const u of SRC){
     try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;let j=await r.json();if(j&&typeof j.contents==='string')j=JSON.parse(j.contents);if(!Array.isArray(j)||!j.length)continue;
-      try{localStorage.setItem('td_cal',JSON.stringify({t:Date.now(),j}))}catch(e){}
+      try{LS.setItem('td_cal',JSON.stringify({t:Date.now(),j}))}catch(e){}
       CAL=j.map(e=>({title:String(e.title||''),cc:String(e.country||''),t:Date.parse(e.date),imp:String(e.impact||''),fc:e.forecast||'',pr:e.previous||''})).filter(e=>e.t).sort((a,b)=>a.t-b.t);CALERR='';calRender();ver++;return}catch(e){}}
   {const c=get('td_cal',null);if(c&&c.j&&Date.now()-c.t<7*86400e3){CAL=c.j.map(e=>({title:String(e.title||''),cc:String(e.country||''),t:Date.parse(e.date),imp:String(e.impact||''),fc:e.forecast||'',pr:e.previous||''})).filter(e=>e.t).sort((a,b)=>a.t-b.t);CALERR='';calRender();ver++;return}}
   CALERR='Forex Factory calendar abhi load nahi hua. Har 10 min dobara try hoga.';calRender();
@@ -1845,7 +1856,7 @@ $('calOpt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const 
   if(k==='imp')S.cal.imp={High:'Medium',Medium:'All',All:'High'}[S.cal.imp];else S.cal[k]=S.cal[k]?0:1;saveS();calRender();ver++};
 $('nwTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.ntab=b.dataset.t;saveS();nwTab()};
 function nwTab(){const t=S.ntab||'news';$('nwTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('nwPane').style.display=t==='news'?'':'none';$('calPane').style.display=t==='cal'?'':'none'}
-nwTab();calLoad();setInterval(calLoad,600000);setInterval(calTick,20000);setTimeout(calTick,4000);
+nwTab();if(APP!=='nse'){calLoad();setInterval(calLoad,600000);setInterval(calTick,20000);setTimeout(calTick,4000)}
 /* ---- saved layouts ---- */
 let LAYS=get('td_layouts',[]);
 const layInfo=l=>esc(l.cur)+' · '+l.S.lay+' chart · '+(l.S.tfs||[]).slice(0,l.S.lay).map(tfLbl).join('/');
@@ -1884,7 +1895,9 @@ if(!get('td_wl2',0)){['MCX:GOLD1!','MCX:GOLDM1!','OANDA:XAUUSD','BINANCE:BTCUSDT
 const N50=['ADANIENT','ADANIPORTS','APOLLOHOSP','ASIANPAINT','AXISBANK','BSE','BAJAJ-AUTO','BAJFINANCE','BAJAJFINSV','BEL','BHARTIARTL','CIPLA','COALINDIA','DRREDDY','EICHERMOT','ETERNAL','GRASIM','HCLTECH','HDFCBANK','HDFCLIFE','HINDALCO','HINDUNILVR','ICICIBANK','ITC','INFY','INDIGO','JSWSTEEL','JIOFIN','KOTAKBANK','LT','M&M','MARUTI','MAXHEALTH','NTPC','NESTLEIND','ONGC','POWERGRID','RELIANCE','SBILIFE','SHRIRAMFIN','SBIN','SUNPHARMA','TCS','TATACONSUM','TMPV','TATASTEEL','TECHM','TITAN','TRENT','ULTRACEMCO'];
 const tvSym=x=>(x==='BSE'?'NSE:':'BSE:')+x.replace(/[&-]/g,'_');
 const N50S=new Set(N50.map(tvSym));
-const GRP=['Index','Nifty 50','Stocks','Gold / Commodity','Crypto'];
+if(APP==='cx'&&!get('td_split1',0)){wl=wl.filter(x=>isCrypto(x)||/GOLD|XAU|SILVER|XAG|CRUDE/.test(x));['DELTA:BTCUSD','DELTA:XAUTUSD','OANDA:XAUUSD'].forEach(x=>{if(!wl.includes(x))wl.unshift(x)});put('td_wl',wl);put('td_split1',1)}
+if(APP==='nse'&&!get('td_split1',0)){wl=['BSE:SENSEX','NSE:NIFTY','NSE:BANKNIFTY',...N50.map(tvSym)].filter((x,i,a)=>a.indexOf(x)===i);put('td_wl',wl);put('td_split1',1)}
+const GRP=APP==='nse'?['Index','Nifty 50','Stocks']:['Gold / Commodity','Crypto'];
 const grp=s=>isCrypto(s)?'Crypto':/GOLD|XAU|SILVER|XAG|CRUDE/.test(s)?'Gold / Commodity':/SENSEX|NIFTY/.test(s)?'Index':N50S.has(s)?'Nifty 50':'Stocks';
 let WLC=get('td_wlc',{});
 const STABLE=/^(USDC|FDUSD|TUSD|DAI|USDP|BUSD|EUR|AEUR|EURI|USDE|USD1|PAXG|XUSD|BFUSD|RLUSD|USDS)USDT$/;
@@ -2018,6 +2031,9 @@ $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRea
 
 chart();renderJ();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(()=>{const q=$('quick');if(q)q.innerHTML=q.dataset[APP];document.title=APP==='nse'?'Trading Desk · NSE/BSE':'Trading Desk · Crypto + Gold';
+  const sw=document.querySelector('.appsw');if(sw)sw.innerHTML=APP==='nse'?'<b class="appn">NSE · BSE</b><a class="appl" href="../">₿ Crypto + Gold app ↗</a>':'<b class="appn">Crypto + Gold</b><a class="appl" href="nse/">🇮🇳 NSE / BSE app ↗</a>';
+  const si=$('sym');if(si)si.placeholder=APP==='nse'?'Symbol, jaise NSE:NIFTY ya BSE:RELIANCE':'Symbol, jaise DELTA:BTCUSD ya BINANCE:ETHUSDT';})();
 }
 </script>
 </body>
