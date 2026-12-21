@@ -59,7 +59,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.7.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.7.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -174,7 +174,7 @@ body.noscroll{overflow:hidden}
  .ohlc{font-size:10.5px!important;gap:2px 6px!important;left:34px!important}
  #tv .cell{height:calc(100svh - 130px)!important;min-height:420px}
  .zmb{display:flex;flex-direction:column;gap:6px;position:absolute;right:66px;bottom:40px;z-index:7}.zmb button{width:36px;height:36px;min-height:36px;padding:0;font-size:20px;font-weight:700;border-radius:50%;background:rgba(23,26,31,.85);opacity:.85}
- body{padding-bottom:58px}#mNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:350;height:56px;background:var(--pan);border-top:1px solid var(--line)}#mNav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:56px;min-height:56px;border:0;border-radius:0;background:none;font-size:11px;padding:0}#mNav button span{font-size:18px;line-height:1}
+ body{padding-bottom:58px}#mNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:350;height:56px;background:var(--pan);border-top:1px solid var(--line)}#mNav{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#mNav::-webkit-scrollbar{display:none}#mNav button{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:56px;min-height:56px;border:0;border-radius:0;background:none;font-size:11px;padding:0}#mNav button span{font-size:18px;line-height:1}
  body.wlmax #mNav{display:none}
  .cell .hd{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cell .hd .hses{flex-wrap:nowrap!important;flex:none!important}
  .tb{left:3px;top:3px;gap:2px}.tb button{width:26px;height:24px;min-height:24px;font-size:12px}
@@ -1924,7 +1924,7 @@ function vbLtp(){const today=tgDay(istNow());Object.values(VBS.res).forEach(o=>{
     else if(up?p>o.h:p<o.l){o.st=2;o.ev.push({k:up?'BUY':'SELL',t:istNow(),p:up?o.h:o.l});vbAlert(o.sym,o.sigT+'|'+(up?'BUY':'SELL'),(up?'🟢 🚄 VB BUY: ':'🔴 🚄 VB SELL: ')+nm+' @ '+pf(up?o.h:o.l)+' | SL '+pf(up?o.l:o.h)+' | T1 '+pf(T[0])+' | QTY '+o.qty)}}
   else if(o.st===2){if(up?p<o.l:p>o.h){o.st=3;const k=o.hit?'SL (T'+o.hit+' ke baad)':'SL HIT';o.ev.push({k,t:istNow()});vbAlert(o.sym,o.sigT+'|'+k,'🚄 VB '+nm+': '+k)}
     else{while(o.hit<3&&(up?p>=T[o.hit]:p<=T[o.hit])){o.hit++;const k='T'+o.hit+' ✔';o.ev.push({k,t:istNow()});vbAlert(o.sym,o.sigT+'|'+k,'🎯 🚄 VB '+nm+': '+k+' ('+pf(T[o.hit-1])+')')}if(o.hit>=3)o.st=3}}})}
-async function vbScanTick(){if(APP!=='nse'||!+S.vb.on||!+S.vb.scan||VBS.busy)return;vbLtp();const L=vbList();if(!L.length)return;
+async function vbScanTick(){if(APP!=='nse'||!+S.vb.on||!+S.vb.scan||VBS.busy||document.hidden)return;vbLtp();const L=vbList();if(!L.length)return;
   const mkt=tgMkt(),fb=tgBarNow(),tod=istNow()%86400,hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},w1=hm(S.vb.t1)+300,w2=hm(S.vb.t2)+300,inW=tod>=w1&&tod<=w2,today=tgDay(istNow());
   const need=s=>{const o=VBS.res[s];if(!o)return!VBS.init[s];if(!mkt)return false;if(o.st===1||o.st===2)return false;return inW&&o.fb<fb};
   if(fyOn()&&(FY.fg>0||fyMin()>=22||(FY.pause&&Date.now()<FY.pause)))return;
@@ -2024,7 +2024,7 @@ function tgLtp(){const nm=s=>s.split(':')[1];Object.values(TGS.res).forEach(o=>{
     else if(o.dir>0?p>o.e:p<o.e){o.st=2;o.ev.push({k:o.dir>0?'BUY':'SELL',t:istNow(),p:o.e});tgAlert(o.sym,sk+'|'+(o.dir>0?'BUY':'SELL'),(o.dir>0?'🟢 TGL BUY: ':'🔴 TGL SELL: ')+nm(o.sym)+' @ '+pf(o.e)+' | SL '+pf(o.s)+' | TGT '+pf(o.t))}}
   else if(o.st===2){if(o.dir>0?p<=o.s:p>=o.s){o.st=3;o.ev.push({k:'SL HIT',t:istNow()});tgAlert(o.sym,sk+'|SL HIT','TGL SL HIT: '+nm(o.sym))}
     else if(o.dir>0?p>=o.t:p<=o.t){o.st=3;o.ev.push({k:'TARGET ✔',t:istNow()});tgAlert(o.sym,sk+'|TARGET ✔','🎯 TGL TARGET HIT: '+nm(o.sym))}}})}
-async function tgScanTick(){if(APP!=='nse'||!S.tg.on||!+S.tg.scan||TGS.busy)return;tgLtp();
+async function tgScanTick(){if(APP!=='nse'||!S.tg.on||!+S.tg.scan||TGS.busy||document.hidden)return;tgLtp();
   const L=tgList();if(!L.length)return;const mkt=tgMkt(),fb=tgBarNow(),one=+S.tg.one;
   const need=s=>{const o=TGS.res[s];if(!o)return!TGS.init[s];if(!mkt)return false;if(o.fb>=fb)return false;if(o.day!==tgDay(istNow()))return true;if(o.st===2||o.st===3)return false;if(one&&o.sigT)return false;return true};
   if(fyOn()&&(FY.fg>0||fyMin()>=22||(FY.pause&&Date.now()<FY.pause)))return;
@@ -2044,7 +2044,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
 {const mk=()=>{if($('mNav'))return;const n=document.createElement('nav');n.id='mNav';
-  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bm','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bm','fy'].includes(x[0]));
+  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bi','bm','dl','fy'].includes(x[0]));
   n.innerHTML=it.map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
   n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;let el=k==='tv'?$('tv'):document.querySelector(`details[data-f="${k}"]`);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
     const y=el.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})}};
