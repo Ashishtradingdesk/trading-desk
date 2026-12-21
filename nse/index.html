@@ -54,7 +54,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1642,8 +1642,8 @@ function tgCalc(B,o){o=o||{};const sym=o.sym||cur,P=S.tg,n=B.length,skip=+P.skip
   Object.assign(O,{st,dir,e,s:sl,t:tg});return O}
 function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.tgD.style.display='none';return''}const B=r.raw,n=B.length,P=S.tg,ok=r.tf==='5';let o='';
   if(ok){const k='G'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+JSON.stringify(P)+'|'+TGV.t+'|'+((PX[cur]||{}).c);
-    if(r._tgK!==k){r._tgK=k;try{r.tg=tgCalc(B)}catch(e){console.warn('tgCalc',e);r.tg=null}
-      if(r.tg){const al=[];r.tg.sigs.filter(s=>s.i===n-2).forEach(s=>al.push(['SETUP',s.dir===1?'🟠 TGL SETUP: BUY above '+pf(B[s.i].high):'🟠 TGL SETUP: SELL below '+pf(B[s.i].low)]));
+    if(r._tgK!==k){r._tgK=k;try{r.tg=tgCalc(B,{noTrend:1})}catch(e){console.warn('tgCalc',e);r.tg=null}
+      if(r.tg&&!(r.tg.dir&&tgCT(r.tg.dir))){const al=[];r.tg.sigs.filter(s=>s.i===n-2).forEach(s=>al.push(['SETUP',s.dir===1?'🟠 TGL SETUP: BUY above '+pf(B[s.i].high):'🟠 TGL SETUP: SELL below '+pf(B[s.i].low)]));
         r.tg.ev.filter(x=>x.i>=n-2).forEach(x=>al.push([x.k,(x.k==='BUY'?'🟢 TGL BUY @ ':x.k==='SELL'?'🔴 TGL SELL @ ':'TGL '+x.k+' · ')+(x.p!=null?pf(x.p):pf(B[x.i].close))+(x.k==='BUY'||x.k==='SELL'?' | SL '+pf(r.tg.s)+' | TGT '+pf(r.tg.t):'')]));
         al.forEach(([kk,t])=>{const key=cur+'|'+B[n-1].time+'|'+kk;if(TGAL.has(key))return;TGAL.add(key);try{toast({title:t+' · '+cur.split(':')[1],link:'#',src:'TGL-LVB',t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}})}}}
   const T0=r.tg,y=v=>r.se.priceToCoordinate(v),sp=n>1?Math.abs((t2x(r,B[n-1].time)??0)-(t2x(r,B[n-2].time)??0))||6:6,X=i=>i<n?t2x(r,B[i].time):(t2x(r,B[n-1].time)??0)+sp*(i-n+1);
@@ -1689,7 +1689,7 @@ function tgTable(r,ok,T){const P=S.tg;let d=r.tgD;if(!+P.tbl){if(d)d.style.displ
   else if(T){const c=T.chg;rows.push(['Day %',c==null?'—':c.toFixed(2)+'%  '+(c>=0?'GAINER → BUY':'LOSER → SELL'),c==null?'#fff':c>=0?'#7CFC00':'#ff5252'],['Aaj Candle No.',String(T.bn),'#fff']);
     for(let q=0;q<+P.skip;q++)rows.push(['C'+(q+1)+' Vol',q<T.fv.length?fv(T.fv[q]):(q===T.fv.length&&T.bn===q+1&&T.lv!=null?fv(T.lv)+' (live)':'-'),'#c0c0c0']);
     rows.push(['Status',T.st===0?'Setup ka wait':T.st===1?(T.dir===1?'BUY above ':'SELL below ')+pf(T.e):T.st===2?(T.dir===1?'IN BUY':'IN SELL'):'Trade Closed','#ff9800']);
-    if(T.st>=1)rows.push(['SL',pf(T.s),'#ff5252'],['Target',pf(T.t),'#7CFC00'])}
+    if(T.st>=1)rows.push(['SL',pf(T.s),'#ff5252'],['Target',pf(T.t),'#7CFC00']);if(T.st>=1&&tgCT(T.dir))rows.push(['⚠ Trend','Market ke khilaf · alert nahi','#ffb020'])}
   rows.push(['Vol Source',T&&!T.volOk?'⚠ '+T.src:(T?T.src:cur),T&&!T.volOk?'#ffd600':'#00e5ff']);
   const fs={S:11,M:12,L:13.5}[P.ls]||12,h=`<div class="tgh" title="Click = chhota/bada · pakad kar kahin bhi le jao"><b>⠿ TGL-LVB</b><span>${+P.tc?'▸':'ACTIVE ▾'}</span></div>`+(+P.tc?'':'<table>'+rows.map(([a,b,c])=>`<tr><td>${esc(a)}</td><td style="color:${c}">${esc(String(b))}</td></tr>`).join('')+'</table>');
   d.style.fontSize=fs+'px';if(d._h!==h){d._h=h;d.innerHTML=h}d.style.display='';
