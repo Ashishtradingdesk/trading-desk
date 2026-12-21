@@ -57,7 +57,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1713,11 +1713,11 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
         o+=arrow(x,up?yt-1:yt+bx.h+1,x,up?ye+3:ye-3)+box(x1,yt,t,'#ffd600').svg});}
   tgTable(r,ok,T0);
   return o}
-function tgTable(r,ok,T){const P=S.tg;let d=r.tgD;if(!+P.tbl){if(d)d.style.display='none';return}
+function tgTable(r,ok,T){const P=S.tg,mob=matchMedia('(max-width:700px)').matches,TC=mob?'tcM':'tc',TP=mob?'tpM':'tp';if(mob&&P.tcM==null)P.tcM=1;let d=r.tgD;if(!+P.tbl){if(d)d.style.display='none';return}
   if(!d||!d.isConnected){d=document.createElement('div');d.className='tgtbl';r.bd.appendChild(d);r.tgD=d;
     d.addEventListener('pointerdown',e=>{e.stopPropagation();const pr=r.bd.getBoundingClientRect(),dr=d.getBoundingClientRect(),ox=e.clientX-dr.left,oy=e.clientY-dr.top,sx=e.clientX,sy=e.clientY;let mv=0;try{d.setPointerCapture(e.pointerId)}catch(_){}
-      const M=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>4)mv=1;if(!mv)return;const L=Math.max(0,Math.min(pr.width-dr.width,ev.clientX-pr.left-ox)),Tp=Math.max(0,Math.min(pr.height-30,ev.clientY-pr.top-oy));d.style.left=L+'px';d.style.right='auto';d.style.top=Tp+'px';P.tp={r:Math.round(pr.width-L-dr.width),t:Math.round(Tp)}},
-        U=ev=>{d.removeEventListener('pointermove',M);d.removeEventListener('pointerup',U);d.removeEventListener('pointercancel',U);if(mv)saveS();else if(ev.target.closest('.tgh')){P.tc=+P.tc?0:1;saveS();d._h='';ver++}};
+      const M=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>4)mv=1;if(!mv)return;const L=Math.max(0,Math.min(pr.width-dr.width,ev.clientX-pr.left-ox)),Tp=Math.max(0,Math.min(pr.height-30,ev.clientY-pr.top-oy));d.style.left=L+'px';d.style.right='auto';d.style.top=Tp+'px';P[TP]={r:Math.round(pr.width-L-dr.width),t:Math.round(Tp)}},
+        U=ev=>{d.removeEventListener('pointermove',M);d.removeEventListener('pointerup',U);d.removeEventListener('pointercancel',U);if(mv)saveS();else if(ev.target.closest('.tgh')){P[TC]=+P[TC]?0:1;saveS();d._h='';ver++}};
       d.addEventListener('pointermove',M);d.addEventListener('pointerup',U);d.addEventListener('pointercancel',U)});
     ['wheel','mousedown','touchstart','dblclick','contextmenu'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
   const TT=tgTop(),mk=TT.mc==null?'—':(TT.mc>=0?'▲ +':'▼ ')+TT.mc.toFixed(2)+'% → '+(+P.mt?(TT.up?'sirf BUY':'sirf SELL'):'dono');
@@ -1728,12 +1728,12 @@ function tgTable(r,ok,T){const P=S.tg;let d=r.tgD;if(!+P.tbl){if(d)d.style.displ
     rows.push(['Status',T.st===0?'Setup ka wait':T.st===1?(T.dir===1?'BUY above ':'SELL below ')+pf(T.e):T.st===2?(T.dir===1?'IN BUY':'IN SELL'):'Trade Closed','#ff9800']);
     if(T.st>=1)rows.push(['SL',pf(T.s),'#ff5252'],['Target',pf(T.t),'#7CFC00']);if(T.st>=1&&tgCT(T.dir))rows.push(['⚠ Trend','Market ke khilaf · alert nahi','#ffb020'])}
   rows.push(['Vol Source',T&&!T.volOk?'⚠ '+T.src:(T?T.src:cur),T&&!T.volOk?'#ffd600':'#00e5ff']);
-  const fs={S:11,M:12,L:13.5}[P.ls]||12,h=`<div class="tgh" title="Click = chhota/bada · pakad kar kahin bhi le jao"><b>⠿ TGL-LVB</b><span>${+P.tc?'▸':'ACTIVE ▾'}</span></div>`+(+P.tc?'':'<table>'+rows.map(([a,b,c])=>`<tr><td>${esc(a)}</td><td style="color:${c}">${esc(String(b))}</td></tr>`).join('')+'</table>');
+  const fs={S:11,M:12,L:13.5}[P.ls]||12,h=`<div class="tgh" title="Click = chhota/bada · pakad kar kahin bhi le jao"><b>⠿ TGL-LVB</b><span>${+P[TC]?(mob&&T&&T.st>=1?(T.st===2?(T.dir===1?'IN BUY':'IN SELL'):(T.dir===1?'BUY>':'SELL<')+pf(T.e)):'▸'):'ACTIVE ▾'}</span></div>`+(+P[TC]?'':'<table>'+rows.map(([a,b,c])=>`<tr><td>${esc(a)}</td><td style="color:${c}">${esc(String(b))}</td></tr>`).join('')+'</table>');
   d.style.fontSize=fs+'px';if(d._h!==h){d._h=h;d.innerHTML=h}d.style.display='';
-  if(P.tp&&!d.matches('.tgtbl:active')){const pw=r.bd.clientWidth;d.style.right='auto';d.style.left=Math.max(0,pw-P.tp.r-d.offsetWidth)+'px';d.style.top=P.tp.t+'px'}else if(!P.tp){d.style.left='auto';d.style.right='70px';d.style.top='34px'}}
+  const tp=P[TP];if(tp&&!d.matches('.tgtbl:active')){const pw=r.bd.clientWidth;d.style.right='auto';d.style.left=Math.max(0,pw-tp.r-d.offsetWidth)+'px';d.style.top=tp.t+'px'}else if(!tp){d.style.left='auto';d.style.right=mob?'64px':'70px';d.style.top=mob?'44px':'34px'}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgl]');if(!b)return;S.tg.on=S.tg.on?0:1;if(S.tg.on){delete S.hid.tgl;if(r0())tgVolLoad(run)}saveS();ver++;hdrSes();legRender()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgs]');if(!b)return;stDlg('tg')});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgtp]');if(!b)return;S.tg.tp=null;S.tg.tc=0;saveS();cells.forEach(r=>{if(r.tgD)r.tgD._h=''});ver++});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgtp]');if(!b)return;S.tg.tp=null;S.tg.tc=0;S.tg.tpM=null;S.tg.tcM=1;saveS();cells.forEach(r=>{if(r.tgD)r.tgD._h=''});ver++});
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.tgk||!t.closest('#stDlg'))return;if(ev==='input'&&t.type!=='number')return;const k=t.dataset.tgk;
   S.tg[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?+t.value:t.value;if(k==='on'&&S.tg.on){delete S.hid.tgl;tgVolLoad(run)}cells.forEach(r=>r._tgK=null);saveS();ver++;hdrSes();legRender()}));
 function r0(){return cells&&cells[0]}
