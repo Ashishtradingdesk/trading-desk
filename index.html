@@ -58,7 +58,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.6.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1943,16 +1943,16 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(APP==='nse'){setInterval(vbScanTick,1000);setTimeout(vbPanel,600)}
 
 /* ════════ 🚀 Crypto Top Gainers / Losers (Delta Exchange India perpetuals) — sirf Crypto+Gold app ════════ */
-if(!S.cgl)S.cgl={n:10,mt:1e6};
+if(!S.cgl)S.cgl={n:10,mt:1e6};if(S.cgl.tf==null)S.cgl.tf=0;
 const CGL={L:[],t:0,err:''};
 async function cglLoad(){if(APP==='nse')return;try{const r=await fetch('https://api.india.delta.exchange/v2/tickers?contract_types=perpetual_futures',{cache:'no-store'});const j=await r.json();
     CGL.L=(j.result||[]).filter(x=>x&&x.symbol&&(!x.product_trading_status||x.product_trading_status==='operational')).map(x=>{const o=+x.open,c=+x.close||+x.mark_price,ch=o>0&&c>0?(c-o)/o*100:+x.ltp_change_24h||0;
-      return{s:x.symbol,u:x.underlying_asset_symbol||x.symbol.replace(/USDT?$/,''),p:c,ch,to:+x.turnover_usd||0,fr:+x.funding_rate||0,oi:+x.oi_value_usd||0}}).filter(x=>isFinite(x.ch)&&x.p>0);
+      return{tt:x.top_tag||'',s:x.symbol,u:x.underlying_asset_symbol||x.symbol.replace(/USDT?$/,''),p:c,ch,to:+x.turnover_usd||0,fr:+x.funding_rate||0,oi:+x.oi_value_usd||0}}).filter(x=>isFinite(x.ch)&&x.p>0);
     CGL.t=Date.now();CGL.err=''}catch(e){CGL.err=String(e.message||e)}cglPanel()}
-function cglPanel(){const el=$('sCgl');if(!el)return;const P=S.cgl,N=+P.n||10,mt=+P.mt||0,L=CGL.L.filter(x=>x.to>=mt);
+function cglPanel(){const el=$('sCgl');if(!el)return;const P=S.cgl,N=+P.n||10,mt=+P.mt||0,L=CGL.L.filter(x=>x.to>=mt&&(+P.tf||x.tt!=='tradfi'));
   const G=L.filter(x=>x.ch>0).sort((a,b)=>b.ch-a.ch).slice(0,N),D=L.filter(x=>x.ch<0).sort((a,b)=>a.ch-b.ch).slice(0,N),usd=v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0);
   const row=(x,k)=>`<div class="dlr ${x.ch>=0?'b':'s'}" data-cglo="${esc(x.s)}"><b>${k+1}. ${esc(x.u)}</b><span class="${x.ch>=0?'up':'dn'}">${x.ch>=0?'+':''}${x.ch.toFixed(2)}%</span><small>$${pf(x.p)} · 24h volume $${usd(x.to)}${x.oi?' · OI $'+usd(x.oi):''}${x.fr?' · funding '+(x.fr>0?'+':'')+(+x.fr).toFixed(4)+'%':''}</small></div>`;
-  el.innerHTML=`<div class="tgsh"><select data-cglk="n">${[5,10,20].map(v=>`<option value="${v}"${N===v?' selected':''}>Top ${v}</option>`).join('')}</select><select data-cglk="mt">${[[0,'Sab coin'],[1e5,'Volume $100K+'],[1e6,'Volume $1M+'],[1e7,'Volume $10M+']].map(([v,t])=>`<option value="${v}"${mt===v?' selected':''}>${t}</option>`).join('')}</select><small>${CGL.t?new Date(CGL.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})+' · '+L.length+' coins':'load ho raha hai…'}</small></div>`
+  el.innerHTML=`<div class="tgsh"><select data-cglk="n">${[5,10,20].map(v=>`<option value="${v}"${N===v?' selected':''}>Top ${v}</option>`).join('')}</select><select data-cglk="mt">${[[0,'Sab coin'],[1e5,'Volume $100K+'],[1e6,'Volume $1M+'],[1e7,'Volume $10M+']].map(([v,t])=>`<option value="${v}"${mt===v?' selected':''}>${t}</option>`).join('')}</select><select data-cglk="tf"><option value="0"${+P.tf?'':' selected'}>Sirf crypto</option><option value="1"${+P.tf?' selected':''}>Crypto + stock tokens</option></select><small>${CGL.t?new Date(CGL.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})+' · '+L.length+' coins':'load ho raha hai…'}</small></div>`
     +(CGL.err?`<p class="hint" style="color:#ff6b6b">Delta se data nahi mila: ${esc(CGL.err)}</p>`:'')
     +`<p class="vbh b">🟢 Top Gainers (24h)</p>`+(G.length?G.map(row).join(''):'<p class="hint">—</p>')
     +`<p class="vbh s">🔴 Top Losers (24h)</p>`+(D.length?D.map(row).join(''):'<p class="hint">—</p>')
