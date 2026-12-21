@@ -57,7 +57,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8.4</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1715,9 +1715,9 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
   return o}
 function tgTable(r,ok,T){const P=S.tg,mob=matchMedia('(max-width:700px)').matches,TC=mob?'tcM':'tc',TP=mob?'tpM':'tp';if(mob&&P.tcM==null)P.tcM=1;let d=r.tgD;if(!+P.tbl){if(d)d.style.display='none';return}
   if(!d||!d.isConnected){d=document.createElement('div');d.className='tgtbl';r.bd.appendChild(d);r.tgD=d;
-    d.addEventListener('pointerdown',e=>{e.stopPropagation();const pr=r.bd.getBoundingClientRect(),dr=d.getBoundingClientRect(),ox=e.clientX-dr.left,oy=e.clientY-dr.top,sx=e.clientX,sy=e.clientY;let mv=0;try{d.setPointerCapture(e.pointerId)}catch(_){}
-      const M=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>4)mv=1;if(!mv)return;const L=Math.max(0,Math.min(pr.width-dr.width,ev.clientX-pr.left-ox)),Tp=Math.max(0,Math.min(pr.height-30,ev.clientY-pr.top-oy));d.style.left=L+'px';d.style.right='auto';d.style.top=Tp+'px';P[TP]={r:Math.round(pr.width-L-dr.width),t:Math.round(Tp)}},
-        U=ev=>{d.removeEventListener('pointermove',M);d.removeEventListener('pointerup',U);d.removeEventListener('pointercancel',U);if(mv)saveS();else if(ev.target.closest('.tgh')){P[TC]=+P[TC]?0:1;saveS();d._h='';ver++}};
+    d.addEventListener('pointerdown',e=>{e.stopPropagation();const pr=r.bd.getBoundingClientRect(),dr=d.getBoundingClientRect(),ox=e.clientX-dr.left,oy=e.clientY-dr.top,sx=e.clientX,sy=e.clientY,onH=!!(e.target.closest&&e.target.closest('.tgh'))||!d.querySelector('table'),thr=e.pointerType==='mouse'?4:10;let mv=0;try{d.setPointerCapture(e.pointerId)}catch(_){}
+      const M=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>thr)mv=1;if(!mv)return;const L=Math.max(0,Math.min(pr.width-dr.width,ev.clientX-pr.left-ox)),Tp=Math.max(0,Math.min(pr.height-30,ev.clientY-pr.top-oy));d.style.left=L+'px';d.style.right='auto';d.style.top=Tp+'px';P[TP]={r:Math.round(pr.width-L-dr.width),t:Math.round(Tp)}},
+        U=ev=>{d.removeEventListener('pointermove',M);d.removeEventListener('pointerup',U);d.removeEventListener('pointercancel',U);if(mv)saveS();else if(onH){P[TC]=+P[TC]?0:1;saveS();d._h='';ver++}};
       d.addEventListener('pointermove',M);d.addEventListener('pointerup',U);d.addEventListener('pointercancel',U)});
     ['wheel','mousedown','touchstart','dblclick','contextmenu'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
   const TT=tgTop(),mk=TT.mc==null?'—':(TT.mc>=0?'▲ +':'▼ ')+TT.mc.toFixed(2)+'% → '+(+P.mt?(TT.up?'sirf BUY':'sirf SELL'):'dono');
