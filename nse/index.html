@@ -57,7 +57,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1418,7 +1418,7 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +`<label class="sr"><span>Setup time — se</span><input type="time" data-vbk="t1" value="${S.vb.t1}"></label><label class="sr"><span>tak</span><input type="time" data-vbk="t2" value="${S.vb.t2}"></label>`
       +`<label class="sr"><span>Ek trade ka risk (₹) — QTY = Risk ÷ SL</span><input type="number" data-vbk="risk" min="100" max="100000" step="100" value="${S.vb.risk}"></label>`
       +`<label class="sr"><span>Volume kitni pichhli candles se kam ho</span><input type="number" data-vbk="cmp" min="1" max="5" value="${S.vb.cmp}"></label>`
-      +`<label class="sr"><span>Setup candle INSIDE ho (pichhli candle ke High–Low ke andar)</span><input type="checkbox" data-vbk="inside"${+S.vb.inside?' checked':''}></label>`
+      +`<label class="sr"><span>Setup candle INSIDE ho (pichhli candle ke High–Low ke andar)</span><input type="checkbox" data-vbk="inside"${+S.vb.inside?' checked':''}></label><label class="sr"><span>Inside mein chhoot (% pichhli candle ki range) — 0 = bilkul andar</span><input type="number" data-vbk="itol" min="0" max="50" step="5" value="${S.vb.itol}"></label>`
       +`<label class="sr"><span>Rally kam se kam (% din ke open se)</span><input type="number" data-vbk="rally" min="0" max="10" step="0.1" value="${S.vb.rally}"></label>`
       +`<label class="sr"><span>Kitne din ke setup chart par</span><select data-vbk="days">${[['1','Sirf aaj'],['2','Aaj + kal'],['5','5 din'],['all','Sab']].map(([v,t])=>`<option value="${v}"${String(S.vb.days)===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Din ki pehli candle neeli</span><input type="checkbox" data-vbk="blue"${+S.vb.blue?' checked':''}></label><label class="sr"><span>Ulti taraf ke levels bhi (BUY mein S1-S3, SELL mein R1-R3)</span><input type="checkbox" data-vbk="both"${+S.vb.both?' checked':''}></label>`
@@ -1822,7 +1822,7 @@ if(APP==='nse'){setTimeout(fdLoad,2000);setInterval(fdLoad,600000);setInterval((
 /* ════════ 🚄 VANDE BHARAT SETUP (sirf NSE app, 5m) ════════
    Rally ke baad (10:00–10:30) pehli ULTI candle jiska volume pichhli candles se kam ho = setup candle.
    BUY = High ke upar, SELL = Low ke neeche, SL = range (H−L), R1/R2/R3 = H + 1/2/3×range, S1/S2/S3 = L − 1/2/3×range, MID = (H+L)/2, QTY = Risk ÷ range. */
-const VBD={inside:1,on:1,t1:'10:00',t2:'10:30',risk:1000,cmp:2,rally:0.5,days:'1',blue:1,both:0,tc:0,tp:null,tcM:null,tpM:null};
+const VBD={inside:1,itol:10,on:1,t1:'10:00',t2:'10:30',risk:1000,cmp:2,rally:0.5,days:'1',blue:1,both:0,tc:0,tp:null,tcM:null,tpM:null};
 if(!S.vb)S.vb={...VBD,on:APP==='nse'?1:0};for(const k in VBD)if(S.vb[k]===undefined)S.vb[k]=VBD[k];
 let VBAL=new Set();
 const vbOn=()=>APP==='nse'&&S.vb&&+S.vb.on&&isYF(cur);
@@ -1834,7 +1834,7 @@ function vbCalc(B){const P=S.vb,n=B.length,hm=s=>{const [h,m]=String(s).split(':
       if(i>sig.i&&sig.st<3){const up=sig.dir>0;
         if(sig.st===1){if(up?b.low<sig.l:b.high>sig.h){sig.st=3;sig.ev.push({i,k:'CANCEL'})}else if(up?b.high>sig.h:b.low<sig.l){sig.st=2;sig.ent=i;sig.ev.push({i,k:up?'BUY':'SELL',p:up?sig.h:sig.l})}}
         if(sig.st===2&&i>sig.ent){const T=up?sig.R:sig.S;
-          if(up?b.low<=sig.l:b.high>=sig.h){sig.st=3;sig.ev.push({i,k:sig.hit?'SL (T'+sig.hit+' ke baad)':'SL HIT'})}
+          if(up?b.low<sig.l:b.high>sig.h){sig.st=3;sig.ev.push({i,k:sig.hit?'SL (T'+sig.hit+' ke baad)':'SL HIT'})}
           else{for(let k=sig.hit;k<3;k++){if(up?b.high>=T[k]:b.low<=T[k]){sig.hit=k+1;sig.ev.push({i,k:'T'+(k+1)+' ✔'})}else break}if(sig.hit>=3)sig.st=3}}
         if(sig.st<3)sig.end=i}
       continue}
@@ -1843,15 +1843,15 @@ function vbCalc(B){const P=S.vb,n=B.length,hm=s=>{const [h,m]=String(s).split(':
     const mv=(p.close-dOpen)/dOpen*100,up=mv>=rp&&p.close>p.open,dn=mv<=-rp&&p.close<p.open,red=b.close<b.open,green=b.close>b.open;
     let lowV=true;for(let k=1;k<=cmp;k++){const q=B[i-k];if(!q||Math.floor(q.time/86400)!==day||!(b.volume<q.volume)){lowV=false;break}}
     if(!lowV||!b.volume)continue;
-    if(+P.inside&&!(b.high<=p.high&&b.low>=p.low))continue; /* inside candle: pichhli candle ke andar */
+    if(+P.inside){const tl=(p.high-p.low)*(+P.itol||0)/100;if(!(b.high<=p.high+tl&&b.low>=p.low-tl))continue} /* inside candle: pichhli candle ke andar (thodi chhoot) */
     let dir=0;if(up&&red)dir=1;else if(dn&&green)dir=-1;if(!dir)continue;
-    const h=b.high,l=b.low,r=Math.max(h-l,1e-9),q=Math.floor((+P.risk||1000)/r);
+    const h=b.high,l=b.low,r=Math.max(h-l,1e-9),q=Math.round((+P.risk||1000)/r);
     sig={i,dir,h,l,rng:r,mid:(h+l)/2,qty:q,R:[h+r,h+2*r,h+3*r],S:[l-r,l-2*r,l-3*r],st:1,hit:0,ev:[],end:i,v:b.volume,mv}}
   if(sig)out.push(sig);return out}
 function vbSVG(r,R,H){if(!vbOn()||S.hid.vb||!r.raw||!r.raw.length){if(r.vbD)r.vbD.style.display='none';return''}
   const B=r.raw,n=B.length,P=S.vb,ok=r.tf==='5',y=v=>r.se.priceToCoordinate(v);let o='';
   if(!ok){vbBox(r,ok,null);return''}
-  const k='V'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+JSON.stringify([P.t1,P.t2,P.risk,P.cmp,P.rally,P.inside]);
+  const k='V'+n+'|'+B[n-1].time+'|'+B[n-1].close+'|'+JSON.stringify([P.t1,P.t2,P.risk,P.cmp,P.rally,P.inside,P.itol]);
   if(r._vbK!==k){r._vbK=k;try{r.vb=vbCalc(B)}catch(e){console.warn('vbCalc',e);r.vb=[]}
     const L=r.vb[r.vb.length-1],today=Math.floor(B[n-1].time/86400);if(L&&Math.floor(B[L.i].time/86400)===today){const nm=cur.split(':')[1];
       const al=[['SETUP','🚄 VANDE BHARAT setup: '+nm+(L.dir>0?' BUY above '+pf(L.h):' SELL below '+pf(L.l))+' | SL '+pf(L.dir>0?L.l:L.h)+' | QTY '+L.qty]];
