@@ -57,7 +57,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -162,6 +162,23 @@ body.noscroll{overflow:hidden}
 #stDlg .cw button{min-height:26px;height:26px;width:26px;padding:0;font-size:12px}#stDlg .cps{display:grid;grid-template-columns:1fr 1fr;gap:4px}#stDlg .cps button{min-height:30px;justify-content:flex-start;gap:4px;font-size:12px}#stDlg .cps i{width:12px;height:12px;border-radius:2px;display:inline-block}
 #stDlg .stf{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid #2a2e39}#stDlg .stf span{flex:1;font-size:11px;color:#787b86;text-align:center}#stDlg .stf .pri{background:#2962ff;border-color:#2962ff;color:#fff;font-weight:700}
 @media(max-width:560px){#stDlg nav{width:96px}#stDlg nav button{font-size:11px;padding:0 4px}}
+#wlNav{display:none}
+@media(max-width:700px){
+ header{padding:6px 10px;gap:4px 8px;position:static}header h1{font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#asv,#ver{display:none}
+ .clock{gap:6px;font-size:11px;width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.clock .pill{font-size:10.5px;padding:2px 7px;white-space:nowrap}
+ .wrap{padding:6px}
+ #quick{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#quick button{flex:none;min-height:32px;height:32px;padding:0 10px;font-size:13px}
+ .bar{gap:6px}#sym{flex:1 1 110px;min-width:0}#load,#qRef{padding:0 10px;flex:none}#qSave,#full{display:none}
+ #tv .cell{height:calc(100svh - 70px)!important;min-height:440px}
+ .cell .hd{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cell .hd .hses{flex-wrap:nowrap!important;flex:none!important}
+ .tb{left:3px;top:3px;gap:2px}.tb button{width:26px;height:24px;min-height:24px;font-size:12px}
+ .tgtbl{font-size:10.5px!important;min-width:140px}.tgtbl td{padding:1px 5px}.tgtbl .tgh{padding:3px 6px}
+ body.wlmax .cell.max{right:0!important;bottom:52px!important;height:auto!important}body.wlmax details[data-f="wl"]{display:none!important}
+ #wlNav.on{display:flex;position:fixed;left:0;right:0;bottom:0;height:52px;z-index:400;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--pan);border-top:1px solid var(--line)}
+ #wlNav button{height:40px;min-width:96px;font-size:15px;font-weight:700}#wlNav b{font-size:15px}
+ #stDlg{width:96vw!important;max-height:86vh!important;left:2vw!important;top:6vh!important;transform:none!important}
+ .dlr,.tgr{font-size:13px}
+}
 .hses button.on{color:var(--c);border-color:var(--c);font-weight:700}
 .lgs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;background:rgba(11,13,16,.72);border-radius:4px;padding:2px 4px;width:max-content;max-width:100%}
 .lgs span{color:#8b919a;font-size:11px;margin-right:2px}
@@ -1794,9 +1811,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const r=e.target.closest&&e.target.closest('[data-tgo]');if(r){if(S.tfs[0]!=='5'){S.tfs[0]='5';saveS()}load(r.dataset.tgo)}});
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
+let wlTmo=null;function wlStep(dir){const rows=[...document.querySelectorAll('#wl .wr')];if(!rows.length)return false;let i=rows.findIndex(r=>r.classList.contains('on'));if(i<0)i=rows.findIndex(r=>r.dataset.s===cur);
+  const j=Math.max(0,Math.min(rows.length-1,i+dir));if(j===i)return true;rows.forEach(r=>r.classList.remove('on'));rows[j].classList.add('on');rows[j].scrollIntoView&&rows[j].scrollIntoView({block:'nearest'});
+  clearTimeout(wlTmo);const s=rows[j].dataset.s;const nv=$('wlNav');if(nv)nv.querySelector('b').textContent=s.split(':')[1];wlTmo=setTimeout(()=>load(s),280);return true}
 {let tmo=null;document.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],#stDlg'))return;if(e.altKey||e.ctrlKey||e.metaKey)return;
-  const rows=[...document.querySelectorAll('#wl .wr')];if(!rows.length)return;let i=rows.findIndex(r=>r.classList.contains('on'));if(i<0)i=rows.findIndex(r=>r.dataset.s===cur);
-  const j=Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)));e.preventDefault();if(j===i)return;rows.forEach(r=>r.classList.remove('on'));rows[j].classList.add('on');rows[j].scrollIntoView&&rows[j].scrollIntoView({block:'nearest'});
+  if(wlStep(e.key==='ArrowDown'?1:-1))e.preventDefault();return;
+  const rows=[],i=0,j=0;if(j===i)return;rows.forEach(r=>r.classList.remove('on'));rows[j].classList.add('on');rows[j].scrollIntoView&&rows[j].scrollIntoView({block:'nearest'});
   clearTimeout(tmo);const s=rows[j].dataset.s;tmo=setTimeout(()=>load(s),280)})}
 
 
@@ -2088,7 +2108,7 @@ function chart(){
    const cs=document.querySelectorAll('#tv .cell');if(VIEW.max>=0&&cs[VIEW.max]&&cs[VIEW.max].querySelector('[data-m]'))maxi(cs[VIEW.max],true)}
   panel();obPanel();renderWL();mpPanel();if(own){if(APP==='nse'){tgVolLoad(id);timers.push(setInterval(()=>tgVolLoad(id),60000))}levels(id);obLoad(id);dzLoad(id);timers.push(setInterval(()=>dzLoad(id),60000));DAYV=[];dayLoad(id);mpLoad(id);comboLoad(id);timers.push(setInterval(()=>comboLoad(id),300000));timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),60000))}
 }
-function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('wlmax',on);if(on){const d=document.querySelector('details[data-f="wl"]');if(d)d.open=true}setTimeout(()=>{try{cells.forEach(r=>r.ch&&r.ch.timeScale())}catch(e){};ver++},50);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Min':'⤢ Max'}
+function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('wlmax',on);{let nv=$('wlNav');if(!nv){nv=document.createElement('div');nv.id='wlNav';nv.innerHTML='<button data-wls="-1" aria-label="Pichhla stock">‹ Pichhla</button><b></b><button data-wls="1" aria-label="Agla stock">Agla ›</button>';document.body.appendChild(nv);nv.onclick=e=>{const b=e.target.closest('[data-wls]');if(b)wlStep(+b.dataset.wls)}}nv.querySelector('b').textContent=(cur.split(':')[1]||cur);nv.classList.toggle('on',on)}if(on){const d=document.querySelector('details[data-f="wl"]');if(d)d.open=true}setTimeout(()=>{try{cells.forEach(r=>r.ch&&r.ch.timeScale())}catch(e){};ver++},50);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Min':'⤢ Max'}
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
   $('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false));maxi(c,on)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('tv').querySelectorAll('.cell.max').forEach(x=>maxi(x,false))});
