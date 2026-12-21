@@ -54,7 +54,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v9.6.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1663,16 +1663,17 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
     const bg=thBg(),lineTx=(xc,yy,t,c,up,minW)=>{const w=Math.max(minW||0,t.length*fs*.62+34),h=fs+6,ty0=up?yy+6:yy-6-h,ty=lbPlace(r,xc,w,h,ty0,up),ym=ty+h/2,tw=t.length*fs*.62+10;
       return `<line x1="${xc-w/2}" y1="${ym}" x2="${xc+w/2}" y2="${ym}" stroke="${c}" stroke-width="1.6"/><line x1="${xc-w/2}" y1="${ym-4}" x2="${xc-w/2}" y2="${ym+4}" stroke="${c}" stroke-width="1.6"/><line x1="${xc+w/2}" y1="${ym-4}" x2="${xc+w/2}" y2="${ym+4}" stroke="${c}" stroke-width="1.6"/>`
         +`<rect class="nb" x="${xc-tw/2}" y="${ym-h/2}" width="${tw}" height="${h}" rx="2" fill="${bg}" fill-opacity=".9"/><text class="nb" x="${xc}" y="${ym+fs*.36}" fill="${c}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(t)}</text>`};
-    const tc=S.th==='light'?'#222':'#e6e6e6',volTag=(i,t,c)=>{const x=X(i);if(x==null||x<-sp||x>R+sp)return'';const b=B[i],yy=y((b.open+b.close)/2);if(yy==null)return'';
-        const tw=t.length*fs*.6,seg=28,W=seg*2+tw+12,h=fs+4,L=r._lb||(r._lb=[]),hit=(x1,x2,yt)=>x1<0||x2>R||L.some(q=>x1<q.x2&&x2>q.x1&&yt<q.y2&&yt+h>q.y1);
-        let x1=x+sp*.5,x2=x1+W,yt=yy-h/2;if(hit(x1,x2,yt)){const lx2=x-sp*.5,lx1=lx2-W;if(!hit(lx1,lx2,yt)){x1=lx1;x2=lx2}else{for(let k=1;k<6&&hit(x1,x2,yt);k++)yt=yy-h/2+(k%2?1:-1)*Math.ceil(k/2)*(h+2)}}
-        L.push({x1,x2,y1:yt-1,y2:yt+h+1});const ym=yt+h/2,left=x1<x,a1=left?x1:x1,tx=x1+seg+6;
-        return `<line x1="${left?x2:x1}" y1="${yy}" x2="${left?x2:x1}" y2="${ym}" stroke="${c}" stroke-width="1"/><line x1="${x1}" y1="${ym}" x2="${x1+seg}" y2="${ym}" stroke="${c}" stroke-width="1.6"/><line x1="${x2-seg}" y1="${ym}" x2="${x2}" y2="${ym}" stroke="${c}" stroke-width="1.6"/>`
-          +`<text class="nb" x="${tx+tw/2}" y="${ym+fs*.36}" fill="${c===tc?tc:c}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(t)}</text>`};
-    T.sigs.forEach(s=>{if(+P.lvl)o+=volTag(s.i,'LV '+(s.v!=null?fv(s.v):''),'#e0a800')});
+    const tc='#000',volTag=(i,t,c)=>{const x=X(i);if(x==null||x<-sp||x>R+sp)return'';const b=B[i],yy=y((b.open+b.close)/2);if(yy==null)return'';
+        const tw=t.length*fs*.62+10,al=28,gap=sp*.5+3,W=tw+al+4,h=fs+6,L=r._lb||(r._lb=[]),hit=(x1,x2,yt)=>x1<0||x2>R||L.some(q=>x1<q.x2&&x2>q.x1&&yt<q.y2&&yt+h>q.y1);
+        let left=true,x2=x-gap,x1=x2-W,yt=yy-h/2;
+        if(hit(x1,x2,yt)){const rx1=x+gap,rx2=rx1+W;if(!hit(rx1,rx2,yt)){left=false;x1=rx1;x2=rx2}else for(let k=1;k<6&&hit(x1,x2,yt);k++)yt=yy-h/2+(k%2?1:-1)*Math.ceil(k/2)*(h+2)}
+        L.push({x1,x2,y1:yt-1,y2:yt+h+1});const ym=yt+h/2,tip=left?x-gap:x+gap,tail=left?tip-al:tip+al,bx=left?x1:x2-tw,ah=left?-6:6;
+        const arr=(col,wd)=>`<line x1="${tail}" y1="${ym}" x2="${tip+ah*.6}" y2="${yy}" stroke="${col}" stroke-width="${wd}" stroke-linecap="round"/><polygon points="${tip},${yy} ${tip+ah},${yy-4} ${tip+ah},${yy+4}" fill="${col}" stroke="${col}" stroke-width="${wd-2}"/>`;
+        return arr('#fff',4.5)+arr('#000',2)+`<rect class="nb" x="${bx}" y="${yt}" width="${tw}" height="${h}" rx="3" fill="${c==='#000'?'#fff':c}" stroke="#000" stroke-width="1"/><text class="nb" x="${bx+tw/2}" y="${ym+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
+    T.sigs.forEach(s=>{if(+P.lvl)o+=volTag(s.i,'LV ('+(s.v!=null?fv(s.v):'–')+')','#ffd600')});
     T.ev.forEach(ev=>{if(ev.k==='CANCEL'&&!+P.cxl)return;const x=X(ev.i);if(x==null||x<0||x>R)return;const b=B[ev.i],yy=y(ev.up?b.low:b.high);if(yy==null)return;
       const m={CANCEL:['CANCEL','#787b86'],BUY:['BUY\n'+pf(ev.p),'#16a34a'],SELL:['SELL\n'+pf(ev.p),'#dc2626'],'SL HIT':['SL HIT','#7f1d1d'],'TARGET ✔':['TARGET ✔','#0d9488']}[ev.k];o+=lab(x,yy,ev.up,m[0],m[1],'#fff')});
-    if(+P.vol)T.ign.forEach(i=>{const b=B[i],d0=Math.floor(b.time/86400);let c=1;for(let k=i-1;k>=0&&Math.floor(B[k].time/86400)===d0;k--)c++;const v=tgIsIdx(cur)?TGV.m.get(b.time):b.volume;o+=volTag(i,'C'+c+' '+(v!=null?fv(v):'–'),tc)})}
+    if(+P.vol)T.ign.forEach(i=>{const b=B[i],d0=Math.floor(b.time/86400);let c=1;for(let k=i-1;k>=0&&Math.floor(B[k].time/86400)===d0;k--)c++;const v=tgIsIdx(cur)?TGV.m.get(b.time):b.volume;o+=volTag(i,'C'+c+' ('+(v!=null?fv(v):'–')+')',tc)})}
   tgTable(r,ok,T0);
   return o}
 function tgTable(r,ok,T){const P=S.tg;let d=r.tgD;if(!+P.tbl){if(d)d.style.display='none';return}
