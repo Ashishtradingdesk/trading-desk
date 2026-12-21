@@ -3,9 +3,10 @@ on:
   schedule:
     - cron: '*/5 3-10 * * 1-5'   # 08:30-16:30 IST, Mon-Fri, har 5 min
     - cron: '30 11 * * 1-5'      # market band hone ke baad ek baar
+    - cron: '15 13 * * 1-5'      # 18:45 IST - bulk/block deals ki final file
   push:
     branches: [main]
-    paths: ['.github/workflows/nse-data.yml', 'tools/nse_data.py', 'tools/nse_symbols.json']
+    paths: ['.github/workflows/nse-data.yml', 'tools/nse_data.py', 'tools/nse_deals.py', 'tools/nse_symbols.json']
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,6 +26,9 @@ jobs:
         run: pip install -q yfinance
       - name: Yahoo Finance se candles
         run: python3 tools/nse_data.py out
+      - name: NSE bulk / block deals (FII / DII)
+        continue-on-error: true
+        run: python3 tools/nse_deals.py out
       - name: data branch par daalo (sirf ek commit, purana history nahi)
         run: |
           cd out
