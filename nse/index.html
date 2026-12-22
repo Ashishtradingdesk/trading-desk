@@ -32,7 +32,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 </head>
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
-.app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
+.app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse #wlAlt,.app-nse .hses [data-ls]{display:none!important}
 .app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx details[data-f="pd"],.app-cx details[data-f="st"],.app-cx details[data-f="kp"],.app-cx [data-fdt],.app-cx [data-pvp],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .tgtbl{position:absolute;z-index:6;background:rgba(0,0,0,.86);border:1px solid #555;border-radius:5px;color:#fff;font-weight:700;cursor:grab;user-select:none;touch-action:none;min-width:190px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.tgtbl:active{cursor:grabbing}
 .tgtbl .tgh{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border-bottom:1px solid #444}.tgtbl .tgh span{color:#7CFC00}.tgtbl table{border-collapse:collapse;width:100%}.tgtbl td{padding:2px 8px;white-space:nowrap}.tgtbl td+td{text-align:center}
@@ -64,7 +64,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.7</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -320,7 +320,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
         <div class="bar"><input id="wlIn" list="wlSug" placeholder="Stock ka naam likho, jaise TCS ya RELIANCE → +" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
         <div id="wl"></div>
-        <div class="seg" style="margin-top:8px"><button id="wlN50">+ Nifty 50 sab</button><button id="wlCry">+ Top 50 crypto</button><button id="wlClp">Sab group band/khol</button></div>
+        <div class="seg" style="margin-top:8px"><button id="wlN50">+ Nifty 50 sab</button><button id="wlAlt">🪙 + Top 20 Alt Coins (Delta)</button><button id="wlCry">+ Top 50 crypto (Binance)</button><button id="wlClp">Sab group band/khol</button></div>
         <datalist id="wlSug"></datalist>
         <p class="hint"><b>Stock add kaise karein:</b> upar box mein naam likho (jaise <b>TCS</b>, <b>INFY</b>, <b>TATAMOTORS</b>) → list se chuno ya <b>+</b> dabao. Sirf naam likhoge to apne aap <b>BSE:</b> lag jaata hai (free chart par BSE zyada chalta hai). Exchange khud chuno to aise likho: NSE:TCS, MCX:CRUDEOIL1!, BINANCE:ETHUSDT. Hatane ke liye ✎ Edit.</p></div></details>
       <details class="fd" data-f="news"><summary><span class="fi">📰</span>News & Calendar<em id="fNews"></em><em id="fCal" style="margin-left:6px"></em></summary><div class="fb">
@@ -2091,7 +2091,10 @@ const CGL={L:[],t:0,err:''};
 async function cglLoad(){if(APP==='nse')return;try{const r=await fetch('https://api.india.delta.exchange/v2/tickers?contract_types=perpetual_futures',{cache:'no-store'});const j=await r.json();
     CGL.L=(j.result||[]).filter(x=>x&&x.symbol&&(!x.product_trading_status||x.product_trading_status==='operational')).map(x=>{const o=+x.open,c=+x.close||+x.mark_price,ch=o>0&&c>0?(c-o)/o*100:+x.ltp_change_24h||0;
       return{tt:x.top_tag||'',s:x.symbol,u:x.underlying_asset_symbol||x.symbol.replace(/USDT?$/,''),p:c,ch,to:+x.turnover_usd||0,fr:+x.funding_rate||0,oi:+x.oi_value_usd||0}}).filter(x=>isFinite(x.ch)&&x.p>0);
-    CGL.t=Date.now();CGL.err=''}catch(e){CGL.err=String(e.message||e)}cglPanel()}
+    CGL.t=Date.now();CGL.err='';if(!get('td_alt1',0)){const n=addAlts(15,1);if(n)put('td_alt1',1)}}catch(e){CGL.err=String(e.message||e)}cglPanel()}
+/* 🪙 Alt coins: Delta India ke perpetual (BTC/Gold ke alawa), 24h turnover ke hisaab se top N */
+function altList(n){return CGL.L.filter(x=>x.tt!=='tradfi'&&!/^(BTC|XAUT|PAXG|XAU|XAG)/.test(x.u)&&/USD$/.test(x.s)).sort((a,b)=>b.to-a.to).slice(0,n).map(x=>'DELTA:'+x.s)}
+function addAlts(n,quiet){const L=altList(n);if(!L.length){if(!quiet)flash('Delta ki list abhi load nahi hui, thodi der baad try karo');return 0}const c=addMany(L);WLC['Alt Coins']=false;put('td_wlc',WLC);if(!quiet)flash(c+' alt coin add hue (Delta, 24h turnover ke hisaab se top '+n+')');prices();return c}
 function cglPanel(){const el=$('sCgl');if(!el)return;const P=S.cgl,N=+P.n||10,mt=+P.mt||0,L=CGL.L.filter(x=>x.to>=mt&&(+P.tf||x.tt!=='tradfi'));
   const G=L.filter(x=>x.ch>0).sort((a,b)=>b.ch-a.ch).slice(0,N),D=L.filter(x=>x.ch<0).sort((a,b)=>a.ch-b.ch).slice(0,N),usd=v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0);
   const row=(x,k)=>`<div class="dlr ${x.ch>=0?'b':'s'}" data-cglo="${esc(x.s)}"><b>${k+1}. ${esc(x.u)}</b><span class="${x.ch>=0?'up':'dn'}">${x.ch>=0?'+':''}${x.ch.toFixed(2)}%</span><small>$${pf(x.p)} · 24h volume $${usd(x.to)}${x.oi?' · OI $'+usd(x.oi):''}${x.fr?' · funding '+(x.fr>0?'+':'')+(+x.fr).toFixed(4)+'%':''}</small></div>`;
@@ -2800,8 +2803,8 @@ const tvSym=x=>(x==='BSE'?'NSE:':'BSE:')+x.replace(/[&-]/g,'_');
 const N50S=new Set(N50.map(tvSym));
 if(APP==='cx'&&!get('td_split1',0)){wl=wl.filter(x=>isCrypto(x)||/GOLD|XAU|SILVER|XAG|CRUDE/.test(x));['DELTA:BTCUSD','DELTA:XAUTUSD','OANDA:XAUUSD'].forEach(x=>{if(!wl.includes(x))wl.unshift(x)});put('td_wl',wl);put('td_split1',1)}
 if(APP==='nse'&&!get('td_split1',0)){wl=['BSE:SENSEX','NSE:NIFTY','NSE:BANKNIFTY',...N50.map(tvSym)].filter((x,i,a)=>a.indexOf(x)===i);put('td_wl',wl);put('td_split1',1)}
-const GRP=APP==='nse'?['Index','Nifty 50','Stocks','Nifty 500']:['Gold / Commodity','Crypto'];
-const grp=s=>(typeof N5!=='undefined'&&N5.set.has(s))?'Nifty 500':isCrypto(s)?'Crypto':/GOLD|XAU|SILVER|XAG|CRUDE/.test(s)?'Gold / Commodity':/SENSEX|NIFTY/.test(s)?'Index':N50S.has(s)?'Nifty 50':'Stocks';
+const GRP=APP==='nse'?['Index','Nifty 50','Stocks','Nifty 500']:['Gold / Commodity','Crypto','Alt Coins'];
+const grp=s=>(typeof N5!=='undefined'&&N5.set.has(s))?'Nifty 500':isCrypto(s)?(APP==='cx'&&!/BTC/.test(s)?'Alt Coins':'Crypto'):/GOLD|XAU|SILVER|XAG|CRUDE/.test(s)?'Gold / Commodity':/SENSEX|NIFTY/.test(s)?'Index':N50S.has(s)?'Nifty 50':'Stocks';
 let WLC=get('td_wlc',{});
 /* ════════ Nifty 500 (sirf NSE app) — list GitHub se roz, data Fyers se live ════════ */
 var N5={L:[],K:[],set:new Set(),map:{},info:{}};
@@ -2863,12 +2866,12 @@ $('wl').onkeydown=e=>{const r=e.target.closest('.wr');if(r&&e.key==='Enter')load
 function addWL(){let v=$('wlIn').value.trim().toUpperCase().replace(/\s+/g,'');if(v&&!v.includes(':'))v=/USDT$|^BTC|^ETH/.test(v)?'BINANCE:'+v:tvSym(v);if(v&&!wl.includes(v)){wl.push(v);put('td_wl',wl)}$('wlIn').value='';renderWL()}
 $('wlSug').innerHTML=[...N50.map(tvSym),'BSE:WIPRO','BSE:VEDL','BSE:PNB','BSE:BANKBARODA','BSE:IRCTC','BSE:HAL','BSE:DMART','BSE:TATAMOTORS','BSE:ADANIGREEN','BSE:LTIM','NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','MCX:GOLD1!','MCX:SILVER1!','MCX:CRUDEOIL1!','BINANCE:ETHUSDT','BINANCE:SOLUSDT'].map(x=>`<option value="${x}">`).join('');
 $('wlN50').onclick=()=>{const n=addMany(N50.map(tvSym));flash(n?n+' Nifty 50 stocks add hue':'Nifty 50 ke sab stocks pehle se hain')};
-$('wlCry').onclick=addTopCrypto;
+$('wlCry').onclick=addTopCrypto;$('wlAlt').onclick=async()=>{if(!CGL.L.length)await cglLoad();addAlts(20)};
 $('wlClp').onclick=()=>{const any=GRP.some(g=>!WLC[g]);GRP.forEach(g=>WLC[g]=any);put('td_wlc',WLC);renderWL()};
 $('wlAdd').onclick=addWL;$('wlIn').onkeydown=e=>{if(e.key==='Enter')addWL()};$('wlIn').oninput=renderWL;
 async function prices(){
-  wl.filter(s=>isDelta(s)).forEach(async s=>{try{const r=await fetch('https://api.india.delta.exchange/v2/tickers/'+s.split(':')[1].replace(/\.P$/,''));if(!r.ok)return;const t=(await r.json()).result||{};
-    const c=+t.close||+t.mark_price,o=+t.open;if(c)PX[s]={p:c,c:o?(c-o)/o*100:0};renderWL()}catch(e){}});
+  const ds=wl.filter(s=>isDelta(s));if(ds.length){try{const r=await fetch('https://api.india.delta.exchange/v2/tickers?contract_types=perpetual_futures',{cache:'no-store'});if(r.ok){const m={};((await r.json()).result||[]).forEach(t=>m[t.symbol]=t);
+    ds.forEach(s=>{const t=m[s.split(':')[1].replace(/\.P$/,'')];if(!t)return;const c=+t.close||+t.mark_price,o=+t.open;if(c)PX[s]={p:c,c:o?(c-o)/o*100:0}});renderWL()}}catch(e){}}
   const syms=[...new Set(wl.filter(x=>isCrypto(x)&&!isDelta(x)).map(binSym))];if(!syms.length)return;
   for(const h of HOSTS){try{let r=await fetch(h+'/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(syms)));
     if(r.status===400){const ok=[];await Promise.all(syms.map(async x=>{try{const q=await fetch(h+'/api/v3/ticker/24hr?symbol='+x);if(q.ok){const t=await q.json();PX[t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent};ok.push(x)}}catch(e){}}));renderWL();return}
