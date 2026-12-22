@@ -62,7 +62,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.0.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.0.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -909,7 +909,7 @@ function pvpSVG(r,R,H){if(APP!=='nse'||!+S.pvp||S.hid.pvp||!r.raw||r.raw.length<
   const pos=v.cl>v.vah?['VAH ke UPAR band → Bullish','#16a34a']:v.cl<v.val?['VAL ke NEECHE band → Bearish','#dc2626']:['Value Area ke ANDAR band → Range',' #6b7280'.trim()],
     pp=v.cl>v.poc?'POC ke upar':'POC ke neeche',tx='Kal close '+pf(v.cl)+' · '+pos[0]+' · '+pp,w=mT(tx,11.5,800)+14,yc=y(v.cl);
   if(yc!=null){o+=`<line x1="${xa}" y1="${yc}" x2="${xa+40}" y2="${yc}" stroke="${pos[1]}" stroke-width="2"/>`;
-    const ty=lbPlace(r,xa+6+w/2,w,18,Math.max(62,Math.min(H-60,yc-24)),false);o+=`<rect class="nb" x="${xa+6}" y="${ty}" width="${w}" height="18" rx="4" fill="${pos[1]}"/><text class="nb" x="${xa+6+w/2}" y="${ty+12.8}" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle">${esc(tx)}</text>`}
+    const lx=Math.max(4,Math.min(xa+6,R-w-6)),ty=lbPlace(r,lx+w/2,w,18,Math.max(62,Math.min(H-60,yc-24)),false);o+=`<rect class="nb" x="${lx}" y="${ty}" width="${w}" height="18" rx="4" fill="${pos[1]}"/><text class="nb" x="${lx+w/2}" y="${ty+12.8}" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle">${esc(tx)}</text>`}
   return o}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pvp]');if(!b)return;S.pvp=+S.pvp?0:1;if(+S.pvp)delete S.hid.pvp;saveS();ver++;hdrSes();legRender()});
 
