@@ -301,7 +301,7 @@ try:
         if t.tm_wday >= 5:
             continue
         ymd = time.strftime('%Y%m%d', t)
-        if od and od >= ymd:
+        if od and od >= ymd and len(next(iter(old.get('m', {}).values()), [])) >= 9:
             break
         if back == 0 and hr < 17:
             continue
@@ -318,7 +318,10 @@ try:
                     continue
                 h_, l_, c_ = num(x.get('HIGH_PRICE')), num(x.get('LOW_PRICE')), num(x.get('CLOSE_PRICE'))
                 if h_ and l_ and c_:
-                    m[x['SYMBOL']] = [h_, l_, c_]
+                    prev = [r for r in BH.get(x['SYMBOL'], []) if r[0] < ymd][-20:]
+                    av = int(sum(r[2] for r in prev) / len(prev)) if prev else 0
+                    avd = round(sum(r[1] for r in prev) / len(prev), 1) if prev else 0
+                    m[x['SYMBOL']] = [h_, l_, c_, num(x.get('OPEN_PRICE')), num(x.get('PREV_CLOSE')), int(num(x.get('TTL_TRD_QNTY'))), round(num(x.get('DELIV_PER')), 1), av, avd]
             if len(m) > 50:
                 got = {'at': int(time.time()), 'd': ymd, 'm': m}
                 break

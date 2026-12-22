@@ -33,7 +33,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx details[data-f="pd"],.app-cx [data-fdt],.app-cx [data-pvp],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx details[data-f="pd"],.app-cx details[data-f="kp"],.app-cx [data-fdt],.app-cx [data-pvp],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .tgtbl{position:absolute;z-index:6;background:rgba(0,0,0,.86);border:1px solid #555;border-radius:5px;color:#fff;font-weight:700;cursor:grab;user-select:none;touch-action:none;min-width:190px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.tgtbl:active{cursor:grabbing}
 .tgtbl .tgh{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border-bottom:1px solid #444}.tgtbl .tgh span{color:#7CFC00}.tgtbl table{border-collapse:collapse;width:100%}.tgtbl td{padding:2px 8px;white-space:nowrap}.tgtbl td+td{text-align:center}
 .bihit{padding:6px 8px;border-radius:5px;background:rgba(127,127,127,.12);font-size:12.5px;margin:4px 0;line-height:1.5}
@@ -63,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.1.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -310,6 +310,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="bi"><summary><span class="fi">🔮</span>Kal ka Bias (FII/DII + delivery)<em></em></summary><div class="fb" id="sBi"></div></details>
       <details class="fd" data-f="bm"><summary><span class="fi">💰</span>Big Money (aaj LIVE)<em></em></summary><div class="fb" id="sBm"></div></details>
       <details class="fd" data-f="pd"><summary><span class="fi">🎯</span>PDH/PDL Breakout + FII/DII<em></em></summary><div class="fb" id="sPd"></div></details>
+      <details class="fd" data-f="kp"><summary><span class="fi">📦</span>Kal ka Position (High Volume close)<em></em></summary><div class="fb" id="sKp"></div></details>
       <details class="fd" data-f="dl"><summary><span class="fi">🏦</span>FII / DII Deals (aaj)<em></em></summary><div class="fb" id="sDl"></div></details>
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
         <div class="bar"><input id="wlIn" list="wlSug" placeholder="Stock ka naam likho, jaise TCS ya RELIANCE → +" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
@@ -2074,7 +2075,7 @@ if(APP==='nse'){setTimeout(prLoad,2200);setInterval(prLoad,1800000);setInterval(
 if(S.pd==null)S.pd={on:1,al:1,rv:2,md:'o'};
 const PD={m:{},d:'',at:0,al:new Set(),day:0};window.PD=PD;window._pdT=()=>({N5,PX,FD,DL,S});
 async function pdLoad(){if(APP!=='nse')return;try{const r=await fetch(YFB+'_pdhl.json?t='+Math.floor(Date.now()/900000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.m)return;
-  const byN={};allSyms().forEach(s=>byN[n5n(N5.map[s]||s.split(':')[1].replace(/_/g,'-'))]=s);const m={};for(const k in j.m){const s=byN[n5n(k)];if(s)m[s]=j.m[k]}PD.m=m;PD.d=j.d||'';PD.at=j.at||0;pdPanel()}catch(e){}}
+  const byN={};allSyms().forEach(s=>byN[n5n(N5.map[s]||s.split(':')[1].replace(/_/g,'-'))]=s);const m={};for(const k in j.m){const s=byN[n5n(k)];if(s)m[s]=j.m[k]}PD.m=m;PD.d=j.d||'';PD.at=j.at||0;pdPanel();try{kpPanel()}catch(e){}}catch(e){}}
 function pdCalc(){const out=[],P=S.pd,th=+P.rv||2,n=Math.floor(Date.now()/1000)+19800,tod=n%86400,fr=Math.max(.08,Math.min(1,(tod-33300)/22500));
   for(const s in PD.m){if(tgIsIdx(s))continue;const q=PX[s],m=PD.m[s];if(!q||!q.p||!q.o)continue;const [ph,pl,pc]=m;
     if(q.pc&&Math.abs(q.pc-pc)/pc>.006)continue; /* kal ka data purana / mel nahi */
@@ -2097,7 +2098,27 @@ function pdPanel(){const el=$('sPd');if(!el||APP!=='nse')return;const P=S.pd,L=+
   const em=document.querySelector('details[data-f="pd"] em');if(em)em.textContent=+P.on&&sig.length?sig.length+' signal':''}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pdk]');if(b){const k=b.dataset.pdk;S.pd[k]=+S.pd[k]?0:1;saveS();pdPanel()}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.pdrv!=null){S.pd.rv=+t.value;saveS();pdPanel()}else if(t.dataset.pdmd!=null){S.pd.md=t.value;saveS();pdPanel()}});
-window.pdLoad=pdLoad;window.pdCalc=pdCalc;if(APP==='nse'){setTimeout(pdLoad,6000);setInterval(pdLoad,900000);setInterval(()=>{if(!PD.d||!Object.keys(PD.m).length)pdLoad()},90000);setInterval(()=>{try{pdPanel()}catch(e){}},15000)}
+window.pdLoad=pdLoad;window.kpCalc=()=>kpCalc();window.pdCalc=pdCalc;if(APP==='nse'){setTimeout(pdLoad,6000);setInterval(pdLoad,900000);setInterval(()=>{if(!PD.d||!Object.keys(PD.m).length||!Object.values(PD.m).some(m=>m.length>=9))pdLoad()},90000);setInterval(()=>{try{pdPanel()}catch(e){}},15000)}
+
+/* ════════ 📦 Kal ka Position — pichhle din High Volume + Delivery ke saath band hue stocks (sirf NSE app) ════════ */
+if(S.kp==null)S.kp={rv:2,dl:1,sd:'all'};
+function kpCalc(){const P=S.kp,th=+P.rv||2,out=[];
+  for(const s in PD.m){const m=PD.m[s];if(m.length<9||tgIsIdx(s))continue;const [h,l,c,o,pc,q,dp,av,avd]=m;if(!av||!pc||!q)continue;
+    const rv=q/av,ch=(c-pc)/pc*100,clv=h>l?(c-l)/(h-l):.5,dHi=avd?dp>=avd:dp>=40;if(rv<th||(+P.dl&&!dHi))continue;
+    const dir=ch>0&&clv>=.6?1:ch<0&&clv<=.4?-1:0;if(P.sd==='b'&&dir!==1||P.sd==='s'&&dir!==-1)continue;
+    const sm=smInfo(s);out.push({s,h,l,c,o,pc,q,dp,av,avd,rv,ch,clv,dir,sm,dHi,inst:sm?(dir&&sm.dir===dir?'same':dir?'opp':'any'):'',sc:rv*(dHi?1.5:1)*(dir?1.3:1)*(sm&&dir&&sm.dir===dir?2:1)})}
+  return out.sort((a,b)=>b.sc-a.sc)}
+function kpPanel(){const el=$('sKp');if(!el||APP!=='nse')return;const P=S.kp,L=kpCalc(),nm=s=>s.split(':')[1],dd=PD.d?PD.d.slice(6,8)+'-'+PD.d.slice(4,6)+'-'+PD.d.slice(0,4):'';
+  const has=Object.values(PD.m).some(m=>m.length>=9),fq=v=>v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed(1)+' L':v.toLocaleString('en-IN');
+  const row=x=>{const t=PX[x.s],tc=t&&t.c!=null?t.c:null,fol=tc==null||!x.dir?'':(tc*x.dir>0?' · aaj bhi usi disha ✓':' · aaj ulta ✗');
+    return`<div class="dlr ${x.dir>0?'b':x.dir<0?'s':''}" data-bmo="${esc(x.s)}"><b>${x.inst==='same'?'⭐⭐ ':x.dir?'⭐ ':''}${esc(nm(x.s))}</b><span class="${x.dir>0?'up':x.dir<0?'dn':''}">${x.dir>0?'▲ Kharid (Long)':x.dir<0?'▼ Bikwali (Short)':'• Disha saaf nahi'} · ${x.ch>=0?'+':''}${x.ch.toFixed(2)}%</span><small>Volume <b>${x.rv.toFixed(1)}x</b> (${fq(x.q)} vs avg ${fq(x.av)}) · Delivery <b>${x.dp}%</b>${x.avd?' (avg '+x.avd+'%)':''} · Close ${pf(x.c)} ${x.clv>=.6?'din ke High ke paas':x.clv<=.4?'din ke Low ke paas':'beech mein'}${tc!=null?' · Aaj '+(tc>=0?'+':'')+tc.toFixed(2)+'%':''}${fol}${x.sm?'<br>🏦 '+esc(x.sm.txt)+(x.inst==='same'?' — <b>usi disha mein</b>':x.inst==='opp'?' — ⚠ ulti disha':''):''}</small></div>`};
+  el.innerHTML=`<div class="tgsh"><select data-kprv>${[1.5,2,3,5].map(v=>`<option value="${v}"${+P.rv===v?' selected':''}>${v}x+ volume</option>`).join('')}</select><button data-kpk="dl" class="${+P.dl?'on':''}">📦 Delivery avg se upar ${+P.dl?'ON':'OFF'}</button><select data-kpsd><option value="all"${P.sd==='all'?' selected':''}>Sab</option><option value="b"${P.sd==='b'?' selected':''}>Sirf Kharid</option><option value="s"${P.sd==='s'?' selected':''}>Sirf Bikwali</option></select></div>`
+    +(!has?'<p class="hint">⏳ Kal ka volume/delivery data load ho raha hai (data job har 15 min mein chalta hai).</p>':L.length?`<h4 class="pdh">${dd} ko high volume ke saath band · ${L.length} stocks</h4>`+L.slice(0,40).map(row).join(''):'<p class="hint">In shart ke saath koi stock nahi mila. Volume kam karke dekhiye.</p>')
+    +`<p class="hint">Kal ka volume uske 20 din ke average se ${+P.rv||2}x+ ho, aur delivery % bhi apne average se zyada ho, to iska matlab kisi ne shares le jaakar rakhe (position banakar chhodi), sirf intraday nahi kiya. Close din ke High ke paas aur price upar = <b>Kharid</b>. Close Low ke paas aur price neeche = <b>Bikwali</b>. ⭐⭐ = saath mein FII/DII/MF/Promoter ka bulk/block deal bhi usi disha mein. Aaj ka % dikhata hai ki aaj follow-through hai ya nahi. (Nifty 500, NSE bhavcopy)</p>`;
+  const em=document.querySelector('details[data-f="kp"] em');if(em)em.textContent=has&&L.length?L.length+' stocks':''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kpk]');if(b){S.kp.dl=+S.kp.dl?0:1;saveS();kpPanel()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.kprv!=null){S.kp.rv=+t.value;saveS();kpPanel()}else if(t.dataset.kpsd!=null){S.kp.sd=t.value;saveS();kpPanel()}});
+if(APP==='nse'){setInterval(()=>{try{const d=document.querySelector('details[data-f="kp"]');if(d&&(d.open||!d._k)){d._k=1;kpPanel()}}catch(e){}},20000);setTimeout(()=>{try{kpPanel()}catch(e){}},12000)}
 
 /* Mobile: zoom buttons */
 /* Phone: price scale (right side) par 2 ungli se pinch ya 1 ungli upar-neeche = chart lamba/chhota; double-tap = wapas auto */
@@ -2178,7 +2199,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
 {const mk=()=>{if($('mNav'))return;const n=document.createElement('nav');n.id='mNav';
-  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['pd','🎯','PDH/PDL'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bi','bm','pd','dl','fy'].includes(x[0]));
+  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['pd','🎯','PDH/PDL'],['kp','📦','Kal Position'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bi','bm','pd','kp','dl','fy'].includes(x[0]));
   n.innerHTML=it.map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
   n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;let el=k==='tv'?$('tv'):document.querySelector(`details[data-f="${k}"]`);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
     const y=el.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})}};
