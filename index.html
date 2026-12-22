@@ -63,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -2430,7 +2430,10 @@ $('sEng').onclick=e=>{const b=e.target.closest('button');if(b){S.eng=b.dataset.v
 async function levels(id){
   try{const s=binSym(cur),[d,w,m]=await Promise.all([kl(s,'1d',2),kl(s,'1w',2),kl(s,'1M',2)]);if(id!==run)return;
     LVL={PDH:d[0].high,PDL:d[0].low,PWH:w[0].high,PWL:w[0].low,CWH:w[1].high,CWL:w[1].low,PMH:m[0].high,PML:m[0].low,CMH:m[1].high,CML:m[1].low};
-  }catch(e){LVL={}}
+    levels._n=0;
+  }catch(e){if(id!==run)return;LVL={};
+    /* Fyers limit/der: kal ka High/Low NSE bhavcopy file se turant, aur thodi der mein dobara koshish */
+    if(isYF(cur)){const m=typeof PD!=='undefined'&&PD.m[cur];if(m){LVL.PDH=m[0];LVL.PDL=m[1]}levels._n=(levels._n||0)+1;if(levels._n<=12)setTimeout(()=>{if(id===run)levels(id)},Math.min(30000,4000*levels._n))}}
   panel();drawLv();
 }
 /* ---- full-day volume data (5m bars, IST din 12:00 AM se) ---- */
@@ -2529,7 +2532,7 @@ function chart(){
   $('chHint').textContent=own?'Crypto chart: apna chart engine, Heikin Ashi + levels ke saath, har 15–60 sec mein update.':'TradingView chart: RSI, VWAP, BB, EMA lage hain. Kuch NSE/MCX symbols embed mein nahi dikhte — tab full chart kholein.';
   {const same=VIEW.sym===cur+'|'+S.tfs.join();cells.forEach((r,i)=>{if(same&&VIEW.rng[i])r.keepRng=VIEW.rng[i]});
    const cs=document.querySelectorAll('#tv .cell');if(VIEW.max>=0&&cs[VIEW.max]&&cs[VIEW.max].querySelector('[data-m]'))maxi(cs[VIEW.max],true)}
-  panel();obPanel();renderWL();mpPanel();if(own){if(APP==='nse'){tgVolLoad(id);timers.push(setInterval(()=>tgVolLoad(id),60000))}levels(id);obLoad(id);dzLoad(id);timers.push(setInterval(()=>dzLoad(id),60000));DAYV=[];dayLoad(id);mpLoad(id);comboLoad(id);timers.push(setInterval(()=>comboLoad(id),300000));timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),60000))}
+  panel();obPanel();renderWL();mpPanel();if(own){if(APP==='nse'){tgVolLoad(id);timers.push(setInterval(()=>tgVolLoad(id),60000))}levels._n=0;levels(id);obLoad(id);dzLoad(id);timers.push(setInterval(()=>dzLoad(id),60000));DAYV=[];dayLoad(id);mpLoad(id);comboLoad(id);timers.push(setInterval(()=>comboLoad(id),300000));timers.push(setInterval(()=>dayLoad(id),20000),setInterval(()=>obLoad(id),60000),setInterval(()=>mpLoad(id),60000))}
 }
 function maxi(c,on){c.classList.toggle('max',on);document.body.classList.toggle('wlmax',on);{let nv=$('wlNav');if(!nv){nv=document.createElement('div');nv.id='wlNav';nv.innerHTML='<button data-wls="-1" aria-label="Pichhla stock">‹ Pichhla</button><b></b><button data-wls="1" aria-label="Agla stock">Agla ›</button>';document.body.appendChild(nv);nv.onclick=e=>{const b=e.target.closest('[data-wls]');if(b)wlStep(+b.dataset.wls)}}nv.querySelector('b').textContent=(cur.split(':')[1]||cur);nv.classList.toggle('on',on)}if(on){const d=document.querySelector('details[data-f="wl"]');if(d)d.open=true}setTimeout(()=>{try{cells.forEach(r=>r.ch&&r.ch.timeScale())}catch(e){};ver++},50);document.body.classList.toggle('noscroll',on);const b=c.querySelector('[data-m]');b.textContent=on?'⤡ Min':'⤢ Max'}
 $('tv').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=b.closest('.cell'),on=!c.classList.contains('max');
