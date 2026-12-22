@@ -289,3 +289,46 @@ if not prom:
         plog.append('purana rakha')
 json.dump({'at': int(time.time()), 'rows': prom, 'log': plog}, open(os.path.join(OUT, '_prom.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print('promoter', plog)
+
+# ═════════ PDH / PDL (pichhle din ka High / Low / Close) — Nifty 500, app ke PDH/PDL Breakout tab ke liye ═════════
+try:
+    old = raw('_pdhl.json') or {}
+    od = old.get('d', '')
+    hr = time.gmtime(time.time() + 19800).tm_hour
+    got = None
+    for back in range(0, 8):
+        t = time.gmtime(time.time() + 19800 - back * 86400)
+        if t.tm_wday >= 5:
+            continue
+        ymd = time.strftime('%Y%m%d', t)
+        if od and od >= ymd:
+            break
+        if back == 0 and hr < 17:
+            continue
+        try:
+            txt = get('https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_' + time.strftime('%d%m%Y', t) + '.csv')
+            if '<html' in txt[:200].lower():
+                raise Exception('html')
+            rd = csv.reader(io.StringIO(txt))
+            head = [h.strip().upper() for h in next(rd)]
+            m = {}
+            for r in rd:
+                x = dict(zip(head, [c.strip() for c in r]))
+                if x.get('SERIES') not in ('EQ', 'BE') or (W500 and x.get('SYMBOL') not in W500):
+                    continue
+                h_, l_, c_ = num(x.get('HIGH_PRICE')), num(x.get('LOW_PRICE')), num(x.get('CLOSE_PRICE'))
+                if h_ and l_ and c_:
+                    m[x['SYMBOL']] = [h_, l_, c_]
+            if len(m) > 50:
+                got = {'at': int(time.time()), 'd': ymd, 'm': m}
+                break
+        except Exception as e:
+            print('pdhl', ymd, str(e)[:60])
+    if got:
+        json.dump(got, open(os.path.join(OUT, '_pdhl.json'), 'w'), separators=(',', ':'))
+        print('pdhl', got['d'], len(got['m']))
+    elif old:
+        json.dump(old, open(os.path.join(OUT, '_pdhl.json'), 'w'), separators=(',', ':'))
+        print('pdhl purana', od)
+except Exception as e:
+    print('pdhl err', e)

@@ -33,7 +33,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx [data-fdt],.app-cx [data-pvp],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx details[data-f="pd"],.app-cx [data-fdt],.app-cx [data-pvp],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .tgtbl{position:absolute;z-index:6;background:rgba(0,0,0,.86);border:1px solid #555;border-radius:5px;color:#fff;font-weight:700;cursor:grab;user-select:none;touch-action:none;min-width:190px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.tgtbl:active{cursor:grabbing}
 .tgtbl .tgh{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border-bottom:1px solid #444}.tgtbl .tgh span{color:#7CFC00}.tgtbl table{border-collapse:collapse;width:100%}.tgtbl td{padding:2px 8px;white-space:nowrap}.tgtbl td+td{text-align:center}
 .bihit{padding:6px 8px;border-radius:5px;background:rgba(127,127,127,.12);font-size:12.5px;margin:4px 0;line-height:1.5}
@@ -46,6 +46,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .tgb{font-style:normal;font-size:10px;font-weight:800;margin-left:6px;padding:1px 5px;border-radius:3px;color:#fff;vertical-align:middle}.tgb.b{background:#16a34a}.tgb.s{background:#dc2626}
 body.wlmax .cell.max{right:min(300px,40vw)!important}
 body.wlmax details[data-f="wl"]{position:fixed!important;top:0;right:0;bottom:0;width:min(300px,40vw);z-index:300;margin:0;overflow:auto;background:var(--pan);border-left:1px solid var(--line);border-radius:0}
+.pdh{margin:10px 0 4px;font-size:12.5px;color:var(--mut,#9aa0a6);font-weight:700}
 .fyimp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;margin:0 0 8px;border-radius:8px;background:#0f2a1d;border:1px solid #16c784;font-size:13px}.fyimp span{flex:1 1 220px}.fyimp input{width:90px;height:32px;font-size:16px;letter-spacing:3px}
 .fypin{display:flex;gap:6px;margin:6px 0}.fypin input{flex:1;min-width:0;height:34px;font-size:16px;letter-spacing:4px}
 #fyBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;margin:0 0 8px;border-radius:8px;background:#2a2108;border:1px solid #b45309;font-size:13px}#fyBar span{flex:1 1 220px}#fyBar input{width:90px;height:32px;font-size:16px;letter-spacing:3px}
@@ -62,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.0.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -308,6 +309,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="tgs"><summary><span class="fi">⚡</span>TGL Signals (Scanner)<em></em></summary><div class="fb" id="sTgs"></div></details>
       <details class="fd" data-f="bi"><summary><span class="fi">🔮</span>Kal ka Bias (FII/DII + delivery)<em></em></summary><div class="fb" id="sBi"></div></details>
       <details class="fd" data-f="bm"><summary><span class="fi">💰</span>Big Money (aaj LIVE)<em></em></summary><div class="fb" id="sBm"></div></details>
+      <details class="fd" data-f="pd"><summary><span class="fi">🎯</span>PDH/PDL Breakout + FII/DII<em></em></summary><div class="fb" id="sPd"></div></details>
       <details class="fd" data-f="dl"><summary><span class="fi">🏦</span>FII / DII Deals (aaj)<em></em></summary><div class="fb" id="sDl"></div></details>
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
         <div class="bar"><input id="wlIn" list="wlSug" placeholder="Stock ka naam likho, jaise TCS ya RELIANCE → +" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
@@ -568,7 +570,7 @@ function fyLive(rec,id,tfc,onK){const TR=tfRow(tfc),mins={'1m':1,'3m':3,'5m':5,'
 FY.ix=0;async function fyWL(){if(!fyOn()||FY.busy||(FY.pause&&Date.now()<FY.pause)||document.hidden||FY.fg>0||fyMin()>=30)return;FY.busy=1;
   try{const all=allSyms().filter(s=>s!==cur),n=49,chunk=all.length?all.slice(FY.ix,FY.ix+n):[];FY.ix=FY.ix+n>=all.length?0:FY.ix+n;
     const ss=(isYF(cur)?[cur]:[]).concat(chunk),q=await fyQuotes(ss);
-    Object.entries(q).forEach(([s,v])=>{PX[s]={p:+v.lp,c:+v.chp||0,v:+v.volume||0,a:+v.atp||0};try{lcFeed(s,v)}catch(e){}});renderWL();
+    Object.entries(q).forEach(([s,v])=>{PX[s]={p:+v.lp,c:+v.chp||0,v:+v.volume||0,a:+v.atp||0,o:+v.open_price||0,h:+v.high_price||0,l:+v.low_price||0,pc:+v.prev_close_price||0};try{lcFeed(s,v)}catch(e){}});renderWL();
     if(q[cur])(FY.cbs||[]).filter(x=>x.id===run).forEach(x=>x.tick(q[cur]))}catch(e){}finally{FY.busy=0}}
 /* login flow */
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -895,7 +897,7 @@ function vprof(B,rows){
 }
 /* ════════ Text naap (box ke andar text fit karne ke liye) ════════ */
 const _mc=document.createElement('canvas').getContext('2d');let _ff=null;
-function mT(t,fs,w){if(!_ff)_ff=getComputedStyle(document.body).fontFamily||'sans-serif';_mc.font=(w||700)+' '+fs+'px '+_ff;return _mc.measureText(String(t)).width}
+function mT(t,fs,w){if(!_mc)return String(t).length*fs*.62;if(!_ff)_ff=getComputedStyle(document.body).fontFamily||'sans-serif';_mc.font=(w||700)+' '+fs+'px '+_ff;return _mc.measureText(String(t)).width}
 /* ════════ 📊 Kal ka Volume Profile (POC / VAH / VAL) aaj ke chart par — sirf NSE app ════════ */
 if(S.pvp==null)S.pvp=1;
 function pvpSVG(r,R,H){if(APP!=='nse'||!+S.pvp||S.hid.pvp||!r.raw||r.raw.length<10||/^(D|W|1M|6M|12M|24M)$/.test(r.tf))return'';
@@ -2066,6 +2068,37 @@ function smPanel(){const el=$('sSm');if(!el)return;tgTop();const L=allSyms().fil
     :'<p class="hint">Abhi koi Top Gainer/Loser aisa nahi jisme pichhle 3 din FII/MF/DII/Promoter ka bada saudaa hua ho. (Bulk deals shaam ko aate hain, block deals din mein 2 baar.)</p>'}
 if(APP==='nse'){setTimeout(prLoad,2200);setInterval(prLoad,1800000);setInterval(()=>{try{smPanel()}catch(e){}},20000);setTimeout(()=>{try{smPanel()}catch(e){}},9000)}
 
+/* ════════ 🎯 PDH / PDL Breakout + High Volume + FII/DII (sirf NSE app) ════════
+   Aaj stock kal ke High (PDH) ke upar khule ya kal ke Low (PDL) ke neeche khule, volume aam se zyada ho,
+   aur pichhle 3 din mein FII/DII/MF/Promoter ka saudaa usi disha mein ho → BUY / SELL signal. */
+if(S.pd==null)S.pd={on:1,al:1,rv:2,md:'o'};
+const PD={m:{},d:'',at:0,al:new Set(),day:0};window.PD=PD;window._pdT=()=>({N5,PX,FD,DL,S});
+async function pdLoad(){if(APP!=='nse')return;try{const r=await fetch(YFB+'_pdhl.json?t='+Math.floor(Date.now()/900000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.m)return;
+  const byN={};allSyms().forEach(s=>byN[n5n(N5.map[s]||s.split(':')[1].replace(/_/g,'-'))]=s);const m={};for(const k in j.m){const s=byN[n5n(k)];if(s)m[s]=j.m[k]}PD.m=m;PD.d=j.d||'';PD.at=j.at||0;pdPanel()}catch(e){}}
+function pdCalc(){const out=[],P=S.pd,th=+P.rv||2,n=Math.floor(Date.now()/1000)+19800,tod=n%86400,fr=Math.max(.08,Math.min(1,(tod-33300)/22500));
+  for(const s in PD.m){if(tgIsIdx(s))continue;const q=PX[s],m=PD.m[s];if(!q||!q.p||!q.o)continue;const [ph,pl,pc]=m;
+    if(q.pc&&Math.abs(q.pc-pc)/pc>.006)continue; /* kal ka data purana / mel nahi */
+    const oUp=q.o>ph,oDn=q.o<pl,side=P.md==='o'?(oUp?1:oDn?-1:0):(oUp||q.p>ph?1:oDn||q.p<pl?-1:0);if(!side)continue;
+    const av=FD.av[s],rv=av?q.v/(av*fr):0,hold=side>0?q.p>ph:q.p<pl,vw=q.a?(side>0?q.p>=q.a:q.p<=q.a):true,sm=smInfo(s),inst=sm?(sm.dir===side?'same':'opp'):'',hv=rv>=th;
+    out.push({s,side,rv,q,ph,pl,pc,hold,vw,sm,inst,hv,open:side>0?oUp:oDn,sig:hv&&inst==='same'&&hold&&vw})}
+  return out.sort((a,b)=>(+b.sig-+a.sig)||(+!!b.inst-+!!a.inst)||b.rv-a.rv)}
+function pdPanel(){const el=$('sPd');if(!el||APP!=='nse')return;const P=S.pd,L=+P.on?pdCalc():[],th=+P.rv||2,d=Math.floor((Date.now()/1000+19800)/86400);if(PD.day!==d){PD.day=d;PD.al.clear()}
+  const sig=L.filter(x=>x.sig),opp=L.filter(x=>!x.sig&&x.inst&&x.hv),only=L.filter(x=>!x.inst&&x.hv&&x.hold).slice(0,12),nm=s=>s.split(':')[1];
+  if(+P.on&&+P.al&&tgMkt())sig.forEach(x=>{const k=x.s+'|'+x.side;if(PD.al.has(k))return;PD.al.add(k);try{toast({title:'🎯 '+(x.side>0?'BUY':'SELL')+' '+nm(x.s)+': '+(x.side>0?'PDH '+pf(x.ph)+' ke upar':'PDL '+pf(x.pl)+' ke neeche')+(x.open?' khula':'')+' · volume '+x.rv.toFixed(1)+'x · '+x.sm.txt,link:'#',src:'PDH/PDL + FII/DII',t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}});
+  const row=(x,tag)=>{const lv=x.side>0?'PDH '+pf(x.ph):'PDL '+pf(x.pl),c=x.q.c;
+    return`<div class="dlr ${x.side>0?'b':'s'}" data-bmo="${esc(x.s)}"><b>${tag}${esc(nm(x.s))}</b><span class="${x.side>0?'up':'dn'}">${x.side>0?'▲ BUY':'▼ SELL'} · ${c>=0?'+':''}${(+c).toFixed(2)}%</span><small>Open ${pf(x.q.o)} ${x.side>0?'>':'<'} ${lv}${x.open?'':' (din mein toda)'} · LTP ${pf(x.q.p)}${x.hold?'':' ⚠ wapas andar'} · Volume <b>${x.rv?x.rv.toFixed(1)+'x':'–'}</b>${x.q.a?' · VWAP '+pf(x.q.a)+(x.vw?' ✓':' ✗'):''}${x.sm?'<br>🏦 '+esc(x.sm.txt)+(x.inst==='same'?' — <b>usi disha mein</b>':' — ⚠ ulti disha'):''}</small></div>`};
+  const stale=PD.d?'':'<p class="hint">⏳ Kal ka High/Low abhi load nahi hua (data 15 min mein update hota hai).</p>',pdD=PD.d?PD.d.slice(6,8)+'-'+PD.d.slice(4,6):'';
+  el.innerHTML=`<div class="tgsh"><button data-pdk="on" class="${+P.on?'on':''}">${+P.on?'🟢 ON':'⚪ OFF'}</button><button data-pdk="al" class="${+P.al?'on':''}">🔔 Alert ${+P.al?'ON':'OFF'}</button><select data-pdrv>${[1.5,2,3,5].map(v=>`<option value="${v}"${+P.rv===v?' selected':''}>${v}x+ volume</option>`).join('')}</select><select data-pdmd><option value="o"${P.md==='o'?' selected':''}>Sirf Open par</option><option value="a"${P.md==='a'?' selected':''}>Open ya din mein tode</option></select></div>`
+    +(!fyOn()?'<p class="hint">⚠ Fyers login chahiye (aaj ka Open, live volume aur VWAP ke liye).</p>':'')+stale
+    +(!+P.on?'':`<h4 class="pdh">✅ Signal (PDH/PDL + ${th}x volume + FII/DII usi disha) · ${sig.length}</h4>`+(sig.length?sig.map(x=>row(x,'⭐⭐ ')).join(''):'<p class="hint">Abhi koi stock teeno shart poori nahi kar raha.</p>')
+      +(opp.length?`<h4 class="pdh">⚠ FII/DII ulti disha mein (signal nahi) · ${opp.length}</h4>`+opp.slice(0,8).map(x=>row(x,'')).join(''):'')
+      +(only.length?`<h4 class="pdh">PDH/PDL + high volume, par FII/DII saudaa nahi (alert nahi) · ${only.length}</h4>`+only.map(x=>row(x,'')).join(''):''))
+    +`<p class="hint">Kal ka High/Low: ${pdD||'–'} (NSE bhavcopy, Nifty 500). FII/DII = pichhle 3 din ke bulk/block deals + promoter. Bulk/block deals kam stocks mein hote hain, isliye signal kabhi-kabhi hi aata hai. SL ke liye: BUY par PDH ke neeche, SELL par PDL ke upar.</p>`;
+  const em=document.querySelector('details[data-f="pd"] em');if(em)em.textContent=+P.on&&sig.length?sig.length+' signal':''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pdk]');if(b){const k=b.dataset.pdk;S.pd[k]=+S.pd[k]?0:1;saveS();pdPanel()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.pdrv!=null){S.pd.rv=+t.value;saveS();pdPanel()}else if(t.dataset.pdmd!=null){S.pd.md=t.value;saveS();pdPanel()}});
+if(APP==='nse'){setTimeout(pdLoad,6000);setInterval(pdLoad,900000);setInterval(()=>{try{pdPanel()}catch(e){}},15000)}
+
 /* Mobile: zoom buttons */
 /* Phone: price scale (right side) par 2 ungli se pinch ya 1 ungli upar-neeche = chart lamba/chhota; double-tap = wapas auto */
 function axTouch(r){const el=r.bd;if(!el||el._axT)return;el._axT=1;let st=null,lastTap=0;
@@ -2145,7 +2178,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
 {const mk=()=>{if($('mNav'))return;const n=document.createElement('nav');n.id='mNav';
-  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bi','bm','dl','fy'].includes(x[0]));
+  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['pd','🎯','PDH/PDL'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bi','bm','pd','dl','fy'].includes(x[0]));
   n.innerHTML=it.map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
   n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;let el=k==='tv'?$('tv'):document.querySelector(`details[data-f="${k}"]`);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
     const y=el.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})}};
