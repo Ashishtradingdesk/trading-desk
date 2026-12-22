@@ -63,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -458,7 +458,8 @@ td.n{max-width:260px;white-space:normal;color:var(--mut)}
 </section>
 </div>
 
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>window.LightweightCharts||document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>')</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -785,7 +786,7 @@ function iframe(bd,tfc){
   const st=tvStudies().map(encodeURIComponent).join('%1F');
   const src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(cur)+'&interval='+encodeURIComponent(tfc)
     +'&theme='+(S.th==='light'?'light':'dark')+'&style='+({c:1,ha:8,bar:0,line:2}[S.ct])+'&timezone=Asia%2FKolkata&locale=in&withdateranges=1&allow_symbol_change=1&hide_side_toolbar=0&studies='+st;
-  bd.innerHTML='<iframe title="TradingView chart" src="'+src+'" style="width:100%;height:100%;border:0" allowfullscreen></iframe>'+(note?'<div class="inote">'+esc(note)+'</div>':'');
+  bd.innerHTML='<iframe title="TradingView chart" src="'+src+'" style="width:100%;height:100%;border:0" allowfullscreen></iframe>'+(note?'<div class="inote">'+esc(note)+(isYF(cur)?' <button data-engown style="margin-left:6px;height:26px;padding:0 10px;font-weight:800">📈 Apna live chart wapas lao</button>':'')+'</div>':'');
 }
 /* countdown for TradingView (NSE/BSE/MCX/forex) charts */
 function mktCd(sym,tf){
@@ -2416,6 +2417,7 @@ function obPanel(){fsum();
     +`<p class="hint">Test = price bahar se aakar zone ko chhue. Zone ke andar close toot jaye to OB waise hi hat jata hai.</p>`;
 }
 $('sOb').onchange=e=>{const k=e.target.dataset.o;if(!k)return;S.ob=e.target.checked?[...new Set([...S.ob,k])]:S.ob.filter(x=>x!==k);saveS();ver++;obPanel();obLoad(run)};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-engown]')){S.eng='own';saveS();chart()}});
 $('sEng').onclick=e=>{const b=e.target.closest('button');if(b){S.eng=b.dataset.v;saveS();chart()}};
 async function levels(id){
   try{const s=binSym(cur),[d,w,m]=await Promise.all([kl(s,'1d',2),kl(s,'1w',2),kl(s,'1M',2)]);if(id!==run)return;
@@ -2504,7 +2506,11 @@ function chart(){
   {const mc=[...document.querySelectorAll('#tv .cell')].findIndex(c=>c.classList.contains('max'));VIEW={sym:cur+'|'+S.tfs.join(),max:mc,rng:cells.map(r=>{try{return r.ch&&r.ch.timeScale().getVisibleLogicalRange()}catch(e){return null}})}}
   const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;if($('dprop'))$('dprop').style.display='none';
   $('sym').value=cur;$('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(cur);
-  const own=(isCrypto(cur)||isYF(cur))&&window.LightweightCharts&&S.eng!=='tv';
+  if((isCrypto(cur)||isYF(cur))&&!window.LightweightCharts&&S.eng!=='tv'){ /* chart library abhi load nahi hui — TradingView par mat jao, thoda ruk kar dobara */
+    $('tv').innerHTML='<div class="cell"><div class="bd" style="display:flex;align-items:center;justify-content:center;min-height:300px;color:var(--mut,#9aa0a6)">⏳ Chart load ho raha hai…</div></div>';
+    chart._w=(chart._w||0)+1;if(chart._w<=30){setTimeout(chart,1000);return}
+    if(!chart._s){chart._s=1;const sc=document.createElement('script');sc.src='https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';sc.onload=()=>{chart._w=0;chart()};document.head.appendChild(sc);return}}
+  chart._w=0;const own=(isCrypto(cur)||isYF(cur))&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
   $('tv').className='l'+S.lay+(S.th==='light'?' light':'');
   $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span><span class="hses"></span><select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-sto title="Chart Settings (rang, font, time, watermark…)">⚙</button><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc) — header par double-click bhi">⤢ Max</button></div><div class="bd"><div class="zmb"><button data-zm="1" aria-label="Zoom in">＋</button><button data-zm="-1" aria-label="Zoom out">－</button><button data-zm="0" aria-label="Poora chart">⤢</button></div><div class="msg"></div></div></div>`).join('');
