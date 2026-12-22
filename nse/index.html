@@ -64,7 +64,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.5</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.6</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -640,6 +640,24 @@ async function fyCallback(){const u=new URL(location.href),code=u.searchParams.g
     if(j.s!=='ok'||!j.access_token)throw new Error(j.message||'token nahi mila');
     const nx=fyNextExp(); /* agle din 6:00 IST tak */
     Object.assign(c,{tok:j.access_token,exp:nx,at:Date.now(),err:''},j.refresh_token?{rt:j.refresh_token,rtExp:Date.now()+14.5*86400000}:{});delete c.state;put('fy_cfg',c);YFC.ok=0}catch(e){c.err='Login fail: '+e.message;put('fy_cfg',c)}}
+/* ════════ Fyers login doosre device par (QR / link, PIN se lock) ════════ */
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pinKey(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function fyShareMake(pin){const c=fyCfg();if(!fyTok()){alert('Pehle is device par Fyers connect kijiye');return}if(!/^\d{4,6}$/.test(pin||'')){alert('Apna Fyers PIN daaliye (link ko lock karne ke liye)');return}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await pinKey(pin,salt),data=new TextEncoder().encode(JSON.stringify({app:c.app,hash:c.hash,tok:c.tok,exp:c.exp,rt:c.rt,rtExp:c.rtExp})),
+    ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data),buf=new Uint8Array(28+ct.byteLength);buf.set(salt,0);buf.set(iv,16);buf.set(new Uint8Array(ct),28);
+  const link=FY.redir+'#fyx='+b64u(buf),box=$('fyShareOut');if(!box)return;box.innerHTML=`<div id="fyQr" style="background:#fff;padding:8px;display:inline-block;border-radius:6px"></div><div class="seg" style="margin-top:6px"><button id="fyCpL">📋 Link copy</button>${navigator.share?'<button id="fyShL">📤 Share (WhatsApp/apne aap ko)</button>':''}</div><p class="hint">Phone ke camera se ye QR scan kijiye ya link doosre device par kholiye, wahan wahi PIN daaliye. Link 10 minute mein bekaar (aaj ke token tak hi kaam). Kisi aur ko mat bhejiye.</p>`;
+  const t0=Date.now();window._fyShareT=t0;setTimeout(()=>{if(window._fyShareT===t0&&$('fyShareOut'))$('fyShareOut').innerHTML='<p class="hint">Link band (10 min ho gaye). Zaroorat ho to dobara banaiye.</p>'},600000);
+  const draw=()=>{try{new QRCode($('fyQr'),{text:link,width:220,height:220,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('fyQr').textContent='QR nahi bana — link copy kijiye'}};
+  if(window.QRCode)draw();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=draw;sc.onerror=()=>{$('fyQr').textContent='QR library load nahi hui — link copy kijiye'};document.head.appendChild(sc)}
+  $('fyCpL').onclick=()=>{navigator.clipboard.writeText(link).then(()=>$('fyCpL').textContent='✓ Copied')};if($('fyShL'))$('fyShL').onclick=()=>navigator.share({title:'Trading Desk login',url:link}).catch(()=>{})}
+async function fyShareTake(pin){const m=/fyx=([A-Za-z0-9_-]+)/.exec(location.hash);if(!m)return false;try{const buf=ub64(m[1]),key=await pinKey(pin,buf.slice(0,16)),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(16,28)},key,buf.slice(28)),j=JSON.parse(new TextDecoder().decode(pt));
+    if(!j.tok||!(j.exp>Date.now())){alert('Ye link purana ho gaya (token expire). Doosre device par naya banaiye.');return false}
+    const c=fyCfg();Object.assign(c,{app:j.app,hash:j.hash,tok:j.tok,exp:j.exp,rt:j.rt||c.rt,rtExp:j.rtExp||c.rtExp,err:''});put('fy_cfg',c);history.replaceState(null,'',FY.redir);const b=$('fyImp');if(b)b.remove();YFC.ok=0;fyPanel();chart();fyWL();flash('✓ Fyers login doosre device se aa gaya');return true}
+  catch(e){alert('PIN galat hai ya link kharab hai');return false}}
+function fyImpBar(){if(APP!=='nse'||!/fyx=/.test(location.hash)||$('fyImp'))return;const b=document.createElement('div');b.id='fyImp';b.className='fyimp';b.innerHTML='<span>🔐 Doosre device se Fyers login aaya hai — wahi PIN daaliye</span><input id="fyImpPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button id="fyImpGo" class="pri">Chalu karo</button>';
+  const w=document.querySelector('.wrap')||document.body;w.insertBefore(b,w.firstChild);const go=()=>{const i=$('fyImpPin'),v=i.value;i.value='';fyShareTake(v)};$('fyImpGo').onclick=go;$('fyImpPin').onkeydown=e=>{if(e.key==='Enter')go()}}
+if(APP==='nse')setTimeout(fyImpBar,800);
 function fyUseTxt(){const n=typeof fyDayN==='function'?fyDayN():0,ws=typeof WS!=='undefined'?WS:null;
   return (ws&&ws.on?`⚡ Live socket ON — ${ws.subs.size} stocks tick-by-tick (bina request)`:ws&&ws.err?`⚠ Live socket: ${esc(ws.err)}`:'⏳ Live socket jud raha hai…')+`<br>📊 Aaj ki request: <b>${n}</b> / 5000${fyDayOut()?' — <b style="color:#ff6b6b">aaj ki limit khatam</b>, kal subah phir chalega':n>FY.DAY-400?' — sirf chart ke liye bachi hain':''}`}
 setInterval(()=>{const e=document.getElementById('fyUse');if(e)e.innerHTML=fyUseTxt();const em=document.querySelector('details[data-f="fy"] em');if(em&&fyOn())em.textContent=(WS.on?'⚡ ':'')+fyDayN()+'/5000'},5000);
@@ -649,7 +667,7 @@ function fyPanel(){const el=$('sFy');if(!el)return;const c=fyCfg(),on=!!fyTok();
   +(c.err?`<p class="hint" style="color:#ff6b6b">${esc(c.err)}</p>`:'')
   +`<label class="fyl">App ID<input id="fyApp" value="${esc(c.app||'')}" placeholder="jaise ABCD1234-100" autocomplete="off"></label>`
   +`<label class="fyl">Secret ID ${c.hash?'<small>(save hai — badalna ho tabhi daaliye)</small>':''}<input id="fySec" type="password" placeholder="${c.hash?'••••••••':'Secret ID'}" autocomplete="off"></label>`
-  +`${!on&&fyRtOk()?`<div class="fypin"><input id="fyPinIn" type="password" inputmode="numeric" maxlength="6" placeholder="Fyers PIN" autocomplete="off"><button id="fyPinGo" class="pri">🔓 PIN se chalu karo</button></div><p class="hint">Poora (OTP) login ${new Date(c.rtExp).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})} tak nahi chahiye — roz bas PIN.</p>`:''}<div class="seg"><button id="fyGo" class="${!on&&fyRtOk()?'':'pri'}">${on?'🔄 Dobara login':'🔑 Fyers se Login (OTP)'}</button>${on||c.hash?'<button id="fyOff">Disconnect</button>':''}</div>`
+  +`${!on&&fyRtOk()?`<div class="fypin"><input id="fyPinIn" type="password" inputmode="numeric" maxlength="6" placeholder="Fyers PIN" autocomplete="off"><button id="fyPinGo" class="pri">🔓 PIN se chalu karo</button></div><p class="hint">Poora (OTP) login ${new Date(c.rtExp).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})} tak nahi chahiye — roz bas PIN.</p>`:''}${on?`<details class="fyh"><summary>💻 Doosre laptop / mobile par ye login bhejo (QR / link)</summary><div class="fypin"><input id="fyShPin" type="password" inputmode="numeric" maxlength="6" placeholder="Fyers PIN" autocomplete="off"><button id="fyShGo">QR / Link banao</button></div><div id="fyShareOut"></div></details>`:''}<div class="seg"><button id="fyGo" class="${!on&&fyRtOk()?'':'pri'}">${on?'🔄 Dobara login':'🔑 Fyers se Login (OTP)'}</button>${on||c.hash?'<button id="fyOff">Disconnect</button>':''}</div>`
   +`<details class="fyh"><summary>Pehli baar setup kaise karein</summary><ol>
       <li><b>myapi.fyers.in</b> par Fyers account se login → <b>Create App</b>.</li>
       <li>App ka naam kuch bhi. <b>Redirect URL</b> mein ye daaliye:<br><code id="fyRd">${esc(FY.redir)}</code> <button id="fyCp">Copy</button></li>
@@ -657,7 +675,7 @@ function fyPanel(){const el=$('sFy');if(!el)return;const c=fyCfg(),on=!!fyTok();
       <li>App ban jaane par <b>App ID</b> aur <b>Secret ID</b> yahan daal kar <b>Fyers se Login</b> dabaiye.</li>
       <li>Fyers ka login page khulega (OTP/TOTP) → wapas yahin aa jaayenge aur data LIVE ho jaayega.</li></ol>
       <p class="hint">Token roz subah 6:30 baje expire hota hai. Pehle login ke baad 15 din tak roz sirf <b>PIN</b> daalna hai (PIN save nahi hota); 15 din baad ek baar poora OTP login. App ID / token sirf isi device ke browser mein rehte hain; Secret ID save nahi hota, sirf uska hash.</p></details>`;
-  $('fyGo').onclick=fyLogin;if($('fyPinGo')){const go=async()=>{const i=$('fyPinIn'),v=i.value;i.value='';await fyPin(v)};$('fyPinGo').onclick=go;$('fyPinIn').onkeydown=e=>{if(e.key==='Enter')go()}}try{fyBar()}catch(e){}if($('fyOff'))$('fyOff').onclick=()=>{put('fy_cfg',{app:c.app});fyPanel();chart()};
+  $('fyGo').onclick=fyLogin;if($('fyShGo'))$('fyShGo').onclick=()=>{const i=$('fyShPin'),v=i.value;i.value='';fyShareMake(v)};if($('fyPinGo')){const go=async()=>{const i=$('fyPinIn'),v=i.value;i.value='';await fyPin(v)};$('fyPinGo').onclick=go;$('fyPinIn').onkeydown=e=>{if(e.key==='Enter')go()}}try{fyBar()}catch(e){}if($('fyOff'))$('fyOff').onclick=()=>{put('fy_cfg',{app:c.app});fyPanel();chart()};
   if($('fyCp'))$('fyCp').onclick=()=>{try{navigator.clipboard.writeText(FY.redir);$('fyCp').textContent='✓ Copied'}catch(e){}};
   const f=document.querySelector('details[data-f="fy"] em');if(f)f.textContent=on?'LIVE':'Delayed'}
 
