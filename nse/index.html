@@ -63,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -2358,9 +2358,12 @@ function lw(bd,tfc,rec,id){
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?hexA(ccU(),.5):hexA(ccD(true),.5)}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
   const full=()=>{const first=!rec.loop;const d=rec.raw;rec._bcK=null;rec.data=S.ct==='ha'?toHA(d):d;se.setData(S.ct==='line'?d.map(b=>({time:b.time,value:b.close})):rec.data);if(vs)vs.setData(d.map(vbar));indApply(rec);showOHLC(rec,null);if(first&&rec.keepRng){try{ch.timeScale().setVisibleLogicalRange(rec.keepRng)}catch(e){}rec.keepRng=null}if(!rec.loop){rec.loop=1;loop()}ver++};rec.full=full;
-  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,1000);if(id!==run)return;const old=rec.raw&&rec.raw.length&&d.length&&rec.raw[0].time<d[0].time?rec.raw.filter(b=>b.time<d[0].time):[];rec.raw=old.length?old.concat(d):d;
+  const upd=async()=>{try{const d=await bars(binSym(cur),tfc,1000);if(id!==run)return;if(rec._rt){rec._rt=0;rec.msg.textContent=''}const old=rec.raw&&rec.raw.length&&d.length&&rec.raw[0].time<d[0].time?rec.raw.filter(b=>b.time<d[0].time):[];rec.raw=old.length?old.concat(d):d;
       if(TR[3]>1){rec.bm=new Map();(d.base||[]).slice(-TR[3]*2).forEach(x=>rec.bm.set(x.time,{...x}))}full()}
-    catch(e){if(id!==run||rec.raw)return;ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
+    catch(e){if(id!==run||rec.raw)return;
+      if(isYF(cur)){rec._rt=(rec._rt||0)+1;if(rec._rt<=20){rec.msg.textContent='⏳ Data aa raha hai… (Fyers limit/net ki wajah se der) — dobara koshish '+rec._rt;setTimeout(()=>{if(id===run&&!rec.raw)upd()},Math.min(15000,2000+rec._rt*1000))}
+        else rec.msg.innerHTML=(fyOn()?'Data nahi mila. ':'⚠ Fyers login nahi hai — is stock ka intraday data Fyers se aata hai. ')+'<button data-rtry>⟳ Dobara try</button>';return}
+      ch.remove();rec.ch=null;iframe(bd,tfc);rec.msg.textContent='Live data nahi mila — TradingView chart dikha raha hoon.'}};
   /* live tick: Binance websocket */
   const onK=k=>{const raw=rec.raw;if(!raw||!raw.length||!rec.ch)return;let bar={time:k.t/1000+19800,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
     if(TR[3]>1){if(!rec.bm)return;rec.bm.set(bar.time,bar);const bt=bkt(tfc,bar.time),be=bktEnd(tfc,bt),sec=be-bt;
@@ -2417,7 +2420,7 @@ function obPanel(){fsum();
     +`<p class="hint">Test = price bahar se aakar zone ko chhue. Zone ke andar close toot jaye to OB waise hi hat jata hai.</p>`;
 }
 $('sOb').onchange=e=>{const k=e.target.dataset.o;if(!k)return;S.ob=e.target.checked?[...new Set([...S.ob,k])]:S.ob.filter(x=>x!==k);saveS();ver++;obPanel();obLoad(run)};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-engown]')){S.eng='own';saveS();chart()}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-engown],[data-rtry]')){S.eng='own';saveS();chart()}});
 $('sEng').onclick=e=>{const b=e.target.closest('button');if(b){S.eng=b.dataset.v;saveS();chart()}};
 async function levels(id){
   try{const s=binSym(cur),[d,w,m]=await Promise.all([kl(s,'1d',2),kl(s,'1w',2),kl(s,'1M',2)]);if(id!==run)return;
