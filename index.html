@@ -61,7 +61,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.9.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.9.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1433,13 +1433,13 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
     vb:H('🚄 Vande Bharat Setup')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-vbk="on"${+S.vb.on?' checked':''}></label>`
       +`<label class="sr"><span>Setup time — se (default poora din)</span><input type="time" data-vbk="t1" value="${S.vb.t1}"></label><label class="sr"><span>tak</span><input type="time" data-vbk="t2" value="${S.vb.t2}"></label>`
       +`<label class="sr"><span>Ek trade ka risk (₹) — QTY = Risk ÷ SL</span><input type="number" data-vbk="risk" min="100" max="100000" step="100" value="${S.vb.risk}"></label>`
-      +`<label class="sr"><span>Volume kitni pichhli candles se kam ho</span><input type="number" data-vbk="cmp" min="1" max="5" value="${S.vb.cmp}"></label>`
+      +`<label class="sr"><span>Volume kitni pichhli candles se kam ho (1 = sirf pichhli candle)</span><input type="number" data-vbk="cmp" min="1" max="5" value="${S.vb.cmp}"></label>`
       +`<label class="sr"><span>Setup candle INSIDE ho (pichhli candle ke High–Low ke andar)</span><input type="checkbox" data-vbk="inside"${+S.vb.inside?' checked':''}></label><label class="sr"><span>Inside mein chhoot (% pichhli candle ki range) — 0 = bilkul andar</span><input type="number" data-vbk="itol" min="0" max="50" step="5" value="${S.vb.itol}"></label>`
-      +`<label class="sr"><span>Rally kam se kam (% din ke open se)</span><input type="number" data-vbk="rally" min="0" max="10" step="0.1" value="${S.vb.rally}"></label>`
+      +`<label class="sr"><span>Rally kam se kam (% din ke open se) — 0 = rally ki shart nahi</span><input type="number" data-vbk="rally" min="0" max="10" step="0.1" value="${S.vb.rally}"></label>`
       +`<label class="sr"><span>Kitne din ke setup chart par</span><select data-vbk="days">${[['1','Sirf aaj'],['2','Aaj + kal'],['5','5 din'],['all','Sab']].map(([v,t])=>`<option value="${v}"${String(S.vb.days)===v?' selected':''}>${t}</option>`).join('')}</select></label>`
       +`<label class="sr"><span>Din ki pehli candle neeli</span><input type="checkbox" data-vbk="blue"${+S.vb.blue?' checked':''}></label><label class="sr"><span>Ulti taraf ke levels bhi (BUY mein S1-S3, SELL mein R1-R3)</span><input type="checkbox" data-vbk="both"${+S.vb.both?' checked':''}></label>`
       +`<label class="sr"><span>Baaki stocks (Top ${+S.tg.topN||10} Gainer/Loser ke alawa) ka bhi alert</span><input type="checkbox" data-vbk="alAll"${+S.vb.alAll?' checked':''}></label><label class="sr"><span>Box ki jagah wapas default</span><button data-vbtp>↺ Reset</button></label>`
-      +`<p class="hint">Setup: stock din ke open se tez chal raha ho (rally), poore din (${S.vb.t1}–${S.vb.t2}) mein pehli ULTI candle (uptrend mein laal / downtrend mein hari) jiska volume pichhli ${S.vb.cmp} candles se kam ho${+S.vb.inside?' aur jo pichhli candle ke andar (INSIDE) bane':''}. BUY = us candle ke High ke upar, SELL = Low ke neeche. SL = range (H−L). R1/R2/R3 = High + 1/2/3×range, S1/S2/S3 = Low − 1/2/3×range. Sirf 5 Min chart.</p>`,
+      +`<p class="hint">Setup (entry candle): <b>pichhli candle ke andar (INSIDE)</b>, <b>pichhli candle se ulta rang</b> aur <b>pichhli candle se kam volume</b>. Pichhli candle hari → BUY (High ke upar), laal → SELL (Low ke neeche).${+S.vb.rally>0?' Saath mein rally '+S.vb.rally+'%+ ki shart.':''} Purana niyam: stock din ke open se tez chal raha ho (rally), poore din (${S.vb.t1}–${S.vb.t2}) mein pehli ULTI candle (uptrend mein laal / downtrend mein hari) jiska volume pichhli ${S.vb.cmp} candles se kam ho${+S.vb.inside?' aur jo pichhli candle ke andar (INSIDE) bane':''}. BUY = us candle ke High ke upar, SELL = Low ke neeche. SL = range (H−L). R1/R2/R3 = High + 1/2/3×range, S1/S2/S3 = Low − 1/2/3×range. Sirf 5 Min chart.</p>`,
     tg:H('TGL-LVB · Top Gainer/Loser – Low Volume Breakout')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tgk="on"${S.tg.on?' checked':''}></label>`
       +H('Setup')+`<label class="sr"><span>Trade Mode</span><select data-tgk="mode">${['Auto','Only Buy','Only Sell'].map(v=>`<option${S.tg.mode===v?' selected':''}>${v}</option>`).join('')}</select></label>`
       +[['skip','Ignore First Candles',1,10],['cmp','Volume Compare (Previous Candles)',1,10],['pl','Swing Left Bars',1,10],['pr','Swing Right Bars',1,10]].map(([k,l,a,b2])=>`<label class="sr"><span>${l}</span><input type="number" data-tgk="${k}" min="${a}" max="${b2}" value="${S.tg[k]}"></label>`).join('')
@@ -1841,8 +1841,8 @@ if(APP==='nse'){setTimeout(fdLoad,2000);setInterval(fdLoad,600000);setInterval((
 /* ════════ 🚄 VANDE BHARAT SETUP (sirf NSE app, 5m) ════════
    Rally ke baad (10:00–10:30) pehli ULTI candle jiska volume pichhli candles se kam ho = setup candle.
    BUY = High ke upar, SELL = Low ke neeche, SL = range (H−L), R1/R2/R3 = H + 1/2/3×range, S1/S2/S3 = L − 1/2/3×range, MID = (H+L)/2, QTY = Risk ÷ range. */
-const VBD={inside:1,itol:10,on:1,t1:'09:15',t2:'15:30',risk:1000,cmp:2,rally:0.5,days:'1',blue:1,both:0,tc:0,tp:null,tcM:null,tpM:null};
-if(!S.vb)S.vb={...VBD,on:APP==='nse'?1:0};for(const k in VBD)if(S.vb[k]===undefined)S.vb[k]=VBD[k];if(!S.vb.v2){S.vb.t1='09:15';S.vb.t2='15:30';S.vb.v2=1}
+const VBD={inside:1,itol:0,on:1,t1:'09:15',t2:'15:30',risk:1000,cmp:1,rally:0,days:'1',blue:1,both:0,tc:0,tp:null,tcM:null,tpM:null};
+if(!S.vb)S.vb={...VBD,on:APP==='nse'?1:0};for(const k in VBD)if(S.vb[k]===undefined)S.vb[k]=VBD[k];if(!S.vb.v2){S.vb.t1='09:15';S.vb.t2='15:30';S.vb.v2=1}if(!S.vb.v3){S.vb.cmp=1;S.vb.itol=0;S.vb.rally=0;S.vb.inside=1;S.vb.v3=1}
 let VBAL=new Set();
 const vbOn=()=>APP==='nse'&&S.vb&&+S.vb.on&&isYF(cur);
 function vbCalc(B){const P=S.vb,n=B.length,hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},t1=hm(P.t1),t2=hm(P.t2),cmp=Math.max(1,+P.cmp||2),rp=+P.rally||0;
@@ -1860,7 +1860,7 @@ function vbCalc(B){const P=S.vb,n=B.length,hm=s=>{const [h,m]=String(s).split(':
       continue}
     if(!conf||tod<t1||tod>=t2||i<cmp+1)continue;
     const p=B[i-1];if(Math.floor(p.time/86400)!==day)continue;
-    const mv=(p.close-dOpen)/dOpen*100,up=mv>=rp&&p.close>p.open,dn=mv<=-rp&&p.close<p.open,red=b.close<b.open,green=b.close>b.open;
+    const mv=(p.close-dOpen)/dOpen*100,up=p.close>p.open&&(rp<=0||mv>=rp),dn=p.close<p.open&&(rp<=0||mv<=-rp),red=b.close<b.open,green=b.close>b.open; /* entry candle ka rang pichhli candle se ulta */
     let lowV=true;for(let k=1;k<=cmp;k++){const q=B[i-k];if(!q||Math.floor(q.time/86400)!==day||!(b.volume<q.volume)){lowV=false;break}}
     if(!lowV||!b.volume)continue;
     if(+P.inside){const tl=(p.high-p.low)*(+P.itol||0)/100;if(!(b.high<=p.high+tl&&b.low>=p.low-tl))continue} /* inside candle: pichhli candle ke andar (thodi chhoot) */
@@ -2578,7 +2578,7 @@ function lcFeed(s,v){const n=Math.floor(Date.now()/1000)+19800,tod=n%86400;if(to
   else{L.h=Math.max(L.h,p);L.l=Math.min(L.l,p);L.c=p;L.v=cum-L.c0}}
 function lcCheck(s,A,now){const B=A.bars.filter(b=>b.done&&!b.part);if(B.length<3)return;const b=B[B.length-1],p=B[B.length-2],pp=B[B.length-3];if(b.t-p.t!==300||p.t-pp.t!==300||!b.v||!p.v||!pp.v)return;
   let c=false;const tod=b.t%86400;
-  if(S.vb&&+S.vb.on){const rp=(+S.vb.rally||0)*.8,mv=(p.c-A.o)/A.o*100,up=mv>=rp&&p.c>p.o,dn=mv<=-rp&&p.c<p.o,tl=(p.h-p.l)*.5,ins=b.h<=p.h+tl&&b.l>=p.l-tl,lowV=b.v<p.v*1.2&&b.v<pp.v*1.2;
+  if(S.vb&&+S.vb.on){const rp=(+S.vb.rally||0)*.8,mv=(p.c-A.o)/A.o*100,up=p.c>p.o&&(rp<=0||mv>=rp),dn=p.c<p.o&&(rp<=0||mv<=-rp),tl=(p.h-p.l)*.25,ins=b.h<=p.h+tl&&b.l>=p.l-tl,lowV=b.v<p.v*1.2;
     if(lowV&&ins&&((up&&b.c<=b.o)||(dn&&b.c>=b.o)))c=true}
   if(!c&&S.tg&&S.tg.on){const [h,m]=String(S.tg.s2||'10:45').split(':');if(tod<(+h)*3600+(+m)*60&&b.v<1.2*Math.min(p.v,pp.v))c=true}
   if(c)LC.cand[s]=now}
