@@ -33,7 +33,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <style>
 .appn{font-size:12px;padding:2px 8px;border-radius:10px;background:#1d2633;color:#ffd166;margin:0 6px;vertical-align:middle}.appl{font-size:12px;color:#4da3ff;text-decoration:none;margin-right:8px;vertical-align:middle}.appl:hover{text-decoration:underline}
 .app-nse details[data-f="news"],.app-nse details[data-f="ses"],.app-nse #nwBell,.app-nse #wlCry,.app-nse .hses [data-ls]{display:none!important}
-.app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx details[data-f="pd"],.app-cx details[data-f="kp"],.app-cx [data-fdt],.app-cx [data-pvp],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
+.app-nse details[data-f="cgl"],.app-cx details[data-f="bi"],.app-cx details[data-f="vbs"],.app-cx details[data-f="tgs"],.app-cx details[data-f="dl"],.app-cx details[data-f="bm"],.app-cx details[data-f="pd"],.app-cx details[data-f="st"],.app-cx details[data-f="kp"],.app-cx [data-fdt],.app-cx [data-pvp],.app-cx [data-vbt],.app-cx [data-vbs],.app-cx [data-tgl],.app-cx [data-tgs],.app-cx #wlN50,.app-cx details[data-f="fy"]{display:none!important}
 .tgtbl{position:absolute;z-index:6;background:rgba(0,0,0,.86);border:1px solid #555;border-radius:5px;color:#fff;font-weight:700;cursor:grab;user-select:none;touch-action:none;min-width:190px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.tgtbl:active{cursor:grabbing}
 .tgtbl .tgh{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;border-bottom:1px solid #444}.tgtbl .tgh span{color:#7CFC00}.tgtbl table{border-collapse:collapse;width:100%}.tgtbl td{padding:2px 8px;white-space:nowrap}.tgtbl td+td{text-align:center}
 .bihit{padding:6px 8px;border-radius:5px;background:rgba(127,127,127,.12);font-size:12.5px;margin:4px 0;line-height:1.5}
@@ -46,6 +46,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .tgb{font-style:normal;font-size:10px;font-weight:800;margin-left:6px;padding:1px 5px;border-radius:3px;color:#fff;vertical-align:middle}.tgb.b{background:#16a34a}.tgb.s{background:#dc2626}
 body.wlmax .cell.max{right:min(300px,40vw)!important}
 body.wlmax details[data-f="wl"]{position:fixed!important;top:0;right:0;bottom:0;width:min(300px,40vw);z-index:300;margin:0;overflow:auto;background:var(--pan);border-left:1px solid var(--line);border-radius:0}
+.sttw{overflow-x:auto}.sttb{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 8px}.sttb th,.sttb td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--bd,#2b2f36);white-space:nowrap}.sttb td:first-child,.sttb th:first-child{text-align:left}.sttb tr.best td{background:rgba(22,199,132,.12);font-weight:700}.sttb .up{color:#16c784}.sttb .dn{color:#ea3943}
 .pdh{margin:10px 0 4px;font-size:12.5px;color:var(--mut,#9aa0a6);font-weight:700}
 .fyimp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;margin:0 0 8px;border-radius:8px;background:#0f2a1d;border:1px solid #16c784;font-size:13px}.fyimp span{flex:1 1 220px}.fyimp input{width:90px;height:32px;font-size:16px;letter-spacing:3px}
 .fypin{display:flex;gap:6px;margin:6px 0}.fypin input{flex:1;min-width:0;height:34px;font-size:16px;letter-spacing:4px}
@@ -63,7 +64,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.4.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -309,6 +310,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="tgs"><summary><span class="fi">⚡</span>TGL Signals (Scanner)<em></em></summary><div class="fb" id="sTgs"></div></details>
       <details class="fd" data-f="bi"><summary><span class="fi">🔮</span>Kal ka Bias (FII/DII + delivery)<em></em></summary><div class="fb" id="sBi"></div></details>
       <details class="fd" data-f="bm"><summary><span class="fi">💰</span>Big Money (aaj LIVE)<em></em></summary><div class="fb" id="sBm"></div></details>
+      <details class="fd" data-f="st"><summary><span class="fi">🏆</span>Strategy Report (aaj)<em></em></summary><div class="fb" id="sSt"></div></details>
       <details class="fd" data-f="pd"><summary><span class="fi">🎯</span>PDH/PDL Breakout + FII/DII<em></em></summary><div class="fb" id="sPd"></div></details>
       <details class="fd" data-f="kp"><summary><span class="fi">📦</span>Kal ka Position (High Volume close)<em></em></summary><div class="fb" id="sKp"></div></details>
       <details class="fd" data-f="dl"><summary><span class="fi">🏦</span>FII / DII Deals (aaj)<em></em></summary><div class="fb" id="sDl"></div></details>
@@ -544,7 +546,7 @@ function fyBudget(){if(fyDayOut()||fyMin()>=8)return false; /* background: max 8
 var WS={s:null,on:0,cap:90,subs:new Map(),rev:{},err:'',last:0,t:0,loading:0,rq:0};window.WS=WS;
 function wsLoad(){return new Promise(res=>{if(window.FyDataSocket)return res(1);if(WS.loading)return res(0);WS.loading=1;const sc=document.createElement('script');sc.src=(APP==='nse'?'../':'')+'fyds.js?v=2';sc.onload=()=>{WS.loading=0;res(1)};sc.onerror=()=>{WS.loading=0;WS.err='socket file load nahi hui';res(0)};document.head.appendChild(sc)})}
 function wsWant(){const out=[],seen=new Set(),add=s=>{if(!s||seen.has(s)||!isYF(s))return;seen.add(s);out.push(s)};
-  add(cur);['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX'].forEach(add);try{tgTop()}catch(e){}
+  add(cur);['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX'].forEach(add);try{Object.values(ST.tr||{}).filter(o=>o.res==='OPEN').forEach(o=>add(o.s))}catch(e){}try{tgTop()}catch(e){}
   try{Object.keys(TGSEEN.g||{}).concat(Object.keys(TGSEEN.l||{})).forEach(add)}catch(e){}
   try{Object.entries(VBS.res||{}).filter(([,o])=>o&&(o.st===1||o.st===2)).forEach(([s])=>add(s))}catch(e){}
   try{Object.keys(TGS&&TGS.res||{}).forEach(s=>{const o=TGS.res[s];if(o&&(o.st===1||o.st===2))add(s)})}catch(e){}
@@ -2186,6 +2188,58 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.kprv!=null){S.kp.rv=+t.value;saveS();kpPanel()}else if(t.dataset.kpsd!=null){S.kp.sd=t.value;saveS();kpPanel()}});
 if(APP==='nse'){setInterval(()=>{try{const d=document.querySelector('details[data-f="kp"]');if(d&&(d.open||!d._k)){d._k=1;kpPanel()}}catch(e){}},20000);setTimeout(()=>{try{kpPanel()}catch(e){}},12000)}
 
+/* ════════ 🏆 Strategy Report — aaj har strategy ne kaisa kiya (T1/T2/T3/SL/CTC) — sirf NSE app ════════
+   Har signal ek "trade" maana jaata hai: SL tak risk = 1R, T1/T2/T3 = 1R/2R/3R (VB/TGL ke apne target).
+   T1 ke baad SL entry par (CTC = 0R), T2 ke baad SL T1 par (+1R), T3 = +3R, SL = −1R, 3:25 baje bache hue = jahan band hua. */
+var ST={d:'',tr:{},rep:0};window.ST=ST;
+const STN={vb:'🚄 Vande Bharat',tg:'⚡ TGL-LVB',pd:'🎯 PDH/PDL + FII/DII',bm:'💰 Big Money',kp:'📦 Kal ka Position'};
+const stDay=()=>tgDay(istNow());
+function stLoad(){const d=stDay();if(ST.d===d)return;const o=get('st_day',{});if(o.d&&o.d!==d&&o.tr){try{const h=get('st_hist',{});if(!h[o.d]){Object.values(o.tr).forEach(t=>{if(t.res==='OPEN')t.res='EOD'});h[o.d]=stSum(o.tr).map(x=>({k:x.k,n:x.n,t1:x.t1,t2:x.t2,t3:x.t3,sl:x.sl,ctc:x.ctc,R:x.R}));const ks=Object.keys(h).sort().slice(-30),n={};ks.forEach(k=>n[k]=h[k]);put('st_hist',n)}}catch(e){}}ST.d=d;ST.tr=o.d===d?o.tr||{}:{};ST.rep=o.d===d?o.rep||0:0}
+function stSave(){put('st_day',{d:ST.d,tr:ST.tr,rep:ST.rep})}
+function stAdd(k,s,side,e,sl,T,t0){stLoad();const id=k+'|'+s+'|'+(t0||ST.d);if(ST.tr[id]||!e||!sl||!side)return ST.tr[id];const r=Math.abs(e-sl);if(!(r>0)||r/e>.08)return;
+  if(!T||T.length<3)T=[1,2,3].map(m=>e+side*r*m);ST.tr[id]={k,s,side,e,sl,T,r,at:Date.now(),hit:0,res:'OPEN',R:0,p:e};return ST.tr[id]}
+function stEval(o,p){if(o.res!=='OPEN'||!p)return;o.p=p;const up=o.side>0,cr=v=>up?p>=v:p<=v,dn=v=>up?p<=v:p>=v;
+  while(o.hit<3&&cr(o.T[o.hit]))o.hit++;
+  if(o.hit>=3){o.res='T3';o.R=+((o.T[2]-o.e)*o.side/o.r).toFixed(2);return}
+  if(o.hit===0&&dn(o.sl)){o.res='SL';o.R=-1;return}
+  if(o.hit===1&&dn(o.e)){o.res='CTC';o.R=0;return}
+  if(o.hit===2&&dn(o.T[0])){o.res='T1 trail';o.R=+((o.T[0]-o.e)*o.side/o.r).toFixed(2);return}
+  o.R=+((p-o.e)*o.side/o.r).toFixed(2)}
+/* strategy ka apna hisaab (app band tha tab ka) bhi le lo */
+function stSync(o,hit,sl){if(o.res!=='OPEN')return;if(hit>o.hit)o.hit=Math.min(3,hit);if(o.hit>=3){o.res='T3';o.R=+((o.T[2]-o.e)*o.side/o.r).toFixed(2)}else if(sl&&o.hit===0){o.res='SL';o.R=-1}}
+function stCollect(){if(APP!=='nse')return;stLoad();const today=ST.d,tod=istNow()%86400,mkt=tgMkt(),late=tod>54000; /* 3 baje ke baad naye trade nahi */
+  try{Object.values(VBS.res||{}).forEach(o=>{if(o.day!==today||!o.sigT)return;const t=o.ev.find(e=>e.k==='BUY'||e.k==='SELL');if(!t)return;const up=o.dir>0;
+    const x=stAdd('vb',o.sym,o.dir,up?o.h:o.l,up?o.l:o.h,up?o.R:o.S,o.sigT);if(x)stSync(x,o.hit||0,o.ev.some(e=>/^SL/.test(e.k))&&!(o.hit>0))})}catch(e){}
+  try{Object.values(TGS.res||{}).forEach(o=>{if(o.day!==today||!o.sigT||!(o.st>=2))return;const t=o.ev.find(e=>e.k==='BUY'||e.k==='SELL');if(!t)return;const d=Math.abs(o.t-o.e);
+    const x=stAdd('tg',o.sym,o.dir,o.e,o.s,[1,2,3].map(m=>o.e+o.dir*d*m),o.sigT);if(x)stSync(x,o.ev.some(e=>/TARGET/.test(e.k))?1:0,o.ev.some(e=>e.k==='SL HIT'))})}catch(e){}
+  if(!mkt||late)return;
+  const tight=(e,sl,side)=>Math.abs(e-sl)/e<.002?e*(1-side*.004):sl;
+  try{if(+S.pd.on)pdCalc().filter(x=>x.sig).forEach(x=>{const e=x.q.p;stAdd('pd',x.s,x.side,e,tight(e,x.side>0?x.ph:x.pl,x.side))})}catch(e){}
+  try{if(+S.bm.on){const th=+S.bm.rv||2;bmCalc().filter(x=>x.rv>=th&&x.dir&&(!N5.set.has(x.s)||tgIsTop(x.s))).forEach(x=>{const q=PX[x.s];if(!q||!q.p)return;stAdd('bm',x.s,x.dir,q.p,tight(q.p,q.a||q.p*(1-x.dir*.004),x.dir))})}}catch(e){}
+  try{if(tod<34200)kpCalc().filter(x=>x.dir).forEach(x=>{const q=PX[x.s];if(!q||!q.p)return;stAdd('kp',x.s,x.dir,q.p,q.p*(1-x.dir*.01))})}catch(e){}}
+function stTick(){if(APP!=='nse')return;stLoad();stCollect();const tod=istNow()%86400;
+  Object.values(ST.tr).forEach(o=>{const q=PX[o.s];if(q&&q.p)stEval(o,+q.p);if(tod>=55500&&o.res==='OPEN'){o.res='EOD';o.R=+((o.p-o.e)*o.side/o.r).toFixed(2)}});stSave();
+  if(tod>=54900&&!ST.rep&&tgMkt()){const b=stSum().filter(x=>x.n>=1)[0];if(b){ST.rep=1;stSave();try{toast({title:'🏆 Aaj ka Strategy Report: sabse acha '+STN[b.k]+' ('+(b.R>=0?'+':'')+b.R.toFixed(1)+'R, '+b.n+' trade, jeet '+b.win+'%)',link:'#',src:'Strategy Report',t:Date.now(),hi:true})}catch(e){}}}
+  if(tod>=55800)stHist();}
+function stSum(tr){tr=tr||ST.tr;const g={};Object.keys(STN).forEach(k=>g[k]={k,n:0,t1:0,t2:0,t3:0,sl:0,ctc:0,op:0,R:0,rr:0});
+  Object.values(tr).forEach(o=>{const x=g[o.k];if(!x)return;x.n++;if(o.hit>=1)x.t1++;if(o.hit>=2)x.t2++;if(o.hit>=3)x.t3++;if(o.res==='SL')x.sl++;if(o.res==='CTC')x.ctc++;if(o.res==='OPEN')x.op++;x.R+=o.R||0});
+  return Object.values(g).map(x=>({...x,R:+x.R.toFixed(2),win:x.t1+x.sl?Math.round(x.t1/(x.t1+x.sl)*100):0})).sort((a,b)=>(b.n>0)-(a.n>0)||b.R-a.R||b.win-a.win)}
+function stHist(){const h=get('st_hist',{});if(h[ST.d])return;h[ST.d]=stSum().map(x=>({k:x.k,n:x.n,t1:x.t1,t2:x.t2,t3:x.t3,sl:x.sl,ctc:x.ctc,R:x.R}));const ks=Object.keys(h).sort().slice(-30),o={};ks.forEach(k=>o[k]=h[k]);put('st_hist',o)}
+function stPanel(){const el=$('sSt');if(!el||APP!=='nse')return;stLoad();const L=stSum(),h=get('st_hist',{}),days=Object.keys(h).sort();
+  const tbl=(rows,live)=>`<div class="sttw"><table class="sttb"><tr><th>Strategy</th><th>Trade</th><th>T1</th><th>T2</th><th>T3</th><th>SL</th><th>CTC</th>${live?'<th>Chalu</th>':''}<th>Jeet%</th><th>Net R</th></tr>`
+    +rows.map((x,i)=>`<tr class="${i===0&&x.n?'best':''}"><td>${i===0&&x.n?'🏆 ':''}${STN[x.k]}</td><td>${x.n}</td><td>${x.t1}</td><td>${x.t2}</td><td>${x.t3}</td><td class="dn">${x.sl}</td><td>${x.ctc}</td>${live?`<td>${x.op}</td>`:''}<td>${x.n?x.win+'%':'–'}</td><td class="${x.R>0?'up':x.R<0?'dn':''}"><b>${x.n?(x.R>0?'+':'')+x.R.toFixed(1):'–'}</b></td></tr>`).join('')+'</table></div>';
+  let hs='';if(days.length){const g={};Object.keys(STN).forEach(k=>g[k]={k,n:0,t1:0,t2:0,t3:0,sl:0,ctc:0,R:0});days.forEach(d=>(h[d]||[]).forEach(x=>{const a=g[x.k];if(!a)return;['n','t1','t2','t3','sl','ctc','R'].forEach(f=>a[f]+=+x[f]||0)}));
+    const H=Object.values(g).map(x=>({...x,R:+x.R.toFixed(2),win:x.t1+x.sl?Math.round(x.t1/(x.t1+x.sl)*100):0})).sort((a,b)=>(b.n>0)-(a.n>0)||b.R-a.R||b.win-a.win);
+    hs=`<h4 class="pdh">Pichhle ${days.length} din milakar (${days[0].slice(8)}-${days[0].slice(5,7)} se)</h4>`+tbl(H,false)}
+  const tr=Object.values(ST.tr).sort((a,b)=>b.at-a.at),nm=s=>s.split(':')[1],rc={OPEN:'',SL:'dn',CTC:'',T3:'up','T1 trail':'up',EOD:''};
+  el.innerHTML=`<h4 class="pdh">Aaj (${ST.d?new Date(ST.d*86400000).toISOString().slice(5,10).split('-').reverse().join('-'):''}) · ${tr.length} trade</h4>`+tbl(L,true)
+    +(tr.length?`<details class="fyh"><summary>Saare trade dekho (${tr.length})</summary>`+Object.keys(STN).map(k=>{const a=tr.filter(o=>o.k===k);return a.length?`<div class="pdh">${STN[k]}</div>`+a.map(o=>`<div class="dlr ${o.side>0?'b':'s'}" data-bmo="${esc(o.s)}"><b>${esc(nm(o.s))}</b><span class="${rc[o.res]||''}">${o.side>0?'BUY':'SELL'} · ${o.res==='OPEN'?'chalu':o.res}${o.hit&&o.res!=='T3'?' (T'+o.hit+' hua)':''} · ${(o.R>0?'+':'')+(+o.R).toFixed(1)}R</span><small>Entry ${pf(o.e)} · SL ${pf(o.sl)} · T1 ${pf(o.T[0])} · T2 ${pf(o.T[1])} · T3 ${pf(o.T[2])} · LTP ${pf(o.p)}</small></div>`).join(''):''}).join('')+'</details>':'<p class="hint">Aaj abhi koi trade nahi bana. App khula rehne par signal aate hi yahan judte jaayenge.</p>')
+    +hs+`<p class="hint">Har signal = 1 trade. Risk (Entry se SL) = 1R. T1/T2/T3 = 1R/2R/3R (Vande Bharat ke apne R1–R3; TGL ka target T1). T1 ke baad SL entry par (CTC = 0R), T2 ke baad SL T1 par, T3 = +3R, SL = −1R. 3:15 baje ke baad bache trade jahan band hue wahan gine jaate hain. Jeet% = T1 tak pahunche ÷ (T1 tak pahunche + SL). PDH/PDL, Big Money aur Kal ka Position mein entry = signal ke waqt ka bhav; SL = PDH/PDL, VWAP aur 1% (in strategies ka apna SL nahi hota). Jitne zyada din ka data, utna bharosemand result — kam se kam 2–3 hafte dekhkar hi faisla kijiye. Ye sirf app khula rehne par ginta hai.</p>`;
+  const em=document.querySelector('details[data-f="st"] em'),b=L[0];if(em)em.textContent=b&&b.n?'🏆 '+STN[b.k].split(' ').slice(1).join(' '):''}
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.f==='st'&&t.open)try{stPanel()}catch(x){}},true);
+window._stT=()=>({stAdd,stEval,stSum,stPanel,stTick});
+if(APP==='nse'){setInterval(()=>{try{stTick()}catch(e){console.warn('st',e)}},5000);setInterval(()=>{try{const d=document.querySelector('details[data-f="st"]');if(d&&d.open)stPanel()}catch(e){}},10000);setTimeout(()=>{try{stTick();stPanel()}catch(e){}},15000)}
+
 /* Mobile: zoom buttons */
 /* Phone: price scale (right side) par 2 ungli se pinch ya 1 ungli upar-neeche = chart lamba/chhota; double-tap = wapas auto */
 function axTouch(r){const el=r.bd;if(!el||el._axT)return;el._axT=1;let st=null,lastTap=0;
@@ -2265,7 +2319,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
 {const mk=()=>{if($('mNav'))return;const n=document.createElement('nav');n.id='mNav';
-  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['pd','🎯','PDH/PDL'],['kp','📦','Kal Position'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bi','bm','pd','kp','dl','fy'].includes(x[0]));
+  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['st','🏆','Report'],['pd','🎯','PDH/PDL'],['kp','📦','Kal Position'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?x[0]!=='cgl':!['vbs','tgs','bi','bm','st','pd','kp','dl','fy'].includes(x[0]));
   n.innerHTML=it.map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
   n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;let el=k==='tv'?$('tv'):document.querySelector(`details[data-f="${k}"]`);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
     const y=el.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})}};
