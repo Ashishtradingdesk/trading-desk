@@ -63,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.4.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -539,7 +539,7 @@ function fyDayN(){const o=get('fy_day',{});return o.d===fyDayK()?+o.n||0:0}
 function fyDayAdd(){const d=fyDayK(),o=get('fy_day',{});put('fy_day',{d,n:(o.d===d?+o.n||0:0)+1,out:o.d===d?o.out:0})}
 function fyDayOut(){const o=get('fy_day',{});return o.d===fyDayK()&&!!o.out}
 /* background (scanner / watchlist) ko din bhar baraabar baanto; chart ke liye aakhir tak 400 bachao */
-function fyBudget(){if(fyDayOut())return false;const n=fyDayN(),t=(Date.now()/1000+19800)%86400,f=Math.max(0,Math.min(1,(t-32400)/(56100-32400)));return n<Math.min(FY.DAY-400,500+(FY.DAY-900)*f)}
+function fyBudget(){if(fyDayOut()||fyMin()>=8)return false; /* background: max 8 request/minute (din bhar ~3,000) */const n=fyDayN(),t=(Date.now()/1000+19800)%86400,f=Math.max(0,Math.min(1,(t-32400)/(56100-32400)));return n<Math.min(FY.DAY-400,500+(FY.DAY-900)*f)}
 /* ════════ Fyers Data WebSocket — live rate bina request ke (Standard: 100 symbol tak) ════════ */
 var WS={s:null,on:0,cap:90,subs:new Map(),rev:{},err:'',last:0,t:0,loading:0,rq:0};window.WS=WS;
 function wsLoad(){return new Promise(res=>{if(window.FyDataSocket)return res(1);if(WS.loading)return res(0);WS.loading=1;const sc=document.createElement('script');sc.src=(APP==='nse'?'../':'')+'fyds.js?v=2';sc.onload=()=>{WS.loading=0;res(1)};sc.onerror=()=>{WS.loading=0;WS.err='socket file load nahi hui';res(0)};document.head.appendChild(sc)})}
