@@ -62,7 +62,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.0.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.0.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1744,8 +1744,8 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
     T.ign.forEach(i=>{if(run0==null)run0=[i,i];else if(i===run0[1]+1)run0[1]=i;else{flush(...run0);run0=[i,i]}});if(run0)flush(...run0);
     T.sigs.forEach(s=>{const b=B[s.i],x=X(s.i);if(x==null||x<-sp||x>R)return;const a=y(Math.max(b.open,b.close)),c=y(Math.min(b.open,b.close)),hh=y(b.high),ll=y(b.low);if(a==null||c==null)return;const w=Math.max(2,sp*.7);
       o+=`<line x1="${x}" y1="${hh}" x2="${x}" y2="${ll}" stroke="#ffd600" stroke-width="1.5"/><rect x="${x-w/2}" y="${a}" width="${w}" height="${Math.max(1,c-a)}" fill="#ffd600" stroke="#b38f00"/>`});
-    T.lines.forEach(L=>{const xa=X(L.i0),xb=X(Math.min(L.i1,n+3));if(xa==null||xb==null||xb<0||xa>R)return;
-      [[L.e,'#2962ff','',2,'Entry'],[L.s,'#e53935','6 4',2,'SL'],[L.t,'#16c784','2 3',2,'Target']].forEach(([v,c,da,w,nm])=>{const yy=y(v);if(yy==null)return;
+    T.lines.slice(-1).forEach(L=>{const xa=X(L.i0),xb=X(Math.min(L.i1,n+3));if(xa==null||xb==null||xb<0||xa>R)return;
+      [[L.e,'#2962ff','',2,'Entry'],[L.s,'#e53935','6 4',2,'SL']].forEach(([v,c,da,w,nm])=>{const yy=y(v);if(yy==null)return;
         o+=`<line x1="${xa}" y1="${yy}" x2="${xb}" y2="${yy}" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`;if(+P.lt){const t=nm+' '+pf(v),tw=mT(t,fs,700)+8,tx=lbX(r,xb+4,yy,tw,fs+5,R);o+=`<rect class="nb" x="${tx}" y="${yy-(fs+5)/2}" width="${tw}" height="${fs+5}" rx="2" fill="${thBg()}" fill-opacity=".85"/><text class="nb" x="${tx+4}" y="${yy+fs*.36}" fill="${c}" font-size="${fs}" font-weight="700">${esc(t)}</text>`}})});
     const bg=thBg(),lineTx=(xc,yy,t,c,up,minW)=>{const w=Math.max(minW||0,mT(t,fs,700)+34),h=fs+6,ty0=up?yy+14:yy-14-h,ty=lbPlace(r,xc,w,h,ty0,up),ym=ty+h/2,tw=mT(t,fs,700)+10;
       return `<line x1="${xc-w/2}" y1="${ym}" x2="${xc+w/2}" y2="${ym}" stroke="${c}" stroke-width="1.6"/><line x1="${xc-w/2}" y1="${ym-4}" x2="${xc-w/2}" y2="${ym+4}" stroke="${c}" stroke-width="1.6"/><line x1="${xc+w/2}" y1="${ym-4}" x2="${xc+w/2}" y2="${ym+4}" stroke="${c}" stroke-width="1.6"/>`
@@ -1757,8 +1757,8 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
         L.push({x1,x2,y1:yt-1,y2:yt+h+1});const ym=yt+h/2,tip=left?x-gap:x+gap,tail=left?tip-al:tip+al,bx=left?x1:x2-tw,ah=left?-6:6;
         const arr=(col,wd)=>`<line x1="${tail}" y1="${ym}" x2="${tip+ah*.6}" y2="${yy}" stroke="${col}" stroke-width="${wd}" stroke-linecap="round"/><polygon points="${tip},${yy} ${tip+ah},${yy-4} ${tip+ah},${yy+4}" fill="${col}" stroke="${col}" stroke-width="${wd-2}"/>`;
         return arr('#fff',4.5)+arr('#000',2)+`<rect class="nb" x="${bx}" y="${yt}" width="${tw}" height="${h}" rx="3" fill="${c==='#000'?'#fff':c}" stroke="#000" stroke-width="1"/><text class="nb" x="${bx+tw/2}" y="${ym+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
-    T.ev.forEach(ev=>{if(ev.k==='CANCEL'&&!+P.cxl)return;const x=X(ev.i);if(x==null||x<0||x>R)return;const b=B[ev.i],yy=y(ev.up?b.low:b.high);if(yy==null)return;
-      const m={CANCEL:['CANCEL','#787b86'],BUY:['BUY\n'+pf(ev.p),'#16a34a'],SELL:['SELL\n'+pf(ev.p),'#dc2626'],'SL HIT':['SL HIT','#7f1d1d'],'TARGET ✔':['TARGET ✔','#0d9488']}[ev.k];o+=lab(x,yy,ev.up,m[0],m[1],'#fff')});
+    {const lL=T.lines[T.lines.length-1],i0L=lL?lL.i0:1e9;T.ev.filter(ev=>ev.i>=i0L).forEach(ev=>{if(ev.k==='CANCEL'||/^TARGET/.test(ev.k))return;const x=X(ev.i);if(x==null||x<0||x>R)return;const b=B[ev.i],yy=y(ev.up?b.low:b.high);if(yy==null)return;
+      const m={CANCEL:['CANCEL','#787b86'],BUY:['BUY\n'+pf(ev.p),'#16a34a'],SELL:['SELL\n'+pf(ev.p),'#dc2626'],'SL HIT':['SL HIT','#7f1d1d'],'TARGET ✔':['TARGET ✔','#0d9488']}[ev.k];o+=lab(x,yy,ev.up,m[0],m[1],'#fff')});}
     const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),hx=x2-7*Math.cos(a),hy=y2-7*Math.sin(a),px=4*Math.sin(a),py=-4*Math.cos(a),ln=(c,w)=>`<line x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
         return ln('#fff',4)+ln('#000',1.8)+`<polygon points="${x2},${y2} ${hx+px},${hy+py} ${hx-px},${hy-py}" fill="#000" stroke="#fff" stroke-width="1"/>`};
       const box=(x,yt,t,fill)=>{const tw=mT(t,fs,800)+14,h=fs+7;return{tw,h,svg:`<rect class="nb" x="${x}" y="${yt}" width="${tw}" height="${h}" rx="3" fill="${fill}" stroke="#000" stroke-width="1"/><text class="nb" x="${x+tw/2}" y="${yt+h/2+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`}};
@@ -1921,20 +1921,18 @@ function vbSVG(r,R,H){if(!vbOn()||S.hid.vb||!r.raw||!r.raw.length){if(r.vbD)r.vb
   /* pehli candle neeli */
   if(+P.blue){let d=-1;B.forEach((b,i)=>{const dd=Math.floor(b.time/86400);if(dd===d)return;d=dd;if(b.time<cut)return;const x=X(i);if(x==null||x<-sp||x>R)return;const a=y(Math.max(b.open,b.close)),c=y(Math.min(b.open,b.close)),hh=y(b.high),ll=y(b.low);if(a==null)return;const w=Math.max(2,sp*.7);
     o+=`<line x1="${x}" y1="${hh}" x2="${x}" y2="${ll}" stroke="#1e40ff" stroke-width="1.5"/><rect x="${x-w/2}" y="${a}" width="${w}" height="${Math.max(1,c-a)}" fill="#2445ff"/>`})}
-  (r.vb||[]).filter(s=>B[s.i].time>=cut).forEach(s=>{const x0=X(s.i),x1=(X(Math.min(n-1,s.end+1))??x0)+sp;if(x0==null||x1<0||x0>R)return;const up=s.dir>0,b=B[s.i];
+  (r.vb||[]).filter(s=>B[s.i].time>=cut).slice(-1).forEach(s=>{const x0=X(s.i),x1=(X(Math.min(n-1,s.end+1))??x0)+sp;if(x0==null||x1<0||x0>R)return;const up=s.dir>0,b=B[s.i];
     /* setup candle ka dabba */
     const yh=y(b.high),yl=y(b.low);if(yh!=null&&yl!=null)o+=`<rect x="${x0-sp*.6}" y="${yh-3}" width="${sp*1.2}" height="${yl-yh+6}" fill="none" stroke="#ffd600" stroke-width="2"/>`;
     const ln=(v,c,da,t,w)=>{const yy=y(v);if(yy==null)return'';const tt=t+' '+pf(v),tw=mT(tt,fs,700)+8,tx=lbX(r,x1+3,yy,tw,fs+5,R);return`<line x1="${x0}" y1="${yy}" x2="${x1}" y2="${yy}" stroke="${c}" stroke-width="${w||1.5}"${da?` stroke-dasharray="${da}"`:''}/>${tx>x1+3?`<line x1="${x1}" y1="${yy}" x2="${tx}" y2="${yy}" stroke="${c}" stroke-width="1" stroke-dasharray="1 3"/>`:''}<rect class="nb" x="${tx}" y="${yy-(fs+5)/2}" width="${tw}" height="${fs+5}" rx="2" fill="${thBg()}" fill-opacity=".85"/><text class="nb" x="${tx+4}" y="${yy+fs*.36}" fill="${c}" font-size="${fs}" font-weight="700">${esc(tt)}</text>`};
-    o+=ln(up?s.h:s.l,'#2962ff','',up?'BUY >':'SELL <',2)+ln(up?s.l:s.h,'#e53935','6 4','SL',2)+ln(s.mid,'#9e9e9e','2 3','MID',1);
-    (up?s.R:s.S).forEach((v,k)=>o+=ln(v,'#16c784','3 3',(up?'R':'S')+(k+1),1.5));
-    if(+P.both)(up?s.S:s.R).forEach((v,k)=>o+=ln(v,'rgba(160,160,160,.6)','2 4',(up?'S':'R')+(k+1),1));
+    o+=ln(up?s.h:s.l,'#2962ff','',up?'BUY >':'SELL <',2)+ln(up?s.l:s.h,'#e53935','6 4','SL',2);
     /* label */
     const lab=(i,t,bg,below)=>{const x=X(i),bb=B[i],ye=y(below?bb.low:bb.high);if(x==null||ye==null)return'';const w=mT(t,fs,800)+14,h=fs+7,ty0=below?ye+16:ye-16-h,ty=lbPlace(r,x,w,h,ty0,below);
       return(ty!==ty0?`<line x1="${x}" y1="${ye}" x2="${x}" y2="${below?ty-5:ty+h+5}" stroke="${bg}" stroke-width="1.2"/>`:'')+`<polygon class="nb" points="${x},${below?ty-5:ty+h+5} ${x-5},${below?ty:ty+h} ${x+5},${below?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/><text class="nb" x="${x}" y="${ty+h/2+fs*.36}" fill="#fff" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
     o+=lab(s.i,'🚄 VB '+(up?'BUY':'SELL')+' · QTY '+s.qty,'#b45309',!up);
     {const xb=X(s.i),yb=y(up?b.low:b.high);if(xb!=null&&yb!=null){const t='Pichhli Vol '+fv(s.pv)+'  |  Entry Vol '+fv(s.v),w=mT(t,fs,800)+16,h=fs+8,x1=Math.max(2,Math.min(R-w-2,xb-w/2)),ty=lbPlace(r,x1+w/2,w,h,up?yb+44:yb-44-h,up);
       o+=`<line x1="${xb}" y1="${up?ty:ty+h}" x2="${xb}" y2="${up?yb+3:yb-3}" stroke="#fff" stroke-width="3.5"/><line x1="${xb}" y1="${up?ty:ty+h}" x2="${xb}" y2="${up?yb+3:yb-3}" stroke="#000" stroke-width="1.5"/><rect class="nb" x="${x1}" y="${ty}" width="${w}" height="${h}" rx="3" fill="#fff" fill-opacity=".8" stroke="#000"/><text class="nb" x="${x1+w/2}" y="${ty+h/2+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`}}
-    s.ev.forEach(e=>{const m=e.k==='BUY'?['BUY '+pf(e.p),'#16a34a',1]:e.k==='SELL'?['SELL '+pf(e.p),'#dc2626',0]:/^T/.test(e.k)?[e.k,'#0d9488',!up]:e.k==='CANCEL'?['CANCEL','#787b86',up]:[e.k,'#7f1d1d',up];o+=lab(e.i,m[0],m[1],m[2])})});
+    s.ev.filter(e=>e.k==='BUY'||e.k==='SELL'||e.k==='SL HIT'||e.k==='SL').forEach(e=>{const m=e.k==='BUY'?['BUY '+pf(e.p),'#16a34a',1]:e.k==='SELL'?['SELL '+pf(e.p),'#dc2626',0]:/^T/.test(e.k)?[e.k,'#0d9488',!up]:e.k==='CANCEL'?['CANCEL','#787b86',up]:[e.k,'#7f1d1d',up];o+=lab(e.i,m[0],m[1],m[2])})});
   const last=(r.vb||[]).filter(s=>Math.floor(B[s.i].time/86400)===Math.floor(B[n-1].time/86400)).pop();vbBox(r,ok,last||null);return o}
 /* AmiBroker jaisa QTY/SL/R/S box — pakad kar hilao, click = chhota/bada */
 function vbBox(r,ok,s){const P=S.vb,mob=matchMedia('(max-width:700px)').matches,TC=mob?'tcM':'tc',TP=mob?'tpM':'tp';if(mob&&P.tcM==null)P.tcM=1;let d=r.vbD;
