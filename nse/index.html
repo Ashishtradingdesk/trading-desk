@@ -61,7 +61,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.9.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.9.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1909,7 +1909,7 @@ function vbBox(r,ok,s){const P=S.vb,mob=matchMedia('(max-width:700px)').matches,
   const st=!s?'Setup ka wait':s.st===1?(s.dir>0?'BUY above '+pf(s.h):'SELL below '+pf(s.l)):s.st===2?(s.dir>0?'IN BUY':'IN SELL')+(s.hit?' · T'+s.hit+' ✔':''):(s.ev.length?s.ev[s.ev.length-1].k:'Closed');
   let h=`<div class="tgh"><b>⠿ 🚄 VANDE BHARAT</b><span>${+P[TC]?(s?esc(st):'▸'):'▾'}</span></div>`;
   if(!+P[TC]){if(!ok)h+='<table><tr><td colspan="2" style="color:#ffd600">5 Min timeframe lagao</td></tr></table>';
-    else if(s){const f=v=>pf(Math.round(v*20)/20);h+=`<table><tr><td>QTY : ${s.qty}</td><td>SL : ${f(s.rng)}</td></tr>`+[0,1,2].map(k=>`<tr><td style="color:#7cb3ff">R${k+1} : ${f(s.R[k])}</td><td style="color:#7CFC00">S${k+1} : ${f(s.S[k])}</td></tr>`).join('')
+    else if(s){const f=v=>pf(Math.round(v*20)/20);h+=`<table><tr><td style="color:#7cb3ff">${s.dir>0?'BUY >':'SELL <'} ${f(s.dir>0?s.h:s.l)}</td><td style="color:#ff6b6b">SL ${f(s.dir>0?s.l:s.h)}</td></tr><tr><td>QTY : ${s.qty}</td><td>SL : ${f(s.rng)} pts</td></tr>`+[0,1,2].map(k=>`<tr><td style="color:#7cb3ff">R${k+1} : ${f(s.R[k])}</td><td style="color:#7CFC00">S${k+1} : ${f(s.S[k])}</td></tr>`).join('')
       +`<tr><td colspan="2" style="color:#ccc">MID : ${f(s.mid)}</td></tr><tr><td>Pichhli Vol : ${fv(s.pv)}</td><td>Entry Vol : ${fv(s.v)}</td></tr><tr><td colspan="2" style="color:#ff9800">${esc(st)}</td></tr><tr><td colspan="2" style="color:#aaa;font-weight:600">Setup ${new Date((r.raw[s.i].time-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false})} · Risk ₹${P.risk}</td></tr></table>`}
     else h+=`<table><tr><td colspan="2" style="color:#ff9800">${esc(st)}</td></tr></table>`}
   if(d._h!==h){d._h=h;d.innerHTML=h}d.style.display='';d.style.fontSize=(mob?10.5:12)+'px';const tp=P[TP];
