@@ -63,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.1.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -2097,7 +2097,7 @@ function pdPanel(){const el=$('sPd');if(!el||APP!=='nse')return;const P=S.pd,L=+
   const em=document.querySelector('details[data-f="pd"] em');if(em)em.textContent=+P.on&&sig.length?sig.length+' signal':''}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pdk]');if(b){const k=b.dataset.pdk;S.pd[k]=+S.pd[k]?0:1;saveS();pdPanel()}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.pdrv!=null){S.pd.rv=+t.value;saveS();pdPanel()}else if(t.dataset.pdmd!=null){S.pd.md=t.value;saveS();pdPanel()}});
-if(APP==='nse'){setTimeout(pdLoad,6000);setInterval(pdLoad,900000);setInterval(()=>{try{pdPanel()}catch(e){}},15000)}
+window.pdLoad=pdLoad;window.pdCalc=pdCalc;if(APP==='nse'){setTimeout(pdLoad,6000);setInterval(pdLoad,900000);setInterval(()=>{if(!PD.d||!Object.keys(PD.m).length)pdLoad()},90000);setInterval(()=>{try{pdPanel()}catch(e){}},15000)}
 
 /* Mobile: zoom buttons */
 /* Phone: price scale (right side) par 2 ungli se pinch ya 1 ungli upar-neeche = chart lamba/chhota; double-tap = wapas auto */
