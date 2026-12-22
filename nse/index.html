@@ -61,7 +61,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.9.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v10.9.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1741,7 +1741,8 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
           const vs=rn.map(i=>tgIsIdx(cur)?TGV.m.get(B[i].time):B[i].volume),mn=Math.min(...vs.filter(v=>v!=null)),f0=bd.find(Boolean);if(!f0)return;
           const mob=matchMedia('(max-width:700px)').matches,fz=mob?10.5:12,lh=fz+6,tw=Math.max(('Pehli '+rn.length+' candle · Volume').length*(fz-1)*.6+16,Math.max(...vs.map((v,q)=>('C'+(c0+q)+'  '+(v!=null?fv(v):'–')).length))*fz*.62+22),th=lh*(rn.length+1)+6;
           const xa=xs[0],xb=xs[xs.length-1],cx=Math.max(tw/2+2,Math.min(R-tw/2-2,(xa+xb)/2)),top=Math.min(...bd.filter(Boolean).map(b=>b.yc))-12-th;let yt,below=false;
-          if(top>=4){yt=lbPlace(r,cx,tw,th,top,false);if(yt<2){r._lb.pop();below=true}}else below=true;
+          const TOPMIN=62; /* upar Live O-H-L-C line aur Indicators ki jagah chhodo */
+          if(top>=TOPMIN){yt=lbPlace(r,cx,tw,th,top,false);if(yt<TOPMIN){r._lb.pop();below=true}}else below=true;
           if(below){const lo=Math.max(...rn.map(i=>y(B[i].low)).filter(v=>v!=null));yt=lbPlace(r,cx,tw,th,Math.min(H-th-30,lo+14),true)}
           const x1=cx-tw/2;
           o+=`<rect class="nb" x="${x1}" y="${yt}" width="${tw}" height="${th}" rx="4" fill="#fff" stroke="#000" stroke-width="1.2"/>`
