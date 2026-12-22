@@ -64,7 +64,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.6</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.7</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -77,7 +77,9 @@ header h1 b{color:var(--acc)}
 #tv.l1{grid-template-columns:minmax(0,1fr)}
 #tv.l2{grid-template-columns:repeat(2,minmax(0,1fr))}
 #tv.l4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:780px}
-@media(max-width:700px){#tv{height:auto}#tv.l1,#tv.l2,#tv.l4{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}.cell{height:420px}}
+#tv.l3{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));height:780px}#tv.l3>.cell:first-child{grid-row:1 / span 2}
+.qlay{display:inline-flex;gap:2px;align-items:center;border:1px solid var(--bd,#2b2f36);border-radius:8px;padding:2px}.qlay span{font-size:12px;opacity:.7;padding:0 4px}.qlay button{min-width:34px;height:32px;padding:0 6px;font-weight:800;border:0;background:transparent}.qlay button.on{background:#f97316;color:#fff;border-radius:6px}
+@media(max-width:700px){#tv{height:auto}#tv.l1,#tv.l2,#tv.l3,#tv.l4{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}#tv.l3>.cell:first-child{grid-row:auto}.cell{height:420px}}
 .cell{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0;display:flex;flex-direction:column;background:#0b0d10}
 .cell .hd{display:flex;gap:8px;align-items:center;padding:4px 8px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line)}
 .cell .hd b{color:var(--ink)}
@@ -296,6 +298,7 @@ body.noscroll{overflow:hidden}
       <input id="sym" placeholder="Symbol, jaise BSE:SENSEX ya BINANCE:BTCUSDT" aria-label="Symbol">
       <button class="pri" id="load">Chart load karo</button>
       <button id="qRef" title="Chart ka data dobara load karo (settings waise hi rahengi)">⟳ Refresh</button>
+      <span class="qlay" id="qLay" title="Ek hi stock, alag-alag timeframe par 1 se 4 chart"><span>Chart</span><button data-ql="1">1</button><button data-ql="2">2</button><button data-ql="3">3</button><button data-ql="4">4</button></span>
       <button id="qSave" title="Current layout save karo">💾 Layout save</button>
       <a id="full" target="_blank" rel="noopener"><button type="button">TradingView mein kholo ↗</button></a>
     </div>
@@ -826,7 +829,7 @@ function fsum(){if(typeof legRender==='function')setTimeout(legRender);
   $('fSes').textContent=SES.filter(x=>S.ses[x[0]]).map(x=>({syd:'Sydney',asia:'Asia',ldn:'London',ny:'NY'})[x[0]]).join(', ')||'off';
 }
 function panel(){fsum();sesPanel();indPanel();ccPanel();legRender();
-  $('sLay').innerHTML=[1,2,4].map(n=>`<button data-v="${n}" class="${S.lay===n?'on':''}">${n} Chart</button>`).join('');
+  $('sLay').innerHTML=[1,2,3,4].map(n=>`<button data-v="${n}" class="${S.lay===n?'on':''}">${n} Chart</button>`).join('');
   $('sHa').innerHTML=CT.map(([v,t])=>`<button data-v="${v}" class="${S.ct===v?'on':''}">${t}</button>`).join('');
   $('sVol').innerHTML=[['1','On'],['0','Off']].map(([v,t])=>`<button data-v="${v}" class="${String(+S.vol)===v?'on':''}">${t}</button>`).join('');
   $('sVu').innerHTML=[['cont','Contracts (TradingView jaisa)'],['btc','BTC']].map(([v,t])=>`<button data-v="${v}" class="${(S.vu||'cont')===v?'on':''}">${t}</button>`).join('');
@@ -839,6 +842,7 @@ function panel(){fsum();sesPanel();indPanel();ccPanel();legRender();
   $('sTf').innerHTML=TFS.map(t=>`<button data-v="${t[0]}" class="${S.tfs[0]===t[0]?'on':''}">${t[1]}</button>`).join('');
   $('sLv').innerHTML=LV.map(([k,n,c])=>`<label><input type="checkbox" data-k="${k}"${S.lv.includes(k)?' checked':''}><i style="background:${c}"></i>${k} · ${n}<span class="v">${pf(LVL[k])}</span></label>`).join('');
 }
+$('qLay').onclick=e=>{const b=e.target.closest('[data-ql]');if(!b)return;const n=+b.dataset.ql;if(n===S.lay)return;S.lay=n;const df=['5','15','60','D'];for(let i=0;i<4;i++)if(!S.tfs[i])S.tfs[i]=df[i];saveS();chart()};
 $('sLay').onclick=e=>{const b=e.target.closest('button');if(b){S.lay=+b.dataset.v;saveS();chart()}};
 $('sHa').onclick=e=>{const b=e.target.closest('button');if(b){S.ct=b.dataset.v;S.ha=S.ct==='ha'?1:0;saveS();chart()}};
 $('sVol').onclick=e=>{const b=e.target.closest('button');if(b){S.vol=+b.dataset.v;saveS();chart()}};
@@ -2639,7 +2643,7 @@ function chart(){
     if(!chart._s){chart._s=1;const sc=document.createElement('script');sc.src='https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';sc.onload=()=>{chart._w=0;chart()};document.head.appendChild(sc);return}}
   chart._w=0;const own=(isCrypto(cur)||isYF(cur))&&window.LightweightCharts&&S.eng!=='tv';
   $('sEng').innerHTML=[['own','Apna (Levels + OB)'],['tv','TradingView (Drawing tools)']].map(([v,t])=>`<button data-v="${v}" class="${(S.eng||'own')===v?'on':''}">${t}</button>`).join('');
-  $('tv').className='l'+S.lay+(S.th==='light'?' light':'');
+  $('tv').className='l'+S.lay+(S.th==='light'?' light':'');document.querySelectorAll('#qLay [data-ql]').forEach(b=>b.classList.toggle('on',+b.dataset.ql===S.lay));
   $('tv').innerHTML=Array.from({length:S.lay},(_,i)=>`<div class="cell"><div class="hd"><b>${esc(cur)}</b><span class="cd"></span><span class="hcc"><select class="hct" aria-label="Candle type">${CT.map(([v,t])=>`<option value="${v}"${S.ct===v?" selected":""}>${t}</option>`).join("")}</select><input type="color" class="hcu" value="${S.cc.up}" title="Badhti candle ka rang"><input type="color" class="hcd" value="${S.cc.dn}" title="Girti candle ka rang"></span><span class="hses"></span><select data-i="${i}" aria-label="Timeframe chart ${i+1}">${TFS.map(t=>`<option value="${t[0]}"${S.tfs[i]===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select><button data-sto title="Chart Settings (rang, font, time, watermark…)">⚙</button><button data-rf="${i}" title="Is chart ko refresh karo">⟳</button><button data-m="${i}" title="Maximise / Minimise (Esc) — header par double-click bhi">⤢ Max</button></div><div class="bd"><div class="zmb"><button data-zm="1" aria-label="Zoom in">＋</button><button data-zm="-1" aria-label="Zoom out">－</button><button data-zm="0" aria-label="Poora chart">⤢</button></div><div class="msg"></div></div></div>`).join('');
   [...$('tv').querySelectorAll('.cell')].forEach((c,i)=>{const bd=c.querySelector('.bd'),rec={msg:c.querySelector('.msg'),cd:c.querySelector('.cd')};cells.push(rec);
     if(own)lw(bd,S.tfs[i],rec,id);else iframe(bd,S.tfs[i])});
