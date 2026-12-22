@@ -63,7 +63,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.3.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -904,11 +904,16 @@ if(S.pvp==null)S.pvp=1;
 /* ════════ ┆ Session Break — har naye din ki pehli candle par khadi line + tareekh ════════ */
 if(S.sb==null)S.sb=1;
 function sbSVG(r,R,H){if(!+S.sb||!r.data||r.data.length<2||/^(D|W|1M|6M|12M|24M)$/.test(r.tf)||!r.ch)return'';const d=r.data,lr=r.ch.timeScale().getVisibleLogicalRange();if(!lr)return'';
-  const f=Math.max(1,Math.floor(lr.from)),t=Math.min(d.length-1,Math.ceil(lr.to)),day=b=>Math.floor(b.time/86400),lt=S.th==='light',c=lt?'rgba(0,0,0,.35)':'rgba(255,255,255,.32)',DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let o='',last=-1e9;
-  for(let i=f;i<=t;i++){if(day(d[i])===day(d[i-1]))continue;const x=t2x(r,d[i].time);if(x==null||x<0||x>R)continue;const px=x-((t2x(r,d[i].time)-(t2x(r,d[i-1].time)??x))/2||0);
-    const dt=new Date(d[i].time*1000),tx=DN[dt.getUTCDay()]+' '+dt.getUTCDate()+' '+MN[dt.getUTCMonth()];
-    o+=`<line x1="${px}" y1="0" x2="${px}" y2="${H}" stroke="${c}" stroke-width="1.2" stroke-dasharray="5 4"/>`;
-    if(px-last>70){last=px;o+=`<text class="nb" x="${px+4}" y="${H-34}" fill="${c}" font-size="11" font-weight="700">${tx}</text>`}}
+  const f=Math.max(0,Math.floor(lr.from)),t=Math.min(d.length-1,Math.ceil(lr.to)),day=b=>Math.floor(b.time/86400),lt=S.th==='light',lc=lt?'rgba(0,0,0,.45)':'rgba(255,255,255,.45)',
+    sh=lt?'rgba(0,0,0,.045)':'rgba(255,255,255,.045)',DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  /* din ke hisaab se tukde: [shuru x, khatam x, tareekh] */
+  const half=(()=>{const a=t2x(r,d[Math.max(0,t-1)].time),b=t2x(r,d[t].time);return a!=null&&b!=null?Math.abs(b-a)/2:3})(),seg=[];let st=f;
+  for(let i=f+1;i<=t+1;i++){if(i<=t&&day(d[i])===day(d[i-1]))continue;const xa=i===f+1&&st===f&&f>0&&day(d[f])===day(d[f-1])?0:(t2x(r,d[st].time)??0)-half,xb=i<=t?(t2x(r,d[i].time)??R)-half:R;seg.push([Math.max(0,xa),Math.min(R,xb),d[st].time,st===0||day(d[st])!==day(d[Math.max(0,st-1)])]);st=i}
+  let o='';const dc=day(d[d.length-1]);
+  seg.forEach(([xa,xb,tm,isStart],k)=>{if(xb<=xa)return;const dd=day({time:tm}),odd=dd%2;if(odd)o+=`<rect x="${xa}" y="0" width="${xb-xa}" height="${H}" fill="${sh}"/>`;
+    if(isStart&&xa>0)o+=`<line x1="${xa}" y1="0" x2="${xa}" y2="${H}" stroke="${lc}" stroke-width="1.3" stroke-dasharray="6 4"/>`;
+    const dt=new Date(tm*1000),tx=(dd===dc?'Aaj · ':'')+DN[dt.getUTCDay()]+' '+dt.getUTCDate()+' '+MN[dt.getUTCMonth()],w=mT(tx,11,800)+12;
+    if(xb-xa>w+6){const cx=(Math.max(xa,0)+xb)/2;o+=`<rect class="nb" x="${cx-w/2}" y="${H-46}" width="${w}" height="16" rx="8" fill="${lt?'#e5e7eb':'#2b2f36'}" opacity=".9"/><text class="nb" x="${cx}" y="${H-34}" fill="${lt?'#111':'#e5e7eb'}" font-size="11" font-weight="800" text-anchor="middle">${tx}</text>`}});
   return o}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sbk]');if(!b)return;S.sb=+S.sb?0:1;saveS();ver++;hdrSes()});
 function pvpSVG(r,R,H){if(APP!=='nse'||!+S.pvp||S.hid.pvp||!r.raw||r.raw.length<10||/^(D|W|1M|6M|12M|24M)$/.test(r.tf))return'';
