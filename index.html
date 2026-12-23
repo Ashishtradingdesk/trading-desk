@@ -65,7 +65,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1562,6 +1562,10 @@ function stDlg(tab){let d=$('stDlg');if(d&&!tab){d.remove();return}if(!d){d=docu
       +`<p class="hint">Setup (entry candle): <b>pichhli candle ke andar (INSIDE)</b>, <b>pichhli candle se ulta rang</b> aur <b>pichhli candle se kam volume</b>. Pichhli candle hari → BUY (High ke upar), laal → SELL (Low ke neeche).${+S.vb.rally>0?' Saath mein rally '+S.vb.rally+'%+ ki shart.':''} Purana niyam: stock din ke open se tez chal raha ho (rally), poore din (${S.vb.t1}–${S.vb.t2}) mein pehli ULTI candle (uptrend mein laal / downtrend mein hari) jiska volume pichhli ${S.vb.cmp} candles se kam ho${+S.vb.inside?' aur jo pichhli candle ke andar (INSIDE) bane':''}. BUY = us candle ke High ke upar, SELL = Low ke neeche. SL = range (H−L). R1/R2/R3 = High + 1/2/3×range, S1/S2/S3 = Low − 1/2/3×range. Sirf 5 Min chart.</p>`,
     tg:H('TGL-LVB · Top Gainer/Loser – Low Volume Breakout')+`<label class="sr"><span>Chart par dikhao</span><input type="checkbox" data-tgk="on"${S.tg.on?' checked':''}></label>`
       +H('Setup')+`<label class="sr"><span>Trade Mode</span><select data-tgk="mode">${['Auto','Only Buy','Only Sell'].map(v=>`<option${S.tg.mode===v?' selected':''}>${v}</option>`).join('')}</select></label>`
+      +`<label class="sr"><span>Din ki ab tak ki SABSE KAM volume wali candle (band = pichhli N candles se kam)</span><input type="checkbox" data-tgk="lowDay"${+S.tg.lowDay?' checked':''}></label>`
+      +`<label class="sr"><span>Stop Loss</span><select data-tgk="slm"><option value="candle"${S.tg.slm!=='swing'?' selected':''}>Usi candle ka High/Low + buffer</option><option value="swing"${S.tg.slm==='swing'?' selected':''}>Swing High/Low (purana)</option></select></label>`
+      +`<label class="sr"><span>SL buffer (% bhav ka)</span><input type="number" data-tgk="buf" min="0" max="2" step="0.05" value="${S.tg.buf}"></label>`
+      +`<label class="sr"><span>Candle ka H−L zyada se zyada (% bhav ka, 0 = koi shart nahi)</span><input type="number" data-tgk="maxR" min="0" max="5" step="0.1" value="${S.tg.maxR}"></label>`
       +[['skip','Ignore First Candles',1,10],['cmp','Volume Compare (Previous Candles)',1,10],['pl','Swing Left Bars',1,10],['pr','Swing Right Bars',1,10]].map(([k,l,a,b2])=>`<label class="sr"><span>${l}</span><input type="number" data-tgk="${k}" min="${a}" max="${b2}" value="${S.tg[k]}"></label>`).join('')
       +`<label class="sr"><span>Target (Risk : Reward)</span><input type="number" data-tgk="rr" min="0.5" max="10" step="0.5" value="${S.tg.rr}"></label>`
       +`<label class="sr"><span>Din Me Sirf Pehla Setup</span><input type="checkbox" data-tgk="one"${+S.tg.one?' checked':''}></label>`
@@ -1771,7 +1775,7 @@ function bbrSVG(r,R,H){if(!S.bbr||S.hid.bbr||!r.raw)return'';const B=r.raw,n=B.l
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bbrf]');if(!b)return;S.bbrF=S.bbrF==='level'?'trend':S.bbrF==='trend'?'off':'level';cells.forEach(r=>r._brK=null);saveS();ver++;hdrSes()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bbr]');if(!b)return;S.bbr=S.bbr?0:1;if(S.bbr)delete S.hid.bbr;saveS();ver++;hdrSes();legRender()});
 /* ════════ TGL-LVB: Top Gainer/Loser – Low Volume Breakout (sirf NSE/BSE app, 5m) ════════ */
-const TGD={on:1,mode:'Auto',skip:3,cmp:3,pl:2,pr:2,rr:2,one:1,s1:'09:15',s2:'14:30',vol:1,tbl:1,days:'1',ls:'M',cxl:1,lvl:1,lt:1,tc:0,tp:null,top:1,topN:5,mt:1,mi:'NSE:NIFTY'};
+const TGD={lowDay:1,slm:'candle',buf:0.1,maxR:1,on:1,mode:'Auto',skip:3,cmp:3,pl:2,pr:2,rr:2,one:1,s1:'09:15',s2:'14:30',vol:1,tbl:1,days:'1',ls:'M',cxl:1,lvl:1,lt:1,tc:0,tp:null,top:1,topN:5,mt:1,mi:'NSE:NIFTY'};
 if(!S.tg)S.tg={...TGD,on:APP==='nse'?1:0};for(const k in TGD)if(S.tg[k]==null)S.tg[k]=TGD[k];if(!S.tg.v2){S.tg.s2='10:45';S.tg.days='1';S.tg.v2=1}if(!S.tg.v3){S.tg.topN=10;S.tg.v3=1}if(S.tg.alAll==null)S.tg.alAll=0;
 let TGAL=new Set(),TGV={sym:'',fut:'',m:new Map(),t:0,err:''};
 const TG_FUT={'NSE:NIFTY':'NSE:NIFTY','NSE:BANKNIFTY':'NSE:BANKNIFTY','NSE:CNXFINANCE':'NSE:FINNIFTY','NSE:NIFTYMIDCAP':'NSE:MIDCPNIFTY','BSE:SENSEX':'BSE:SENSEX','BSE:BANKEX':'BSE:BANKEX'};
@@ -1801,22 +1805,25 @@ function tgCalc(B,o){o=o||{};const sym=o.sym||cur,P=S.tg,n=B.length,skip=+P.skip
   const hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},t1=hm(P.s1),t2=hm(P.s2);
   const px=PX[sym],todayPC=px&&px.p&&px.c!=null?px.p/(1+px.c/100):null,lastDay=n?Math.floor(B[n-1].time/86400):0;
   const O={ign:[],ev:[],sigs:[],lines:[],fv:[],st:0,dir:0,e:null,s:null,t:null,chg:null,bn:0,volOk:idx?!!fut:true,src:idx?(fut?(o.vm!==undefined?'Futures':TGV.fut):(TGV.sym===sym&&TGV.err)||'Futures volume load ho raha hai…'):sym};
-  let st=0,dir=0,e=null,sl=null,tg=null,sig=-1,ent=-1,done=false,swL=null,swH=null,bn=0,pc=null,lnCur=null,lbCur=null;
+  let st=0,dir=0,e=null,sl=null,tg=null,sig=-1,ent=-1,done=false,swL=null,swH=null,bn=0,pc=null,lnCur=null,lbCur=null,dMin=Infinity;const lowDay=+P.lowDay,maxR=+P.maxR||0,bufP=+P.buf||0,slC=P.slm!=='swing';
   for(let i=0;i<n;i++){const b=B[i],day=Math.floor(b.time/86400),nd=!i||day!==Math.floor(B[i-1].time/86400),conf=i<n-1,v=V(i);
-    if(nd){bn=1;pc=i?B[i-1].close:null;if(day===lastDay&&todayPC)pc=todayPC;O.fv=[];st=0;done=false;lnCur=null}else bn++;
+    if(nd){bn=1;pc=i?B[i-1].close:null;if(day===lastDay&&todayPC)pc=todayPC;O.fv=[];st=0;done=false;lnCur=null;dMin=Infinity}else bn++;
     const j=i-pr;if(j-pl>=0){let lo=true,hi=true;for(let k=j-pl;k<=i;k++){if(k===j)continue;if(k<j?B[k].low<B[j].low:B[k].low<=B[j].low)lo=false;if(k<j?B[k].high>B[j].high:B[k].high>=B[j].high)hi=false}if(lo)swL=B[j].low;if(hi)swH=B[j].high}
     if(bn<=skip){O.ign.push(i);if(conf&&v!=null)O.fv.push(v)}
     if(st===1&&i>sig){if(dir===1){if(b.low<=sl){st=0;O.ev.push({i,k:'CANCEL',up:1});lnCur=null}else if(b.high>e){st=2;ent=i;O.ev.push({i,k:'BUY',p:e,up:1})}}
       else{if(b.high>=sl){st=0;O.ev.push({i,k:'CANCEL',up:0});lnCur=null}else if(b.low<e){st=2;ent=i;O.ev.push({i,k:'SELL',p:e,up:0})}}}
     if(st===2&&i>ent){const slH=dir===1?b.low<=sl:b.high>=sl,tH=dir===1?b.high>=tg:b.low<=tg;
       if(slH){st=3;O.ev.push({i,k:'SL HIT',up:dir===1?1:0});lnCur=null}else if(tH){st=3;O.ev.push({i,k:'TARGET ✔',up:dir===1?0:1});lnCur=null}}
-    let pm=null;if(i-cmp>=0){pm=Infinity;for(let k=i-cmp;k<i;k++){const vv=V(k);if(vv==null){pm=null;break}pm=Math.min(pm,vv)}}
+    let pm=null;if(lowDay){pm=bn>1&&isFinite(dMin)?dMin:null}else if(i-cmp>=0){pm=Infinity;for(let k=i-cmp;k<i;k++){const vv=V(k);if(vv==null){pm=null;break}pm=Math.min(pm,vv)}}
+    if(v!=null&&conf)dMin=Math.min(dMin,v); /* din ki ab tak ki sabse kam volume (pehli candles samet) */
+    const rngOk=!maxR||(b.high-b.low)/b.close*100<=maxR; /* candle ka H−L, bhav ke 1% se zyada nahi = chhota SL */
     const tod=b.time%86400,inT=tod>=t1&&tod<t2,chg=pc?(b.close-pc)/pc*100:0;
     const dd=P.mode==='Only Buy'?1:P.mode==='Only Sell'?-1:(chg>=0?1:-1);
-    if(conf&&bn>skip&&v!=null&&pm!=null&&v<pm&&inT&&st!==2&&!done&&(day!==lastDay||tgAllow(sym,dd,o.noTrend))){
+    if(conf&&bn>skip&&v!=null&&pm!=null&&v<pm&&rngOk&&inT&&st!==2&&!done&&(day!==lastDay||tgAllow(sym,dd,o.noTrend))){
       if(st===1&&lnCur){O.lines.splice(O.lines.indexOf(lnCur),1);O.sigs.splice(O.sigs.indexOf(lbCur),1)}
       dir=dd;let l5=Infinity,h5=-Infinity;for(let k=Math.max(0,i-4);k<=i;k++){l5=Math.min(l5,B[k].low);h5=Math.max(h5,B[k].high)}
-      if(dir===1){e=b.high;sl=swL==null||swL>=b.low?l5:swL}else{e=b.low;sl=swH==null||swH<=b.high?h5:swH}
+      const bf=b.close*bufP/100;if(slC){if(dir===1){e=b.high;sl=b.low-bf}else{e=b.low;sl=b.high+bf}}
+      else if(dir===1){e=b.high;sl=swL==null||swL>=b.low?l5:swL}else{e=b.low;sl=swH==null||swH<=b.high?h5:swH}
       tg=e+dir*rr*Math.abs(e-sl);sig=i;st=1;if(+P.one)done=true;
       lnCur={i0:i,i1:i+1,e,s:sl,t:tg,dir};O.lines.push(lnCur);lbCur={i,dir,v};O.sigs.push(lbCur)}
     if((st===1||st===2)&&lnCur)lnCur.i1=i+1;
@@ -1902,7 +1909,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgs]');if(!b)return;stDlg('tg')});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgtp]');if(!b)return;S.tg.tp=null;S.tg.tc=0;S.tg.tpM=null;S.tg.tcM=1;saveS();cells.forEach(r=>{if(r.tgD)r.tgD._h=''});ver++});
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.dataset||!t.dataset.tgk||!t.closest('#stDlg'))return;if(ev==='input'&&t.type!=='number')return;const k=t.dataset.tgk;
-  S.tg[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?+t.value:t.value;if(k==='on'&&S.tg.on){delete S.hid.tgl;tgVolLoad(run)}cells.forEach(r=>r._tgK=null);saveS();ver++;hdrSes();legRender()}));
+  S.tg[k]=t.type==='checkbox'?(t.checked?1:0):t.type==='number'?+t.value:t.value;if(k==='on'&&S.tg.on){delete S.hid.tgl;tgVolLoad(run)}cells.forEach(r=>r._tgK=null);if(['lowDay','slm','buf','maxR','skip','cmp','rr'].includes(k)){try{for(const x in TGS.res)if(TGS.res[x].st!==2&&TGS.res[x].st!==3){delete TGS.res[x];delete TGS.init[x]}}catch(_){}}saveS();ver++;hdrSes();legRender()}));
 function r0(){return cells&&cells[0]}
 /* ════════ FII / DII Bulk + Block Deals (NSE) — sirf NSE app ════════ */
 const DL={j:null,t:0,f:S.dlf||'sm'};
@@ -2265,7 +2272,7 @@ function stPanel(){const el=$('sSt');if(!el||APP!=='nse')return;stLoad();const L
   const em=document.querySelector('details[data-f="st"] em'),b=L[0];if(em)em.textContent=b&&b.n?'🏆 '+STN[b.k].split(' ').slice(1).join(' '):''}
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.f==='st'&&t.open)try{stPanel()}catch(x){}},true);
 window._secT=()=>({secCalc,secPanel,N5,PX});
-window._scT=()=>({lcMerge,tgPrio,LC,N50S});
+window._scT=()=>({lcMerge,tgPrio,LC,N50S,tgCalc,S});
 window._stT=()=>({stAdd,stEval,stSum,stPanel,stTick});
 if(APP==='nse'){setInterval(()=>{try{stTick()}catch(e){console.warn('st',e)}},5000);setInterval(()=>{try{const d=document.querySelector('details[data-f="st"]');if(d&&d.open)stPanel()}catch(e){}},10000);setTimeout(()=>{try{stTick();stPanel()}catch(e){}},15000)}
 
