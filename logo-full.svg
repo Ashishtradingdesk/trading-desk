@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 300">
+  <title>© Ashish Trading Desk (ATD). All rights reserved. Unauthorised use prohibited.</title>
+  <metadata>Copyright © 2026 Ashish Kumar Singh / Ashish Trading Desk. All rights reserved.</metadata>
   <defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a4a6e"/><stop offset="1" stop-color="#0f8a6e"/></linearGradient><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset="1" stop-color="#d99a1b"/></linearGradient></defs>
   <rect width="1400" height="300" fill="url(#wb)"/>
   <g transform="translate(40,30) scale(0.4688)"><defs>
