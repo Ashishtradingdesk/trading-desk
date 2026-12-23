@@ -335,3 +335,58 @@ try:
         print('pdhl purana', od)
 except Exception as e:
     print('pdhl err', e)
+
+# ═════════ Daily OHLC (Nifty 500, pichhle ~40 trading din) — app ke S9 / C2C / Narrow Range setups ke liye ═════════
+try:
+    D = raw('_d500.json') or {}
+    days = list(D.get('days', []))
+    rows = {}
+    for k, arr in (D.get('s', {}) or {}).items():
+        rows[k] = {days[i]: v for i, v in enumerate(arr) if i < len(days) and v}
+    have = set(days)
+    fetched = 0
+    for back in range(0, 70):
+        if fetched >= 45:
+            break
+        t = time.gmtime(time.time() + 19800 - back * 86400)
+        if t.tm_wday >= 5:
+            continue
+        ymd = time.strftime('%Y%m%d', t)
+        if ymd in have:
+            continue
+        if back == 0 and t.tm_hour < 17:
+            continue
+        if len(days) >= 40 and ymd < min(days):
+            break
+        try:
+            txt = get('https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_' + time.strftime('%d%m%Y', t) + '.csv')
+            fetched += 1
+            if '<html' in txt[:200].lower():
+                continue
+            rd = csv.reader(io.StringIO(txt))
+            head = [h.strip().upper() for h in next(rd)]
+            m = {}
+            for r in rd:
+                x = dict(zip(head, [c.strip() for c in r]))
+                if x.get('SERIES') not in ('EQ', 'BE') or (W500 and x.get('SYMBOL') not in W500):
+                    continue
+                o, h, l, c = num(x.get('OPEN_PRICE')), num(x.get('HIGH_PRICE')), num(x.get('LOW_PRICE')), num(x.get('CLOSE_PRICE'))
+                if h and l and c:
+                    m[x['SYMBOL']] = [o, h, l, c, int(num(x.get('TTL_TRD_QNTY')))]
+            if len(m) > 50:
+                days.append(ymd)
+                have.add(ymd)
+                for k, v in m.items():
+                    rows.setdefault(k, {})[ymd] = v
+        except Exception as e:
+            print('d500', ymd, str(e)[:60])
+    days = sorted(set(days))[-40:]
+    out = {'at': int(time.time()), 'days': days, 's': {}}
+    for k, dd in rows.items():
+        arr = [dd.get(d) for d in days]
+        if sum(1 for a in arr if a) >= 10:
+            out['s'][k] = arr
+    json.dump(out, open(os.path.join(OUT, '_d500.json'), 'w'), separators=(',', ':'))
+    print('d500', len(days), 'days', len(out['s']), 'stocks', 'fetched', fetched)
+except Exception as e:
+    print('d500 err', e)
