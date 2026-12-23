@@ -66,7 +66,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.2</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.3</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -291,9 +291,9 @@ body.noscroll{overflow:hidden}
 <div class="wrap">
 <div class="top">
   <section class="card">
-    <div class="bar" id="quick" data-cx='<button data-q="DELTA:BTCUSD">Delta BTC Perp</button><button data-q="DELTA:XAUTUSD" title="Delta Exchange ka Gold (XAUT) — apne chart par, sab tools ke saath">Delta Gold</button><button data-q="BINANCE:BTCUSDT">BTC/USDT</button><button data-q="BITSTAMP:BTCUSD">BTC/USD</button><button data-q="OANDA:XAUUSD">XAU/USD</button><button data-q="MCX:GOLD1!">MCX Gold</button><button data-q="MCX:GOLDM1!">Gold Mini</button>' data-nse='<button data-q="BSE:SENSEX">Sensex</button><button data-q="NSE:NIFTY">Nifty</button><button data-q="NSE:BANKNIFTY">Bank Nifty</button><button data-q="NSE:CNXFINANCE">Fin Nifty</button><button data-q="BSE:RELIANCE">Reliance</button><button data-q="BSE:HDFCBANK">HDFC Bank</button><button data-q="BSE:ICICIBANK">ICICI Bank</button>'>
+    <div class="bar" id="quick" data-cx='<button data-q="DELTA:BTCUSD">Delta BTC Perp</button><button data-q="DELTA:XAUTUSD" title="Delta Exchange ka Gold (XAUT) — apne chart par, sab tools ke saath">Delta Gold</button><button data-q="BINANCE:BTCUSDT">BTC/USDT</button><button data-q="BITSTAMP:BTCUSD">BTC/USD</button><button data-q="BINANCE:PAXGUSDT" title="XAU/USD (spot gold) — Binance PAXG data se, apne chart par sab levels/tools ke saath">XAU/USD</button><button data-q="MCX:GOLD1!">MCX Gold</button><button data-q="MCX:GOLDM1!">Gold Mini</button>' data-nse='<button data-q="BSE:SENSEX">Sensex</button><button data-q="NSE:NIFTY">Nifty</button><button data-q="NSE:BANKNIFTY">Bank Nifty</button><button data-q="NSE:CNXFINANCE">Fin Nifty</button><button data-q="BSE:RELIANCE">Reliance</button><button data-q="BSE:HDFCBANK">HDFC Bank</button><button data-q="BSE:ICICIBANK">ICICI Bank</button>'>
       <button data-q="BSE:SENSEX">Sensex</button><button data-q="NSE:NIFTY">Nifty</button>
-      <button data-q="MCX:GOLD1!">MCX Gold</button><button data-q="MCX:GOLDM1!">Gold Mini</button><button data-q="OANDA:XAUUSD">XAU/USD</button><button data-q="DELTA:XAUTUSD" title="Delta Exchange ka Gold (XAUT) perpetual — apne chart par, sab tools ke saath">Delta Gold</button>
+      <button data-q="MCX:GOLD1!">MCX Gold</button><button data-q="MCX:GOLDM1!">Gold Mini</button><button data-q="BINANCE:PAXGUSDT" title="XAU/USD (spot gold) — Binance PAXG data se, apne chart par sab levels/tools ke saath">XAU/USD</button><button data-q="DELTA:XAUTUSD" title="Delta Exchange ka Gold (XAUT) perpetual — apne chart par, sab tools ke saath">Delta Gold</button>
       <button data-q="DELTA:BTCUSD">Delta BTC Perp</button><button data-q="BINANCE:BTCUSDT">BTC/USDT</button><button data-q="BITSTAMP:BTCUSD">BTC/USD</button>
     </div>
     <div class="bar">
@@ -3034,7 +3034,8 @@ $('tv').addEventListener('click',e=>{const h=e.target.closest('[data-lh]'),x=e.t
 $('tv').ondblclick=e=>{const h=e.target.closest('.hd');if(h&&!e.target.closest('select,button'))h.querySelector('[data-m]').click()};
 $('tv').onchange=e=>{const t=e.target;if(t.classList.contains('hct')){S.ct=t.value;S.ha=S.ct==='ha'?1:0;saveS();chart();return}if(t.classList.contains('hcu')||t.classList.contains('hcd')){S.cc[t.classList.contains('hcu')?'up':'dn']=t.value;saveS();applyCC();ccPanel();return}
   const s=e.target.closest('select[data-i]');if(s){S.tfs[+s.dataset.i]=s.value;saveS();chart()}};
-function load(s){cur=(s||$('sym').value).trim().toUpperCase();if(!cur)return;put('td_sym',cur);chart()}
+const XAUMAP=s=>/^(OANDA|FX|FOREXCOM|FX_IDC|TVC|PEPPERSTONE|CAPITALCOM):XAUUSD$/.test(s)?'BINANCE:PAXGUSDT':s; /* XAU/USD = apna chart (PAXG ≈ 1 oz gold) */
+function load(s){cur=XAUMAP((s||$('sym').value).trim().toUpperCase());if(!cur)return;put('td_sym',cur);chart()}
 $('load').onclick=()=>load();
 $('sym').onkeydown=e=>{if(e.key==='Enter')load()};
 $('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)load(b.dataset.q)};
@@ -3159,6 +3160,7 @@ layRender();
   fds.forEach(f=>{f.open=f.dataset.f===op;f.addEventListener('toggle',()=>{if(f.open){fds.forEach(x=>{if(x!==f)x.open=false});put('td_fold',f.dataset.f)}})})}
 /* ---- watchlist ---- */
 let YFAT=0,ED=false,wl=get('td_wl',['BSE:SENSEX','NSE:NIFTY','NSE:BANKNIFTY','BSE:RELIANCE','BSE:HDFCBANK','BSE:TCS','BSE:SBIN','BSE:INFY']),PX={};
+if(APP==='cx'&&!get('td_xau1',0)){wl=wl.map(XAUMAP).filter((x,i,a)=>a.indexOf(x)===i);put('td_wl',wl);put('td_xau1',1)}cur=XAUMAP(cur);
 if(!get('td_wl4',0)){if(!wl.includes('DELTA:XAUTUSD'))wl.splice(Math.max(0,wl.indexOf('OANDA:XAUUSD')+1),0,'DELTA:XAUTUSD');put('td_wl',wl);put('td_wl4',1)}
 if(!get('td_wl2',0)){['MCX:GOLD1!','MCX:GOLDM1!','OANDA:XAUUSD','BINANCE:BTCUSDT','BITSTAMP:BTCUSD'].forEach(s=>{if(!wl.includes(s))wl.push(s)});put('td_wl',wl);put('td_wl2',1)}
 const N50=['ADANIENT','ADANIPORTS','APOLLOHOSP','ASIANPAINT','AXISBANK','BSE','BAJAJ-AUTO','BAJFINANCE','BAJAJFINSV','BEL','BHARTIARTL','CIPLA','COALINDIA','DRREDDY','EICHERMOT','ETERNAL','GRASIM','HCLTECH','HDFCBANK','HDFCLIFE','HINDALCO','HINDUNILVR','ICICIBANK','ITC','INFY','INDIGO','JSWSTEEL','JIOFIN','KOTAKBANK','LT','M&M','MARUTI','MAXHEALTH','NTPC','NESTLEIND','ONGC','POWERGRID','RELIANCE','SBILIFE','SHRIRAMFIN','SBIN','SUNPHARMA','TCS','TATACONSUM','TMPV','TATASTEEL','TECHM','TITAN','TRENT','ULTRACEMCO'];
