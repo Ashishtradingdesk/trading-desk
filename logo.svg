@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141c2b"/><stop offset="1" stop-color="#070a10"/></linearGradient>
-    <linearGradient id="og" x1="0" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffb020"/></linearGradient>
-    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bgv" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#139a74"/><stop offset=".6" stop-color="#0b5d47"/><stop offset="1" stop-color="#063a2e"/></radialGradient>
+    <linearGradient id="gd" x1="0" y1="1" x2="0.6" y2="0"><stop offset="0" stop-color="#e8a317"/><stop offset=".55" stop-color="#ffd970"/><stop offset="1" stop-color="#fff3c4"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#021f18" flood-opacity=".55"/></filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/><rect width="512" height="512" rx="112" fill="url(#gl)"/>
-  <!-- T ki upar wali line + D ka bowl (ek hi rasta) -->
-  <path d="M96 118 H300 C392 118 438 188 438 262 C438 336 392 404 300 404 H286" fill="none" stroke="url(#og)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- A ke do pair: apex T ki line ke beech se -->
-  <path d="M106 404 L206 140 L306 404" fill="none" stroke="url(#og)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- T ka danda = candle (hara) -->
-  <line x1="206" y1="150" x2="206" y2="392" stroke="#22c55e" stroke-width="9" stroke-linecap="round"/>
-  <rect x="190" y="262" width="32" height="88" rx="5" fill="#22c55e"/>
-  <!-- A ki crossbar = upar jaata teer -->
-  <path d="M150 318 L204 292 L238 306 L330 248" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M308 236 L352 232 L340 274 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="112" fill="url(#bgv)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#ffd970" stroke-opacity=".55" stroke-width="5"/>
+  <rect width="512" height="512" rx="112" fill="url(#gl)"/>
+  <g filter="url(#sh)">
+    <path d="M96 118 H300 C392 118 438 188 438 262 C438 336 392 404 300 404 H286" fill="none" stroke="url(#gd)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M106 404 L206 140 L306 404" fill="none" stroke="url(#gd)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="206" y1="150" x2="206" y2="392" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+    <rect x="190" y="262" width="32" height="88" rx="5" fill="#ffffff"/>
+    <path d="M150 318 L204 292 L238 306 L330 248" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M308 236 L352 232 L340 274 Z" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+  </g>
 </svg>
