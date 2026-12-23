@@ -28,7 +28,7 @@ try:
         d = yf.Ticker(sym).history(period='5d', interval='15m', auto_adjust=False)
         return [[int(ix.timestamp()), round(float(r['Close']), 4)] for ix, r in d.iterrows() if r['Close'] == r['Close']]
     for k, sym, fn in [('gc_d', 'GC=F', lambda s: daily(s)), ('gc_15', 'GC=F', intra), ('inr_15', 'INR=X', intra),
-                       ('inr_d', 'INR=X', lambda s: daily(s, '3mo')), ('dxy_d', 'DX-Y.NYB', lambda s: daily(s, '3mo')), ('tnx_d', '^TNX', lambda s: daily(s, '3mo'))]:
+                       ('inr_d', 'INR=X', lambda s: daily(s, '3mo')), ('cl_d', 'CL=F', lambda s: daily(s)), ('si_d', 'SI=F', lambda s: daily(s)), ('dxy_d', 'DX-Y.NYB', lambda s: daily(s, '3mo')), ('tnx_d', '^TNX', lambda s: daily(s, '3mo'))]:
         try:
             v = fn(sym)
             out[k] = v if v else old.get(k, [])
@@ -37,7 +37,7 @@ try:
             out[k] = old.get(k, [])
 except Exception as e:
     print('yfinance err', e)
-    for k in ('gc_d', 'gc_15', 'inr_15', 'inr_d', 'dxy_d', 'tnx_d'):
+    for k in ('gc_d', 'gc_15', 'inr_15', 'inr_d', 'dxy_d', 'tnx_d', 'cl_d', 'si_d'):
         out[k] = old.get(k, [])
 
 # CFTC COT — Disaggregated Futures Only, Gold (COMEX) code 088691: managed money long/short
