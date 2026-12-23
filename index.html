@@ -67,7 +67,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.4</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.5</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -2636,6 +2636,14 @@ function gbPanel(){const el=$('sgb');if(!el||APP!=='cx')return;if(!+S.gb.on){el.
   if(g){const ch=(L,k)=>L&&L.length>1?(L[L.length-1][4]/L[L.length-2][4]-1)*100:null,dx=ch(g.dxy_d),tn=g.tnx_d&&g.tnx_d.length>1?g.tnx_d[g.tnx_d.length-1][4]-g.tnx_d[g.tnx_d.length-2][4]:null;
     const dv=dx==null?0:dx>.2?-1:dx<-.2?1:0,tv=tn==null?0:tn>.05?-1:tn<-.05?1:0;tot+=dv+tv;parts.push(['Dollar',dv],['Yield',tv]);
     h+=`<h4 class="pdh">💵 Dollar aur America ka byaaj</h4><div class="gbr"><span>Dollar Index ${dx!=null?pc(dx):'–'} (dollar ${dx>0?'mazboot':'kamzor'} → gold ke liye ${dv>0?'achha':dv<0?'bura':'asar kam'})</span><b style="color:${col(dv)}">${dv>0?'+1':dv<0?'−1':'0'}</b></div><div class="gbr"><span>US 10 saal yield ${tn!=null?(tn>0?'+':'')+tn.toFixed(2)+' pts':'–'}</span><b style="color:${col(tv)}">${tv>0?'+1':tv<0?'−1':'0'}</b></div>`}
+  /* 3b. Crude oil (US Oil) + Silver: kal ki chaal, Gold/Oil ratio, aur pichhle 2 saal ka asli rishta */
+  if(g&&g.cl_d&&g.cl_d.length>30&&g.gc_d){const m=L=>{const o={};L.forEach(x=>o[Math.floor(x[0]/86400)]=x[4]);return o},G=m(g.gc_d),C=m(g.cl_d),Sv=g.si_d?m(g.si_d):{},ds=Object.keys(G).filter(d=>C[d]&&Sv[d]).map(Number).sort((a,b)=>a-b);
+    const R=[];for(let i=1;i<ds.length;i++){const a=ds[i-1],b=ds[i];R.push([(C[b]/C[a]-1)*100,(G[b]/G[a]-1)*100,(Sv[b]/Sv[a]-1)*100])}
+    const st=(f,g2)=>{const L=R.filter(f);return L.length?[L.length,Math.round(L.filter(g2).length/L.length*100)]:[0,0]},u2=st(x=>x[0]>2,x=>x[1]<0),u2s=st(x=>x[0]>2,x=>x[2]<0),d2=st(x=>x[0]<-2,x=>x[1]>0),u0=st(x=>x[0]>0,x=>x[1]<0);
+    const cl=g.cl_d,oc=(cl[cl.length-1][4]/cl[cl.length-2][4]-1)*100,ov=oc>=2?-1:oc<=-2?1:0,ratio=g.gc_d[g.gc_d.length-1][4]/cl[cl.length-1][4],rs=ds.map(d=>G[d]/C[d]),ravg=rs.reduce((a,b)=>a+b,0)/rs.length;tot+=ov;parts.push(['Crude',ov]);
+    h+=`<h4 class="pdh">🛢 US Crude Oil (WTI) aur Silver</h4><div class="gbr"><span>Crude kal ${pc(oc)} (${cl[cl.length-1][4].toFixed(2)} $)${Math.abs(oc)<2?' — chhoti chaal, gold par asar kam':oc>0?' — tel tez upar: aksar gold/silver dabte hain':' — tel tez neeche: aksar gold/silver badhte hain'}</span><b style="color:${col(ov)}">${ov>0?'+1':ov<0?'−1':'0'}</b></div>`
+      +`<div class="gbr"><span>Gold/Oil ratio ${ratio.toFixed(1)} (2 saal ka average ${ravg.toFixed(1)}, range ${Math.min(...rs).toFixed(0)}–${Math.max(...rs).toFixed(0)}) → sona tel ke mukaable ${ratio>ravg*1.1?'mehnga':ratio<ravg*.9?'sasta':'normal'}</span><b>·</b></div>`
+      +`<p class="hint">Pichhle ${R.length} din ka asli hisaab: tel kisi bhi din upar → us din gold neeche sirf ${u0[1]}% (lagbhag 50-50). Tel 2%+ upar (${u2[0]} din) → gold neeche ${u2[1]}%, silver neeche ${u2s[1]}%. Tel 2%+ neeche (${d2[0]} din) → gold upar ${d2[1]}%. Yaani sirf bade tel move par halka ulta rishta; chhote move par koi rishta nahi.</p>`}
   /* 4. COT + GLD */
   if(g&&g.cot&&g.cot.length>1){const c=g.cot,d=c[0].net-c[1].net,v=d>0?1:d<0?-1:0;tot+=v;parts.push(['Funds (COT)',v]);h+=`<h4 class="pdh">🏦 Bade funds (CFTC COT, ${c[0].d})</h4><div class="gbr"><span>Managed money net ${c[0].net.toLocaleString('en-IN')} contracts (${d>0?'+':''}${d.toLocaleString('en-IN')} hafte mein) → funds ${d>0?'kharid badha rahe':'kharid ghata rahe'}</span><b style="color:${col(v)}">${v>0?'+1':'−1'}</b></div>`}
   if(g&&g.gld&&g.gld.length>5){const L=g.gld,d=L[L.length-1][1]-L[L.length-6][1],v=d>1?1:d<-1?-1:0;tot+=v;parts.push(['Gold ETF',v]);h+=`<div class="gbr"><span>GLD ETF ke paas sona ${L[L.length-1][1].toFixed(1)} t (${d>0?'+':''}${d.toFixed(1)} t, 5 din)</span><b style="color:${col(v)}">${v>0?'+1':v<0?'−1':'0'}</b></div>`}
