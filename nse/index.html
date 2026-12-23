@@ -66,7 +66,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.0</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.0.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -2535,7 +2535,7 @@ function pnSVG(r,R,H){if(APP!=='nse'||!+S.pn.on||S.hid.pn||r.tf!=='D'||!r.raw||r
   const tr=o0.tr;if(+P.trd&&tr&&tr.res==='OPEN'){const x0=X(tr.t),x1=R-70;[[tr.e,'#9aa0a6','','ENTRY'],[tr.sl,nc,'6 4','SL'],[tr.t1,pc,'6 4','T1'],[tr.t2,pc,'','T2']].forEach(([v,c,da,lb])=>{const yy=y(v);if(yy==null||x0==null)return;const tt=lb+' '+pf(v),tw=mT(tt,fs,700)+8;
     o+=`<line x1="${Math.max(0,x0)}" y1="${yy}" x2="${x1}" y2="${yy}" stroke="${c}" stroke-width="2"${da?` stroke-dasharray="${da}"`:''}/><rect class="nb" x="${x1+2}" y="${yy-(fs+5)/2}" width="${tw}" height="${fs+5}" rx="2" fill="${c}"/><text class="nb" x="${x1+6}" y="${yy+fs*.36}" fill="#fff" font-size="${fs}" font-weight="700">${esc(tt)}</text>`})}
   if(+P.tbl){const s=o0.st,rows=[['Pattern',o0.trend===1?'POSITIVE':o0.trend===-1?'NEGATIVE':'MIXED',o0.trend===1?pc:o0.trend===-1?nc:'#f59e0b'],['Trade abhi',o0.pos===1?'BUY':o0.pos===-1?'SELL':'NONE',o0.pos===1?pc:o0.pos===-1?nc:'#ccc'],['Total trades',s.tot,'#fff'],['SL hit',s.sl,nc],['T1 hit',s.t1,pc],['T2 hit',s.t2,pc],['T1 ke baad cost exit',s.ctc,'#fff'],['Ulta signal exit',s.rev,'#fff'],['Net (R, closed)',s.net,s.net>=0?pc:nc]];
-    const w=200,lh=15,x0=R-w-6,y0=66;o+=`<rect class="nb" x="${x0}" y="${y0}" width="${w}" height="${rows.length*lh+8}" rx="4" fill="#131722" fill-opacity=".9" stroke="#444"/>`+rows.map((q,i)=>`<text class="nb" x="${x0+6}" y="${y0+15+i*lh}" fill="#c0c0c0" font-size="11">${q[0]}</text><text class="nb" x="${x0+w-6}" y="${y0+15+i*lh}" fill="${q[2]}" font-size="11" font-weight="800" text-anchor="end">${q[1]}</text>`).join('')}
+    const w=200,lh=15,x0=56,y0=Math.max(66,H-rows.length*lh-60); /* neeche-baayein, taaki taaza candles na dhakein */o+=`<rect class="nb" x="${x0}" y="${y0}" width="${w}" height="${rows.length*lh+8}" rx="4" fill="#131722" fill-opacity=".9" stroke="#444"/>`+rows.map((q,i)=>`<text class="nb" x="${x0+6}" y="${y0+15+i*lh}" fill="#c0c0c0" font-size="11">${q[0]}</text><text class="nb" x="${x0+w-6}" y="${y0+15+i*lh}" fill="${q[2]}" font-size="11" font-weight="800" text-anchor="end">${q[1]}</text>`).join('')}
   return o}
 /* 🔎 Scanner: Nifty 50 pehle, phir Nifty 500 (daily data, koi Fyers request nahi) */
 var PNS={L:[],t:0,al:new Set()};
