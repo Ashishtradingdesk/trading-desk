@@ -64,7 +64,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.8</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.8.1</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -629,14 +629,15 @@ async function fyLogin(){const c=fyCfg(),app=($('fyApp').value||'').trim(),sec=(
   if(sec)c.hash=await sha256(app+':'+sec);if(!c.hash){alert('Secret ID daaliye (sirf pehli baar)');return}c.app=app;const st=Math.random().toString(36).slice(2);c.state=st;put('fy_cfg',c);
   location.href=`${FY.api}/api/v3/generate-authcode?client_id=${encodeURIComponent(app)}&redirect_uri=${encodeURIComponent(FY.redir)}&response_type=code&state=${st}`}
 function fyNextExp(){const ist=new Date(Date.now()+19800000),after=ist.getUTCHours()*60+ist.getUTCMinutes()>=390;return Date.UTC(ist.getUTCFullYear(),ist.getUTCMonth(),ist.getUTCDate()+(after?1:0),1,0)}
-const fyRtOk=()=>{const c=fyCfg();return!!(c.rt&&c.hash&&c.rtExp>Date.now())};
+/* SEBI retail-algo niyam: roz 2FA (OTP) login zaroori — Fyers ne refresh-token (PIN) login band kar diya hai */
+const fyRtOk=()=>false;
 async function fyPin(pin){const c=fyCfg();if(!/^\d{4,6}$/.test(pin||'')){alert('Fyers PIN (4 ank) daaliye');return false}
   try{const r=await fetch(FY.api+'/api/v3/validate-refresh-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({grant_type:'refresh_token',appIdHash:c.hash,refresh_token:c.rt,pin:String(pin)})}),j=await r.json();
     if(j.s!=='ok'||!j.access_token){const bad=/refresh/i.test(j.message||'');if(bad){c.rt=null;c.rtExp=0}c.err='PIN login fail: '+(j.message||r.status)+(bad?' — ek baar poora login kijiye':'');put('fy_cfg',c);fyPanel();return false}
     Object.assign(c,{tok:j.access_token,exp:fyNextExp(),at:Date.now(),err:''});put('fy_cfg',c);YFC.ok=0;fyPanel();chart();fyWL();return true}catch(e){c.err='PIN login fail: '+e.message;put('fy_cfg',c);fyPanel();return false}}
-function fyBar(){if(APP!=='nse')return;let b=$('fyBar');const show=!fyOn()&&fyRtOk();if(!show){if(b)b.remove();return}
-  if(!b){b=document.createElement('div');b.id='fyBar';b.innerHTML='<span>🔑 Fyers: aaj ka live data chalu karne ke liye PIN daaliye</span><input id="fyBarPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button id="fyBarGo" class="pri">Chalu karo</button>';
-    const w=document.querySelector('.wrap')||document.body;w.insertBefore(b,w.firstChild);const go=async()=>{const i=$('fyBarPin'),v=i.value;i.value='';await fyPin(v)};$('fyBarGo').onclick=go;$('fyBarPin').onkeydown=e=>{if(e.key==='Enter')go()}}}
+function fyBar(){if(APP!=='nse')return;let b=$('fyBar');const c=fyCfg(),show=!fyOn()&&!!(c.app&&c.hash)&&!/fyx=/.test(location.hash);if(!show){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='fyBar';b.innerHTML='<span>🔑 Fyers: aaj ka live data chalu karne ke liye login kijiye (SEBI niyam: roz OTP login zaroori). Doosre laptop par login ho to wahan se link bhi bhej sakte hain.</span><button id="fyBarGo" class="pri">🔑 Aaj ka login (OTP)</button>';
+    const w=document.querySelector('.wrap')||document.body;w.insertBefore(b,w.firstChild);$('fyBarGo').onclick=()=>fyLogin()}}
 async function fyCallback(){const u=new URL(location.href),code=u.searchParams.get('auth_code');if(!code)return;const c=fyCfg();
   history.replaceState(null,'',FY.redir);if(u.searchParams.get('state')&&c.state&&u.searchParams.get('state')!==c.state){c.err='State match nahi hua — dobara login kijiye';put('fy_cfg',c);return}
   try{const r=await fetch(FY.api+'/api/v3/validate-authcode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({grant_type:'authorization_code',appIdHash:c.hash,code})}),j=await r.json();
@@ -677,7 +678,7 @@ function fyPanel(){const el=$('sFy');if(!el)return;const c=fyCfg(),on=!!fyTok();
       <li>Permissions mein <b>Data / Market data</b> chuniye (order wali zaroorat nahi).</li>
       <li>App ban jaane par <b>App ID</b> aur <b>Secret ID</b> yahan daal kar <b>Fyers se Login</b> dabaiye.</li>
       <li>Fyers ka login page khulega (OTP/TOTP) → wapas yahin aa jaayenge aur data LIVE ho jaayega.</li></ol>
-      <p class="hint">Token roz subah 6:30 baje expire hota hai. Pehle login ke baad 15 din tak roz sirf <b>PIN</b> daalna hai (PIN save nahi hota); 15 din baad ek baar poora OTP login. App ID / token sirf isi device ke browser mein rehte hain; Secret ID save nahi hota, sirf uska hash.</p></details>`;
+      <p class="hint">Token roz subah 6:30 baje expire hota hai. SEBI ke retail-algo niyam ke kaaran Fyers ne PIN wala login band kar diya hai, ab <b>roz ek baar OTP se login</b> zaroori hai. Ek laptop par login karke "💻 Doosre laptop / mobile par ye login bhejo" se doosre device par bhej sakte hain. App ID / token sirf isi device ke browser mein rehte hain; Secret ID save nahi hota, sirf uska hash.</p></details>`;
   $('fyGo').onclick=fyLogin;if($('fyShGo'))$('fyShGo').onclick=()=>{const i=$('fyShPin'),v=i.value;i.value='';fyShareMake(v)};if($('fyPinGo')){const go=async()=>{const i=$('fyPinIn'),v=i.value;i.value='';await fyPin(v)};$('fyPinGo').onclick=go;$('fyPinIn').onkeydown=e=>{if(e.key==='Enter')go()}}try{fyBar()}catch(e){}if($('fyOff'))$('fyOff').onclick=()=>{put('fy_cfg',{app:c.app});fyPanel();chart()};
   if($('fyCp'))$('fyCp').onclick=()=>{try{navigator.clipboard.writeText(FY.redir);$('fyCp').textContent='✓ Copied'}catch(e){}};
   const f=document.querySelector('details[data-f="fy"] em');if(f)f.textContent=on?'LIVE':'Delayed'}
