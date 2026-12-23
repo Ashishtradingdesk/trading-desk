@@ -57,7 +57,7 @@ except Exception as e:
 # GLD (SPDR Gold Trust) holdings — tonnes
 try:
     txt = get('https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv')
-    rows = list(csv.reader(io.StringIO(txt)))
+    rows = list(csv.reader(txt.replace('\r\n', '\n').replace('\r', '\n').splitlines()))
     hi = next(i for i, r in enumerate(rows) if r and r[0].strip().lower() == 'date')
     head = [h.strip().lower() for h in rows[hi]]
     ti = next(i for i, h in enumerate(head) if 'tonnes' in h)
