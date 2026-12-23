@@ -64,7 +64,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.0.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.0.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -1831,7 +1831,7 @@ function tgSVG(r,R,H){if(!tgOn()||S.hid.tgl||!r.raw||!r.raw.length){if(r.tgD)r.t
     T={...T0,ign:T0.ign.filter(ok2),sigs:T0.sigs.filter(s=>ok2(s.i)),ev:T0.ev.filter(e=>ok2(e.i)),lines:T0.lines.filter(l=>ok2(l.i0))}}
   const fs={S:10,M:11,L:12.5}[P.ls]||11,lh=fs+2.5;
   const lab=(x,yy,up,t,bg,fg)=>{const L=t.split('\n'),w=Math.max(...L.map(s=>mT(s,fs,700)))+14,h=L.length*lh+5,ty0=up?yy+16:yy-16-h,ty=lbPlace(r,x,w,h,ty0,up);
-    return (ty!==ty0?`<line x1="${x}" y1="${yy}" x2="${x}" y2="${up?ty-6:ty+h+6}" stroke="${bg}" stroke-width="1"/>`:'')+`<polygon class="nb" points="${x},${up?ty-6:ty+h+6} ${x-5},${up?ty:ty+h} ${x+5},${up?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/>`+L.map((s,q)=>`<text class="nb" x="${x}" y="${ty+lh+q*lh}" fill="${fg}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(s)}</text>`).join('')};
+    return (ty!==ty0?`<line x1="${x}" y1="${up?yy+7:yy-7}" x2="${x}" y2="${up?ty-6:ty+h+6}" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="1 3" stroke-linecap="round" opacity=".9"/>`:'')+`<polygon class="nb" points="${x},${up?ty-6:ty+h+6} ${x-5},${up?ty:ty+h} ${x+5},${up?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/>`+L.map((s,q)=>`<text class="nb" x="${x}" y="${ty+lh+q*lh}" fill="${fg}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(s)}</text>`).join('')};
   if(ok&&T){
     let run0=null;const flush=(a,b)=>{const xa=X(a),xb=X(b);if(xa==null||xb==null||xb<-sp||xa>R)return;o+=`<rect x="${xa-sp/2}" y="0" width="${xb-xa+sp}" height="${H}" fill="rgba(128,128,128,.15)"/>`};
     T.ign.forEach(i=>{if(run0==null)run0=[i,i];else if(i===run0[1]+1)run0[1]=i;else{flush(...run0);run0=[i,i]}});if(run0)flush(...run0);
@@ -2022,10 +2022,10 @@ function vbSVG(r,R,H){if(!vbOn()||S.hid.vb||!r.raw||!r.raw.length){if(r.vbD)r.vb
     o+=ln(up?s.h:s.l,'#2962ff','',up?'BUY >':'SELL <',2)+ln(up?s.l:s.h,'#e53935','6 4','SL',2);
     /* label */
     const lab=(i,t,bg,below)=>{const x=X(i),bb=B[i],ye=y(below?bb.low:bb.high);if(x==null||ye==null)return'';const w=mT(t,fs,800)+14,h=fs+7,ty0=below?ye+16:ye-16-h,ty=lbPlace(r,x,w,h,ty0,below);
-      return(ty!==ty0?`<line x1="${x}" y1="${ye}" x2="${x}" y2="${below?ty-5:ty+h+5}" stroke="${bg}" stroke-width="1.2"/>`:'')+`<polygon class="nb" points="${x},${below?ty-5:ty+h+5} ${x-5},${below?ty:ty+h} ${x+5},${below?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/><text class="nb" x="${x}" y="${ty+h/2+fs*.36}" fill="#fff" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
+      return(ty!==ty0?`<line x1="${x}" y1="${below?ye+7:ye-7}" x2="${x}" y2="${below?ty-5:ty+h+5}" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="1 3" stroke-linecap="round" opacity=".9"/>`:'')+`<polygon class="nb" points="${x},${below?ty-5:ty+h+5} ${x-5},${below?ty:ty+h} ${x+5},${below?ty:ty+h}" fill="${bg}"/><rect class="nb" x="${x-w/2}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${bg}"/><text class="nb" x="${x}" y="${ty+h/2+fs*.36}" fill="#fff" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
     o+=lab(s.i,'🚄 VB '+(up?'BUY':'SELL')+' · QTY '+s.qty,'#b45309',!up);
     {const xb=X(s.i),yb=y(up?b.low:b.high);if(xb!=null&&yb!=null){const t='Pichhli Vol '+fv(s.pv)+'  |  Entry Vol '+fv(s.v),w=mT(t,fs,800)+16,h=fs+8,x1=Math.max(2,Math.min(R-w-2,xb-w/2)),ty=lbPlace(r,x1+w/2,w,h,up?yb+44:yb-44-h,up);
-      o+=`<line x1="${xb}" y1="${up?ty:ty+h}" x2="${xb}" y2="${up?yb+3:yb-3}" stroke="#9aa0a6" stroke-width=".8" stroke-dasharray="2 2"/><rect class="nb" x="${x1}" y="${ty}" width="${w}" height="${h}" rx="3" fill="#fff" fill-opacity=".8" stroke="#000"/><text class="nb" x="${x1+w/2}" y="${ty+h/2+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`}}
+      o+=`<line x1="${xb}" y1="${up?ty:ty+h}" x2="${xb}" y2="${up?yb+8:yb-8}" stroke="#9aa0a6" stroke-width=".8" stroke-dasharray="1 3" stroke-linecap="round"/><rect class="nb" x="${x1}" y="${ty}" width="${w}" height="${h}" rx="3" fill="#fff" fill-opacity=".8" stroke="#000"/><text class="nb" x="${x1+w/2}" y="${ty+h/2+fs*.36}" fill="#000" font-size="${fs}" font-weight="800" text-anchor="middle">${esc(t)}</text>`}}
     s.ev.filter(e=>e.k==='BUY'||e.k==='SELL'||e.k==='SL HIT'||e.k==='SL').forEach(e=>{const m=e.k==='BUY'?['BUY '+pf(e.p),'#16a34a',1]:e.k==='SELL'?['SELL '+pf(e.p),'#dc2626',0]:/^T/.test(e.k)?[e.k,'#0d9488',!up]:e.k==='CANCEL'?['CANCEL','#787b86',up]:[e.k,'#7f1d1d',up];o+=lab(e.i,m[0],m[1],m[2])})});
   const last=(r.vb||[]).filter(s=>Math.floor(B[s.i].time/86400)===Math.floor(B[n-1].time/86400)).pop();vbBox(r,ok,last||null);return o}
 /* AmiBroker jaisa QTY/SL/R/S box — pakad kar hilao, click = chhota/bada */
