@@ -66,7 +66,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.8.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.9</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -560,7 +560,7 @@ function fyBudget(){const td=(Date.now()/1000+19800)%86400,early=td>=33300&&td<3
 var WS={s:null,on:0,cap:90,subs:new Map(),rev:{},err:'',last:0,t:0,loading:0,rq:0};window.WS=WS;
 function wsLoad(){return new Promise(res=>{if(window.FyDataSocket)return res(1);if(WS.loading)return res(0);WS.loading=1;const sc=document.createElement('script');sc.src=(APP==='nse'?'../':'')+'fyds.js?v=2';sc.onload=()=>{WS.loading=0;res(1)};sc.onerror=()=>{WS.loading=0;WS.err='socket file load nahi hui';res(0)};document.head.appendChild(sc)})}
 function wsWant(){const out=[],seen=new Set(),add=s=>{if(!s||seen.has(s)||!isYF(s))return;seen.add(s);out.push(s)};
-  add(cur);['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX'].forEach(add);try{Object.values(ST.tr||{}).filter(o=>o.res==='OPEN').forEach(o=>add(o.s))}catch(e){}try{tgTop()}catch(e){}
+  add(cur);['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX'].forEach(add);try{allSyms().filter(isN50).forEach(add)}catch(e){}try{Object.values(ST.tr||{}).filter(o=>o.res==='OPEN').forEach(o=>add(o.s))}catch(e){}try{tgTop()}catch(e){}
   try{Object.keys(TGSEEN.g||{}).concat(Object.keys(TGSEEN.l||{})).forEach(add)}catch(e){}
   try{Object.entries(VBS.res||{}).filter(([,o])=>o&&(o.st===1||o.st===2)).forEach(([s])=>add(s))}catch(e){}
   try{Object.keys(TGS&&TGS.res||{}).forEach(s=>{const o=TGS.res[s];if(o&&(o.st===1||o.st===2))add(s)})}catch(e){}
@@ -1798,7 +1798,7 @@ function tgTop(){const P=S.tg,N=+P.topN||10,d=Math.floor((Date.now()/1000+19800)
   g.forEach(s=>TGSEEN.g[s]=1);l.forEach(s=>TGSEEN.l[s]=1);const m=PX[P.mi||'NSE:NIFTY'],mc=m&&m.c!=null?+m.c:null;return{g,l,mc,up:mc==null?null:mc>=0,n:U.length}}
 function tgAllow(sym,dir,nt){const P=S.tg,T=tgTop();if(!nt&&+P.mt&&T.up!=null&&(T.up?dir!==1:dir!==-1))return false;return true}
 const tgIsTop=s=>!!(TGSEEN.g[s]||TGSEEN.l[s]);
-function tgPrio(L){tgTop();const W=new Set(wl),r=s=>s===cur?0:(+S.tg.top&&tgIsTop(s))?1:lcIsCand(s)?2:isN50(s)?3:W.has(s)?4:5;return L.map((s,i)=>[s,r(s),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
+function tgPrio(L){tgTop();const W=new Set(wl),r=s=>s===cur?0:isN50(s)?1:(+S.tg.top&&tgIsTop(s))?2:lcIsCand(s)?3:W.has(s)?4:5;return L.map((s,i)=>[s,r(s),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
 function tgRankTxt(sym){const T=tgTop(),i=T.g.indexOf(sym),j=T.l.indexOf(sym);return tgIsIdx(sym)?'Index':i>=0?'Top Gainer #'+(i+1):j>=0?'Top Loser #'+(j+1):TGSEEN.g[sym]?'Aaj Top Gainer raha':TGSEEN.l[sym]?'Aaj Top Loser raha':'Top '+(+S.tg.topN||5)+' mein nahi'}
 const tgIsIdx=s=>/^(NSE:(NIFTY|BANKNIFTY|CNXFINANCE|NIFTYMIDCAP|CNX[A-Z]+|NIFTY[A-Z0-9_]*)|BSE:(SENSEX|BANKEX|BSE[0-9A-Z_]*))$/.test(s)&&!/^NSE:NIFTY[A-Z]*-EQ$/.test(s);
 const tgOn=()=>APP==='nse'&&S.tg&&S.tg.on&&isYF(cur);
@@ -2096,7 +2096,7 @@ function vbPanel(){const el=$('sVbs');if(!el)return;const L=vbList(),PL=L,done=P
   const A=Object.values(VBS.res).filter(o=>o.sigT&&o.day===today&&L.includes(o.sym)),tm=t=>new Date((t-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
   const stx=o=>o.st===1?(o.dir>0?'BUY above '+pf(o.h):'SELL below '+pf(o.l)):o.st===2?(o.dir>0?'IN BUY':'IN SELL')+(o.hit?' · T'+o.hit+' ✔':''):(o.ev.length?o.ev[o.ev.length-1].k:'Closed');
   const row=o=>{const up=o.dir>0,T=up?o.R:o.S;return`<div class="tgr ${up?'b':'s'} st${o.st}" data-vbo="${esc(o.sym)}"><b>${smStar(o.sym)}${esc(o.sym.split(':')[1])}</b><span>${esc(stx(o))}</span><small>${(o.st===1||o.st===2)?scBadge(vbSc(o))+'<br>':''}${smTag(o.sym)?smTag(o.sym).slice(4)+'<br>':''}QTY ${o.qty} · SL ${pf(up?o.l:o.h)} (${pf(o.rng)}) · ${up?'R':'S'}1 ${pf(T[0])} · ${up?'R':'S'}2 ${pf(T[1])} · ${up?'R':'S'}3 ${pf(T[2])} · setup ${tm(o.sigT)} · Vol pichhli ${fv(o.pv||0)} → entry ${fv(o.v||0)}</small></div>`};
-  const ord=(a,b)=>(+!!smMatch(b.sym)-+!!smMatch(a.sym))||(+tgIsTop(b.sym)-+tgIsTop(a.sym))||((a.st===3)-(b.st===3))||(b.sigT-a.sigT),Bu=A.filter(o=>o.dir>0).sort(ord),Se=A.filter(o=>o.dir<0).sort(ord);
+  const ord=(a,b)=>(+isN50(b.sym)-+isN50(a.sym))||(+!!smMatch(b.sym)-+!!smMatch(a.sym))||(+tgIsTop(b.sym)-+tgIsTop(a.sym))||((a.st===3)-(b.st===3))||(b.sigT-a.sigT),Bu=A.filter(o=>o.dir>0).sort(ord),Se=A.filter(o=>o.dir<0).sort(ord);
   el.innerHTML=`<div class="tgsh"><button data-vbscan class="${+S.vb.scan?'on':''}">${+S.vb.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><button data-scall title="Saare stocks ka aaj ka data ek saath (Nifty 50 pehle, phir Nifty 500). ~500 request, 12–15 min.">${SCA.on?'⏹ Roko':'⚡ Sab stocks abhi load karo'}</button><small class="scat">${scaTxt()}</small><small>${+S.vb.on?'':'(Vande Bharat band hai) '}${done}/${PL.length} jaanche (Nifty 50 pehle)${VBS.t?' · '+new Date(VBS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''} · poora din${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi'}</small></div>`
     +(+S.tg.top?`<p class="hint" style="margin:2px 0">⭐ = aaj ke Top ${+S.tg.topN||10} Gainer/Loser (pehle scan, upar dikhte hain${+S.vb.alAll?'':', sirf inka alert'}). Baaki stocks neeche.</p>`:'')+`<p class="vbh b">🟢 BUY (${Bu.length})</p>`+(Bu.length?Bu.map(row).join(''):'<p class="hint">Aaj abhi koi BUY setup nahi.</p>')
     +`<p class="vbh s">🔴 SELL (${Se.length})</p>`+(Se.length?Se.map(row).join(''):'<p class="hint">Aaj abhi koi SELL setup nahi.</p>');
@@ -2196,7 +2196,7 @@ function pdCalc(){const out=[],P=S.pd,th=+P.rv||2,n=Math.floor(Date.now()/1000)+
     const oUp=q.o>ph,oDn=q.o<pl,side=P.md==='o'?(oUp?1:oDn?-1:0):(oUp||q.p>ph?1:oDn||q.p<pl?-1:0);if(!side)continue;
     const av=FD.av[s],rv=av?q.v/(av*fr):0,hold=side>0?q.p>ph:q.p<pl,vw=q.a?(side>0?q.p>=q.a:q.p<=q.a):true,sm=smInfo(s),inst=sm?(sm.dir===side?'same':'opp'):'',hv=rv>=th;
     out.push({s,side,rv,q,ph,pl,pc,hold,vw,sm,inst,hv,open:side>0?oUp:oDn,sig:hv&&inst==='same'&&hold&&vw})}
-  return out.sort((a,b)=>(+b.sig-+a.sig)||(+!!b.inst-+!!a.inst)||b.rv-a.rv)}
+  return out.sort((a,b)=>(+b.sig-+a.sig)||(+isN50(b.s)-+isN50(a.s))||(+!!b.inst-+!!a.inst)||b.rv-a.rv)}
 function pdPanel(){const el=$('sPd');if(!el||APP!=='nse')return;const P=S.pd,L=+P.on?pdCalc():[],th=+P.rv||2,d=Math.floor((Date.now()/1000+19800)/86400);if(PD.day!==d){PD.day=d;PD.al.clear()}
   const sig=L.filter(x=>x.sig),opp=L.filter(x=>!x.sig&&x.inst&&x.hv),only=L.filter(x=>!x.inst&&x.hv&&x.hold).slice(0,12),nm=s=>s.split(':')[1];
   if(+P.on&&+P.al&&tgMkt())sig.forEach(x=>{const k=x.s+'|'+x.side;if(PD.al.has(k))return;PD.al.add(k);try{toast({title:'🎯 '+(x.side>0?'BUY':'SELL')+' '+nm(x.s)+': '+(x.side>0?'PDH '+pf(x.ph)+' ke upar':'PDL '+pf(x.pl)+' ke neeche')+(x.open?' khula':'')+' · volume '+x.rv.toFixed(1)+'x · '+x.sm.txt,link:'#',src:'PDH/PDL + FII/DII',t:Date.now(),hi:true});if(S.nw&&S.nw.sound)beep()}catch(e){}});
@@ -2221,7 +2221,7 @@ function kpCalc(){const P=S.kp,th=+P.rv||2,out=[];
     const rv=q/av,ch=(c-pc)/pc*100,clv=h>l?(c-l)/(h-l):.5,dHi=avd?dp>=avd:dp>=40;if(rv<th||(+P.dl&&!dHi))continue;
     const dir=ch>0&&clv>=.6?1:ch<0&&clv<=.4?-1:0;if(P.sd==='b'&&dir!==1||P.sd==='s'&&dir!==-1)continue;
     const sm=smInfo(s);out.push({s,h,l,c,o,pc,q,dp,av,avd,rv,ch,clv,dir,sm,dHi,inst:sm?(dir&&sm.dir===dir?'same':dir?'opp':'any'):'',sc:rv*(dHi?1.5:1)*(dir?1.3:1)*(sm&&dir&&sm.dir===dir?2:1)})}
-  return out.sort((a,b)=>b.sc-a.sc)}
+  return out.sort((a,b)=>(+isN50(b.s)-+isN50(a.s))||b.sc-a.sc)}
 function kpPanel(){const el=$('sKp');if(!el||APP!=='nse')return;const P=S.kp,L=kpCalc(),nm=s=>s.split(':')[1],dd=PD.d?PD.d.slice(6,8)+'-'+PD.d.slice(4,6)+'-'+PD.d.slice(0,4):'';
   const has=Object.values(PD.m).some(m=>m.length>=9),fq=v=>v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed(1)+' L':v.toLocaleString('en-IN');
   const row=x=>{const t=PX[x.s],tc=t&&t.c!=null?t.c:null,fol=tc==null||!x.dir?'':(tc*x.dir>0?' · aaj bhi usi disha ✓':' · aaj ulta ✗');
@@ -2372,7 +2372,7 @@ function c2cFind(sym){const D=dailyOf(sym),n=D.length,P=S.c2c,out=[];if(n<12)ret
     for(let j=k+1;j<n;j++){const x=D[j];if(st==='wait'){if(x.high>e){st='in';hi=x.high;if(x.low<sl){st='sl';ex=sl;break}}else if(x.low<sl){st='fail';break}}
       else if(st==='in'){hi=Math.max(hi,x.high);if(x.low<=sl){st='sl';ex=sl;break}if(x.high>=tg){st='tgt';ex=tg;break}}}
     out.push({sym,t:b.time,e,sl,tg,st,hi,ex,c1:a.close,c2:b.close})}return out}
-function c2cAll(){const L=[];Object.keys(D5.m).filter(s=>wl.includes(s)||pxOK(s)).forEach(s=>{try{c2cFind(s).forEach(x=>L.push(x))}catch(e){}});return L.sort((a,b)=>b.t-a.t)}
+function c2cAll(){const L=[];Object.keys(D5.m).filter(s=>wl.includes(s)||pxOK(s)).forEach(s=>{try{c2cFind(s).forEach(x=>L.push(x))}catch(e){}});return L.sort((a,b)=>(+isN50(b.sym)-+isN50(a.sym))||b.t-a.t)}
 let C2CAL=new Set();
 function c2cPanel(){const el=$('sc2c');if(!el||APP!=='nse')return;const P=S.c2c;if(!Object.keys(D5.m).length){el.innerHTML='<p class="hint">⏳ Daily data load ho raha hai…</p>';d5Load();return}
   const L=+P.on?c2cAll():[],nm=s=>s.split(':')[1],dt=t=>new Date(t*1000).toISOString().slice(5,10).split('-').reverse().join('-'),lv=x=>{const q=PX[x.sym];return q&&q.p?+q.p:null};
@@ -2447,7 +2447,7 @@ function s7Panel(kind){const el=$('s'+kind);if(!el||APP!=='nse')return;const P=S
   const stx=o=>o.st===1?(o.dir>0?'BUY above ':'SELL below ')+pf(o.e):o.st===2?(o.dir>0?'IN BUY':'IN SELL')+(o.hit?' · T'+o.hit+' ✔':''):o.st===3?(o.ev.length?o.ev[o.ev.length-1].k:'Band'):'Cancel';
   const tm=t=>new Date((t-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
   const row=o=>`<div class="tgr ${o.dir>0?'b':'s'} st${o.st}" data-s7o="${esc(o.sym)}"><b>${smStar(o.sym)}${esc(nm(o.sym))}${o.best?' 🌟':''}${o.pref?' ⭐':''}</b><span>${esc(stx(o))}</span><small>${(o.st===1||o.st===2)?scBadge(sigScore(o.sym,o.dir,o.e,o.sl))+'<br>':''}SL ${pf(o.sl)} · T1 ${pf(o.T[0])} · T2 ${pf(o.T[1])} · T3 ${pf(o.T[2])} · setup ${tm(o.sigT)} · ${kind==='s9'&&o.lv?'S9 level '+pf(o.lv):'PDH '+pf(o.pdh)+' / PDL '+pf(o.pdl)}</small></div>`;
-  const act=A.filter(o=>o.st===1||o.st===2).sort((a,b)=>b.sigT-a.sigT),old=A.filter(o=>!(o.st===1||o.st===2)).sort((a,b)=>b.sigT-a.sigT);
+  const act=A.filter(o=>o.st===1||o.st===2).sort((a,b)=>(+isN50(b.sym)-+isN50(a.sym))||b.sigT-a.sigT),old=A.filter(o=>!(o.st===1||o.st===2)).sort((a,b)=>(+isN50(b.sym)-+isN50(a.sym))||b.sigT-a.sigT);
   el.innerHTML=`<div class="tgsh"><button data-s7k="${kind}|on" class="${+P.on?'on':''}">${+P.on?'🟢 ON':'⚪ OFF'}</button><button data-s7k="${kind}|al" class="${+P.al?'on':''}">🔔 Alert ${+P.al?'ON':'OFF'}</button><button data-scall>${SCA.on?'⏹ Roko':'⚡ Sab stocks abhi load karo'}</button><small class="scat">${scaTxt()}</small></div>`
     +(!+P.on?'<p class="hint">Band hai.</p>':`<h4 class="pdh">🟢 BUY (${act.filter(o=>o.dir>0).length})</h4>`+(act.filter(o=>o.dir>0).map(row).join('')||'<p class="hint">Abhi koi nahi.</p>')
       +`<h4 class="pdh">🔴 SELL (${act.filter(o=>o.dir<0).length})</h4>`+(act.filter(o=>o.dir<0).map(row).join('')||'<p class="hint">Abhi koi nahi.</p>')
@@ -2583,7 +2583,7 @@ async function tgScanTick(){if(APP!=='nse'||!S.tg.on||!+S.tg.scan||TGS.busy||doc
     const B=await tgBars(pick);TGS.init[pick]=1;if(B.length<10)return;
     const T=tgCalc(B,{sym:pick,idx,vm,noTrend:1});tgSave(pick,B,T);TGS.t=Date.now();renderWL()}catch(e){if(/auth/.test(e.message))return}finally{TGS.busy=0;tgPanel()}}
 function tgPanel(){const el=$('sTgs');if(!el)return;const L=tgList(),PL=L,done=PL.filter(s=>TGS.res[s]).length,today=tgDay(istNow());
-  const lt=o=>o.ev.length?o.ev[o.ev.length-1].t:o.sigT,A=Object.values(TGS.res).filter(o=>o.sigT&&L.includes(o.sym)).sort((a,b)=>(+tgIsTop(b.sym)-+tgIsTop(a.sym))||(+!!smMatch(b.sym)-+!!smMatch(a.sym))||(+a.ct-+b.ct)||(lt(b)-lt(a)));
+  const lt=o=>o.ev.length?o.ev[o.ev.length-1].t:o.sigT,A=Object.values(TGS.res).filter(o=>o.sigT&&L.includes(o.sym)).sort((a,b)=>(+isN50(b.sym)-+isN50(a.sym))||(+tgIsTop(b.sym)-+tgIsTop(a.sym))||(+!!smMatch(b.sym)-+!!smMatch(a.sym))||(+a.ct-+b.ct)||(lt(b)-lt(a)));
   const stx=o=>o.st===1?(o.dir>0?'BUY above ':'SELL below ')+pf(o.e):o.st===2?(o.dir>0?'IN BUY':'IN SELL'):o.st===3?(o.ev.length?o.ev[o.ev.length-1].k:'Closed'):'Cancel';
   const tm=t=>new Date((t-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
   el.innerHTML=`<div class="tgsh"><button data-tgscan class="${+S.tg.scan?'on':''}">${+S.tg.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><button data-scall title="Saare stocks ka aaj ka data ek saath (Nifty 50 pehle, phir Nifty 500). ~500 request, 12–15 min.">${SCA.on?'⏹ Roko':'⚡ Sab stocks abhi load karo'}</button><small class="scat">${scaTxt()}</small><small>${S.tg.on?'':'(TGL-LVB band hai) '}${done}/${PL.length} jaanche (Nifty 50 pehle)${TGS.t?' · '+new Date(TGS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''}${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi (delayed data)'}</small></div>`
