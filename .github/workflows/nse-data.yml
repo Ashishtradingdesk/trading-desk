@@ -4,9 +4,10 @@ on:
     - cron: '*/15 3-10 * * 1-5'  # 08:30-16:30 IST, Mon-Fri, har 15 min (live data Fyers se aata hai)
     - cron: '30 11 * * 1-5'      # market band hone ke baad ek baar
     - cron: '15 13 * * 1-5'      # 18:45 IST - bulk/block deals ki final file
+    - cron: '10 14-18 * * 1-5'   # shaam 7:40 se raat 12:10 IST har ghante: Gold ka data (MCX band hone tak)
   push:
     branches: [main]
-    paths: ['.github/workflows/nse-data.yml', 'tools/nse_data.py', 'tools/nse_deals.py', 'tools/nse_bias.py', 'tools/nse_symbols.json']
+    paths: ['.github/workflows/nse-data.yml', 'tools/gold_data.py', 'tools/nse_data.py', 'tools/nse_deals.py', 'tools/nse_bias.py', 'tools/nse_symbols.json']
   workflow_dispatch:
 permissions:
   contents: write
@@ -32,6 +33,9 @@ jobs:
       - name: Kal ka Bias (agle din ka andaza + hisaab)
         continue-on-error: true
         run: python3 tools/nse_bias.py out
+      - name: Gold ka data (COMEX, USD/INR, Dollar, COT, GLD)
+        continue-on-error: true
+        run: python3 tools/gold_data.py out
       - name: data branch par daalo (sirf ek commit, purana history nahi)
         run: |
           cd out
