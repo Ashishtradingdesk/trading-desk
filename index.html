@@ -66,7 +66,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.7.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v12.8</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -2191,7 +2191,7 @@ const PD={m:{},d:'',at:0,al:new Set(),day:0};window.PD=PD;window._pdT=()=>({N5,P
 async function pdLoad(){if(APP!=='nse')return;try{const r=await fetch(YFB+'_pdhl.json?t='+Math.floor(Date.now()/900000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.m)return;
   const byN={};allSyms().forEach(s=>byN[n5n(N5.map[s]||s.split(':')[1].replace(/_/g,'-'))]=s);const m={};for(const k in j.m){const s=byN[n5n(k)];if(s)m[s]=j.m[k]}PD.m=m;PD.d=j.d||'';PD.at=j.at||0;pdPanel();try{kpPanel()}catch(e){}}catch(e){}}
 function pdCalc(){const out=[],P=S.pd,th=+P.rv||2,n=Math.floor(Date.now()/1000)+19800,tod=n%86400,fr=Math.max(.08,Math.min(1,(tod-33300)/22500));
-  for(const s in PD.m){if(tgIsIdx(s))continue;const q=PX[s],m=PD.m[s];if(!q||!q.p||!q.o)continue;const [ph,pl,pc]=m;
+  for(const s in PD.m){if(tgIsIdx(s)||(!wl.includes(s)&&!pxOK(s)))continue;const q=PX[s],m=PD.m[s];if(!q||!q.p||!q.o)continue;const [ph,pl,pc]=m;
     if(q.pc&&Math.abs(q.pc-pc)/pc>.006)continue; /* kal ka data purana / mel nahi */
     const oUp=q.o>ph,oDn=q.o<pl,side=P.md==='o'?(oUp?1:oDn?-1:0):(oUp||q.p>ph?1:oDn||q.p<pl?-1:0);if(!side)continue;
     const av=FD.av[s],rv=av?q.v/(av*fr):0,hold=side>0?q.p>ph:q.p<pl,vw=q.a?(side>0?q.p>=q.a:q.p<=q.a):true,sm=smInfo(s),inst=sm?(sm.dir===side?'same':'opp'):'',hv=rv>=th;
@@ -2217,7 +2217,7 @@ window.pdLoad=pdLoad;window.kpCalc=()=>kpCalc();window.pdCalc=pdCalc;if(APP==='n
 /* ════════ 📦 Kal ka Position — pichhle din High Volume + Delivery ke saath band hue stocks (sirf NSE app) ════════ */
 if(S.kp==null)S.kp={rv:2,dl:1,sd:'all'};
 function kpCalc(){const P=S.kp,th=+P.rv||2,out=[];
-  for(const s in PD.m){const m=PD.m[s];if(m.length<9||tgIsIdx(s))continue;const [h,l,c,o,pc,q,dp,av,avd]=m;if(!av||!pc||!q)continue;
+  for(const s in PD.m){const m=PD.m[s];if(m.length<9||tgIsIdx(s)||(!wl.includes(s)&&!pxOK(s)))continue;const [h,l,c,o,pc,q,dp,av,avd]=m;if(!av||!pc||!q)continue;
     const rv=q/av,ch=(c-pc)/pc*100,clv=h>l?(c-l)/(h-l):.5,dHi=avd?dp>=avd:dp>=40;if(rv<th||(+P.dl&&!dHi))continue;
     const dir=ch>0&&clv>=.6?1:ch<0&&clv<=.4?-1:0;if(P.sd==='b'&&dir!==1||P.sd==='s'&&dir!==-1)continue;
     const sm=smInfo(s);out.push({s,h,l,c,o,pc,q,dp,av,avd,rv,ch,clv,dir,sm,dHi,inst:sm?(dir&&sm.dir===dir?'same':dir?'opp':'any'):'',sc:rv*(dHi?1.5:1)*(dir?1.3:1)*(sm&&dir&&sm.dir===dir?2:1)})}
@@ -2296,7 +2296,7 @@ const PSUB=new Set(['SBIN','BANKBARODA','PNB','CANBK','UNIONBANK','INDIANB','BAN
 const SECT={open:{}};
 function secOf(x){const i=x.i||'';if(i==='Financial Services'){if(PSUB.has(x.s))return'PSU Bank';if(/bank/i.test(x.n||'')&&!/finance|housing/i.test(x.n||''))return'Bank (Private)';return'Fin Service'}return SECN[i]||i||'Others'}
 function secCalc(){if(!N5.L||!N5.L.length)return[];const byN={};allSyms().forEach(s=>byN[n5n(N5.map[s]||s.split(':')[1].replace(/_/g,'-'))]=s);const g={};
-  N5.L.forEach(x=>{const s=byN[n5n(x.s)]||('NSE:'+x.s.replace(/[&-]/g,'_')),q=PX[s],k=secOf(x);const a=g[k]||(g[k]={k,L:[],n:0,sum:0,up:0,dn:0});
+  N5.L.forEach(x=>{const s=byN[n5n(x.s)]||('NSE:'+x.s.replace(/[&-]/g,'_')),q=PX[s],k=secOf(x);if(!wl.includes(s)&&!pxOK(s))return;const a=g[k]||(g[k]={k,L:[],n:0,sum:0,up:0,dn:0});
     a.n++;if(!q||q.c==null||!q.p)return;const c=+q.c,av=FD.av[s],fr=Math.max(.08,Math.min(1,((Date.now()/1000+19800)%86400-33300)/22500));a.L.push({s,nm:x.s,c,p:+q.p,rv:av&&q.v?q.v/(av*fr):0});a.sum+=c;if(c>0)a.up++;else if(c<0)a.dn++});
   return Object.values(g).filter(a=>a.L.length).map(a=>({...a,avg:a.sum/a.L.length,L:a.L.sort((p,q)=>q.c-p.c)})).sort((a,b)=>b.avg-a.avg)}
 function secPanel(){const el=$('sSec');if(!el||APP!=='nse')return;const L=secCalc();if(!L.length){el.innerHTML='<p class="hint">⏳ Nifty 500 ki list aur live rate load ho rahe hain… (Fyers login chahiye)</p>';return}
@@ -2372,7 +2372,7 @@ function c2cFind(sym){const D=dailyOf(sym),n=D.length,P=S.c2c,out=[];if(n<12)ret
     for(let j=k+1;j<n;j++){const x=D[j];if(st==='wait'){if(x.high>e){st='in';hi=x.high;if(x.low<sl){st='sl';ex=sl;break}}else if(x.low<sl){st='fail';break}}
       else if(st==='in'){hi=Math.max(hi,x.high);if(x.low<=sl){st='sl';ex=sl;break}if(x.high>=tg){st='tgt';ex=tg;break}}}
     out.push({sym,t:b.time,e,sl,tg,st,hi,ex,c1:a.close,c2:b.close})}return out}
-function c2cAll(){const L=[];Object.keys(D5.m).forEach(s=>{try{c2cFind(s).forEach(x=>L.push(x))}catch(e){}});return L.sort((a,b)=>b.t-a.t)}
+function c2cAll(){const L=[];Object.keys(D5.m).filter(s=>wl.includes(s)||pxOK(s)).forEach(s=>{try{c2cFind(s).forEach(x=>L.push(x))}catch(e){}});return L.sort((a,b)=>b.t-a.t)}
 let C2CAL=new Set();
 function c2cPanel(){const el=$('sc2c');if(!el||APP!=='nse')return;const P=S.c2c;if(!Object.keys(D5.m).length){el.innerHTML='<p class="hint">⏳ Daily data load ho raha hai…</p>';d5Load();return}
   const L=+P.on?c2cAll():[],nm=s=>s.split(':')[1],dt=t=>new Date(t*1000).toISOString().slice(5,10).split('-').reverse().join('-'),lv=x=>{const q=PX[x.sym];return q&&q.p?+q.p:null};
@@ -3061,7 +3061,10 @@ let WLC=get('td_wlc',{});
 var N5={L:[],K:[],set:new Set(),map:{},info:{}};
 var LC={b:{},cand:{}};
 const n5n=s=>String(s).toUpperCase().replace(/^(NSE|BSE):/,'').replace(/[^A-Z0-9]/g,'');
-const allSyms=()=>APP!=='nse'?[]:wl.filter(s=>isYF(s)).concat(N5.K);
+if(S.minPx==null)S.minPx=100;
+/* Nifty 500 mein sirf ₹100 se mehnge stocks (watchlist wale hamesha) — bhav live / kal ke close se */
+function pxOK(s){const m=+S.minPx||0;if(!m||APP!=='nse')return true;const q=typeof PX!=='undefined'&&PX[s],p=(q&&+q.p)||(typeof PD!=='undefined'&&PD.m[s]&&PD.m[s][2])||(typeof D5!=='undefined'&&D5.m[s]&&D5.m[s].length&&D5.m[s][D5.m[s].length-1].close)||0;return!p||p>m}
+const allSyms=()=>APP!=='nse'?[]:wl.filter(s=>isYF(s)).concat(N5.K.filter(pxOK));
 if(WLC['Nifty 500']==null)WLC['Nifty 500']=1;
 async function n5Load(){if(APP!=='nse')return;const g=async n=>{try{const r=await fetch(YFB+n+'?t='+Math.floor(Date.now()/3600000));return r.ok?await r.json():null}catch(e){return null}};
   const [l,a]=await Promise.all([g('_n500.json'),g('_av500.json')]);
@@ -3092,7 +3095,7 @@ async function addTopCrypto(){const L=await topCrypto(50);const n=addMany(L);fla
 if(!get('td_wl3',0)){put('td_wl3',1);setTimeout(()=>{addMany(N50.map(tvSym));addTopCrypto()},1500)}
 function tgBadge(s){if(typeof TGS==='undefined'||APP!=='nse'||!S.tg||!S.tg.on)return'';const o=TGS.res[s];if(!o||o.ct||!o.sigT||o.day!==tgDay(istNow())||!(o.st===1||o.st===2))return'';return`<i class="tgb ${o.dir>0?'b':'s'}" title="TGL-LVB ${o.st===1?'setup':'trade'}">${o.st===2?(o.dir>0?'IN BUY':'IN SELL'):(o.dir>0?'⚡B':'⚡S')}</i>`}
 function renderWL(){
-  const q=$('wlIn').value.trim().toUpperCase(),L=(APP==='nse'?wl.concat(N5.K):wl).filter(s=>!q||s.includes(q));
+  const q=$('wlIn').value.trim().toUpperCase(),L=(APP==='nse'?wl.concat(N5.K.filter(pxOK)):wl).filter(s=>!q||s.includes(q));
   $('wlCount').textContent=wl.length+' scripts';
   $('wl').innerHTML=GRP.map(g=>{const it=L.filter(s=>grp(s)===g);if(!it.length)return'';
     if(WLC[g])return`<div class="gh" data-g="${g}">▸ ${g} · ${it.length}</div>`;
