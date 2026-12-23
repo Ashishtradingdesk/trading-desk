@@ -1,24 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 300">
-  <defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#063a2e"/><stop offset="1" stop-color="#0b5d47"/></linearGradient><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#e8a317"/></linearGradient></defs>
+  <defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a4a6e"/><stop offset="1" stop-color="#0f8a6e"/></linearGradient><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset="1" stop-color="#d99a1b"/></linearGradient></defs>
   <rect width="1400" height="300" fill="url(#wb)"/>
   <g transform="translate(40,30) scale(0.4688)"><defs>
-    <radialGradient id="bgv2" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#139a74"/><stop offset=".6" stop-color="#0b5d47"/><stop offset="1" stop-color="#063a2e"/></radialGradient>
-    <linearGradient id="gd2" x1="0" y1="1" x2="0.6" y2="0"><stop offset="0" stop-color="#e8a317"/><stop offset=".55" stop-color="#ffd970"/><stop offset="1" stop-color="#fff3c4"/></linearGradient>
-    <linearGradient id="gl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <filter id="sh2" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#021f18" flood-opacity=".55"/></filter>
+    <!-- Uttar (paisa) = jal tatva: neela-hara; Poorv (badhotri) = hara -->
+    <linearGradient id="vb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f8a6e"/><stop offset=".55" stop-color="#0b6a6f"/><stop offset="1" stop-color="#0a4a6e"/></linearGradient>
+    <!-- Paschim (laabh) = dhaatu/sona: gold -->
+    <linearGradient id="vg2" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#d99a1b"/><stop offset=".55" stop-color="#ffd76a"/><stop offset="1" stop-color="#fff4c8"/></linearGradient>
+    <radialGradient id="vi2" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#14a37f"/><stop offset="1" stop-color="#0b5b63"/></radialGradient>
+    <linearGradient id="gl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="sh2" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#032a2a" flood-opacity=".5"/></filter>
+    <clipPath id="cc2"><circle cx="256" cy="256" r="196"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bgv2)"/>
-  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#ffd970" stroke-opacity=".55" stroke-width="5"/>
+  <!-- chaukor (sthirta, prithvi) -->
+  <rect width="512" height="512" rx="112" fill="url(#vb2)"/>
   <rect width="512" height="512" rx="112" fill="url(#gl2)"/>
-  <g filter="url(#sh2)">
-    <path d="M96 118 H300 C392 118 438 188 438 262 C438 336 392 404 300 404 H286" fill="none" stroke="url(#gd2)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M106 404 L206 140 L306 404" fill="none" stroke="url(#gd2)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="206" y1="150" x2="206" y2="392" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
-    <rect x="190" y="262" width="32" height="88" rx="5" fill="#ffffff"/>
-    <path d="M150 318 L204 292 L238 306 L330 248" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M308 236 L352 232 L340 274 Z" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+  <!-- gol (poornata, laabh) + sunehri ring -->
+  <circle cx="256" cy="256" r="196" fill="url(#vi2)"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="url(#vg2)" stroke-width="12"/>
+  <!-- neeche lehren (Uttar = paise ka pravaah) -->
+  <g clip-path="url(#cc2)" fill="none" stroke-linecap="round">
+    <path d="M40 392 C90 372 130 412 180 392 S270 372 320 392 S410 412 470 392" stroke="#7fe3c9" stroke-opacity=".55" stroke-width="10"/>
+    <path d="M40 424 C90 404 130 444 180 424 S270 404 320 424 S410 444 470 424" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="10"/>
+  </g>
+  <!-- ATD (sunehra), gol kono wala -->
+  <g filter="url(#sh2)" transform="translate(256 246) scale(.72) translate(-262 -262)">
+    <path d="M96 118 H300 C392 118 438 188 438 262 C438 336 392 404 300 404 H286" fill="none" stroke="url(#vg2)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M106 404 L206 140 L306 404" fill="none" stroke="url(#vg2)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="206" y1="150" x2="206" y2="392" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+    <rect x="189" y="262" width="34" height="88" rx="6" fill="#ffffff"/>
+    <!-- teer: Ishan (Uttar-Poorv) ki taraf -->
+    <path d="M150 318 L204 292 L238 306 L336 244" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M312 230 L362 226 L348 274 Z" fill="#ffffff" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
   </g>
 </g>
   <text x="330" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="92" font-weight="800" fill="#ffffff">Ashish <tspan fill="url(#wt)">Trading</tspan> Desk</text>
-  <text x="334" y="215" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" font-weight="600" fill="#ffd970" fill-opacity=".85" letter-spacing="6">NSE · BSE · CRYPTO · GOLD</text>
+  <text x="334" y="215" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" font-weight="600" fill="#ffd76a" fill-opacity=".9" letter-spacing="6">NSE · BSE · CRYPTO · GOLD</text>
 </svg>
