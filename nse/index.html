@@ -66,7 +66,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -515,7 +515,7 @@ const TFS=[['1','1m','1m',1],['2','2m','1m',2],['3','3m','3m',1],['5','5m','5m',
 const MONTF={'1M':1,'6M':6,'12M':12,'24M':24};
 const bkt=(c,t)=>{const n=MONTF[c];if(!n)return Math.floor(t/SEC[c])*SEC[c];const d=new Date((t-19800)*1000),i=Math.floor((d.getUTCFullYear()*12+d.getUTCMonth())/n)*n;return Date.UTC(Math.floor(i/12),i%12,1)/1000+19800};
 const bktEnd=(c,t)=>{const n=MONTF[c];if(!n)return t+SEC[c];const d=new Date((t-19800)*1000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)/1000+19800};
-const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['PWH','Prev Week High','#4da3ff'],['PWL','Prev Week Low','#ff9f43'],['CWH','Current Week High','#7fd1ff'],['CWL','Current Week Low','#ffc27a'],['PMH','Prev Month High','#c08bff'],['PML','Prev Month Low','#ff7ab6'],['CMH','Current Month High','#e2c9ff'],['CML','Current Month Low','#ffb3d1']];
+const LV=[['PDH','Prev Day High','#16c784'],['PDL','Prev Day Low','#ea3943'],['DH','Aaj ka Day High','#22d3ee'],['DL','Aaj ka Day Low','#f472b6'],['PWH','Prev Week High','#4da3ff'],['PWL','Prev Week Low','#ff9f43'],['CWH','Current Week High','#7fd1ff'],['CWL','Current Week Low','#ffc27a'],['PMH','Prev Month High','#c08bff'],['PML','Prev Month Low','#ff7ab6'],['CMH','Current Month High','#e2c9ff'],['CML','Current Month Low','#ffb3d1']];
 let cur=get('td_sym','BSE:SENSEX'),S=Object.assign({lay:1,ha:0,tfs:['15','5','60','D'],lv:['PDH','PDL','PWH','PWL'],ob:['15','240'],eng:'own',col:'#4da3ff',mag:0,hide:0,vp:{on:0,mode:'vis',rows:24,va:70},mp:{on:1,exp:'',src:'delta'},ses:{asia:1,ldn:1,ny:1,syd:0,brk:1,hl:1},vol:1},get('td_cs',{}));
 if(!S.ct)S.ct=S.ha?'ha':'c';
 if(!S.vp3){if(S.vp.mode==='vis')S.vp.mode='day';S.vp3=1;try{LS.setItem('td_cs',JSON.stringify(S))}catch(e){}}
@@ -2911,7 +2911,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 $('sEng').onclick=e=>{const b=e.target.closest('button');if(b){S.eng=b.dataset.v;saveS();chart()}};
 async function levels(id){
   try{const s=binSym(cur),[d,w,m]=await Promise.all([kl(s,'1d',2),kl(s,'1w',2),kl(s,'1M',2)]);if(id!==run)return;
-    LVL={PDH:d[0].high,PDL:d[0].low,PWH:w[0].high,PWL:w[0].low,CWH:w[1].high,CWL:w[1].low,PMH:m[0].high,PML:m[0].low,CMH:m[1].high,CML:m[1].low};
+    LVL={PDH:d[0].high,PDL:d[0].low,DH:d[1]?d[1].high:null,DL:d[1]?d[1].low:null,PWH:w[0].high,PWL:w[0].low,CWH:w[1].high,CWL:w[1].low,PMH:m[0].high,PML:m[0].low,CMH:m[1].high,CML:m[1].low};
     levels._n=0;
   }catch(e){if(id!==run)return;LVL={};
     /* Fyers limit/der: kal ka High/Low NSE bhavcopy file se turant, aur thodi der mein dobara koshish */
@@ -2987,9 +2987,13 @@ function mpPanel(){
   el.querySelectorAll('[data-mpx]').forEach(b=>b.onclick=()=>{S.mp.exp=b.dataset.mpx;saveS();mpPanel();drawLv();ver++});
   if($('mpTwo'))$('mpTwo').onchange=x=>{S.mp.two=x.target.checked?1:0;saveS();drawLv()};
 }
+/* Gold chart par hamesha: PDH/PDL, Aaj ka DH/DL, PWH/PWL, pichhle + is mahine ka High/Low */
+const GOLDLV=['PDH','PDL','DH','DL','PWH','PWL','PMH','PML','CMH','CML'],isGoldSym=s=>/XAU|PAXG|GOLD/i.test(String(s||''));
+/* Aaj ka Day High / Low live badhta-ghatta rahe */
+setInterval(()=>{try{const r=cells[0];if(!r||!r.raw||!r.raw.length||LVL.DH==null)return;const b=r.raw[r.raw.length-1];let ch=0;if(b.high>LVL.DH){LVL.DH=b.high;ch=1}if(b.low<LVL.DL){LVL.DL=b.low;ch=1}if(ch)drawLv()}catch(e){}},15000);
 function drawLv(){
   cells.forEach(r=>{if(!r.ch)return;r.lines.forEach(l=>r.se.removePriceLine(l));r.lines=[];if(S.hid.lv)return;
-    r.lines=LV.filter(([k])=>S.lv.includes(k)&&LVL[k]!=null).map(([k,,c])=>r.se.createPriceLine({price:LVL[k],color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:k}));
+    const sel=isGoldSym(cur)?new Set([...S.lv,...GOLDLV]):new Set(S.lv);r.lines=LV.filter(([k])=>sel.has(k)&&LVL[k]!=null).map(([k,,c])=>r.se.createPriceLine({price:LVL[k],color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:k}));
     const e=mpExp();if(S.mp.on&&e&&MP.by[e])r.lines.push(r.se.createPriceLine({price:MP.by[e].mp,color:S.th==='light'?'#a66f00':'#ffd166',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Max Pain '+e+' ('+((S.mp.src||'delta')==='delta'?'Delta':'Deribit')+')'}));
     if(S.mp.on&&S.mp.two!==0&&e){const i2=MP.list.indexOf(e),e2=MP.list[i2+1];if(e2&&MP.by[e2]&&MP.by[e2].mp!==MP.by[e].mp)r.lines.push(r.se.createPriceLine({price:MP.by[e2].mp,color:S.th==='light'?'#a66f00':'#ffd166',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'MP '+e2}))}
     if(S.mp.walls&&e&&MP.by[e]){const v=MP.by[e];r.lines.push(r.se.createPriceLine({price:v.cw,color:'#ea3943',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Call wall '+oiF(v.cwo)}),r.se.createPriceLine({price:v.pw,color:'#16c784',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Put wall '+oiF(v.pwo)}))}});
