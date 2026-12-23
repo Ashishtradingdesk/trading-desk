@@ -1,23 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141c2b"/><stop offset="1" stop-color="#070a10"/></linearGradient>
-    <linearGradient id="og" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffb020"/></linearGradient>
-    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".10"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="og" x1="0" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffb020"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#gl)"/>
-  <!-- A ke do pair (orange) -->
-  <path d="M110 430 L256 82 L402 430" fill="none" stroke="url(#og)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- andar teen candles (badhte hue) -->
-  <g stroke-linecap="round">
-    <line x1="205" y1="318" x2="205" y2="398" stroke="#ef4444" stroke-width="7"/>
-    <rect x="190" y="330" width="30" height="48" rx="5" fill="#ef4444"/>
-    <line x1="256" y1="262" x2="256" y2="392" stroke="#22c55e" stroke-width="7"/>
-    <rect x="241" y="282" width="30" height="88" rx="5" fill="#22c55e"/>
-    <line x1="307" y1="300" x2="307" y2="400" stroke="#22c55e" stroke-width="7"/>
-    <rect x="292" y="312" width="30" height="64" rx="5" fill="#22c55e"/>
-  </g>
-  <!-- trend arrow = A ki crossbar -->
-  <path d="M120 300 L196 250 L246 276 L388 178" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M352 166 L414 160 L398 220 Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/><rect width="512" height="512" rx="112" fill="url(#gl)"/>
+  <!-- T ki upar wali line + D ka bowl (ek hi rasta) -->
+  <path d="M96 118 H300 C392 118 438 188 438 262 C438 336 392 404 300 404 H286" fill="none" stroke="url(#og)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- A ke do pair: apex T ki line ke beech se -->
+  <path d="M106 404 L206 140 L306 404" fill="none" stroke="url(#og)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- T ka danda = candle (hara) -->
+  <line x1="206" y1="150" x2="206" y2="392" stroke="#22c55e" stroke-width="9" stroke-linecap="round"/>
+  <rect x="190" y="262" width="32" height="88" rx="5" fill="#22c55e"/>
+  <!-- A ki crossbar = upar jaata teer -->
+  <path d="M150 318 L204 292 L238 306 L330 248" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M308 236 L352 232 L340 274 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
 </svg>
