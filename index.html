@@ -66,7 +66,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.0.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.0.2</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -2287,6 +2287,7 @@ function stPanel(){const el=$('sSt');if(!el||APP!=='nse')return;stLoad();const L
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.f==='st'&&t.open)try{stPanel()}catch(x){}},true);
 window._secT=()=>({secCalc,secPanel,N5,PX});
 window._pnT=()=>({pnCalc,S});
+window._btT=()=>({vbCalc,tgCalc,s7Calc,pnCalc,D5,S,s9Lv,tallIdx}); /* backtest ke liye */
 window._s7T=()=>({s7Calc,S,D5,c2cFind,s9Lv});
 window._sgT=()=>({sigScore,scBadge,PX,PD,SCB});
 window._scT=()=>({lcMerge,tgPrio,LC,N50S,tgCalc,S,drFeed,DRM,PX,drHtml});
