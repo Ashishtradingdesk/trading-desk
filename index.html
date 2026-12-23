@@ -64,7 +64,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.8.1</small></h1>
+  <h1>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v11.9</small></h1>
   <div class="clock"><span id="ist">--:--:--</span><span id="mkt" class="pill">--</span><span id="mcx" class="pill">--</span><span id="cry" class="pill" style="background:#16c784;color:#000">Crypto 24x7</span></div>
 </header>
 
@@ -544,7 +544,7 @@ function fyDayN(){const o=get('fy_day',{});return o.d===fyDayK()?+o.n||0:0}
 function fyDayAdd(){const d=fyDayK(),o=get('fy_day',{});put('fy_day',{d,n:(o.d===d?+o.n||0:0)+1,out:o.d===d?o.out:0})}
 function fyDayOut(){const o=get('fy_day',{});return o.d===fyDayK()&&!!o.out}
 /* background (scanner / watchlist) ko din bhar baraabar baanto; chart ke liye aakhir tak 400 bachao */
-function fyBudget(){if(fyDayOut()||fyMin()>=8)return false; /* background: max 8 request/minute (din bhar ~3,000) */const n=fyDayN(),t=(Date.now()/1000+19800)%86400,f=Math.max(0,Math.min(1,(t-32400)/(56100-32400)));return n<Math.min(FY.DAY-400,500+(FY.DAY-900)*f)}
+function fyBudget(){const td=(Date.now()/1000+19800)%86400,early=td>=33300&&td<39000;if(fyDayOut()||fyMin()>=(early?16:6))return false; /* background: 9:15–10:50 tak 16/min, baaki 6/min (din bhar ~3,200) */const n=fyDayN(),t=(Date.now()/1000+19800)%86400,f=Math.max(0,Math.min(1,(t-32400)/(56100-32400)));return n<Math.min(FY.DAY-400,500+(FY.DAY-900)*f)}
 /* ════════ Fyers Data WebSocket — live rate bina request ke (Standard: 100 symbol tak) ════════ */
 var WS={s:null,on:0,cap:90,subs:new Map(),rev:{},err:'',last:0,t:0,loading:0,rq:0};window.WS=WS;
 function wsLoad(){return new Promise(res=>{if(window.FyDataSocket)return res(1);if(WS.loading)return res(0);WS.loading=1;const sc=document.createElement('script');sc.src=(APP==='nse'?'../':'')+'fyds.js?v=2';sc.onload=()=>{WS.loading=0;res(1)};sc.onerror=()=>{WS.loading=0;WS.err='socket file load nahi hui';res(0)};document.head.appendChild(sc)})}
@@ -2068,16 +2068,16 @@ function vbLtp(){const today=tgDay(istNow());Object.values(VBS.res).forEach(o=>{
     else{while(o.hit<3&&(up?p>=T[o.hit]:p<=T[o.hit])){o.hit++;const k='T'+o.hit+' ✔';o.ev.push({k,t:istNow()});vbAlert(o.sym,o.sigT+'|'+k,'🎯 🚄 VB '+nm+': '+k+' ('+pf(T[o.hit-1])+')')}if(o.hit>=3)o.st=3}}})}
 async function vbScanTick(){if(APP!=='nse'||!+S.vb.on||!+S.vb.scan||VBS.busy||document.hidden)return;vbLtp();const L=vbList();if(!L.length)return;
   const mkt=tgMkt(),fb=tgBarNow(),tod=istNow()%86400,hm=s=>{const [h,m]=String(s).split(':');return(+h)*3600+(+m)*60},w1=hm(S.vb.t1)+300,w2=hm(S.vb.t2)+300,inW=tod>=w1&&tod<=w2,today=tgDay(istNow());
-  const need=s=>{const o=VBS.res[s];if(!o)return!VBS.init[s];if(!mkt)return false;if(o.st===1||o.st===2)return false;if(!tgIsTop(s)&&!lcIsCand(s))return false;return inW&&o.fb<fb};
+  const need=s=>{if(!mkt)return false;if(!tgIsTop(s)&&!lcIsCand(s)&&s!==cur)return false;const o=VBS.res[s];if(!o)return!VBS.init[s];if(o.st===1||o.st===2)return false;return inW&&o.fb<fb};
   if(fyOn()&&(FY.fg>0||fyMin()>=FY.cap*.5||(FY.pause&&Date.now()<FY.pause)||!fyBudget()))return;
   let pick=null;for(const s of L)if(need(s)){pick=s;break}if(!pick){vbPanel();return}
   VBS.busy=1;try{const B=await tgBars(pick);VBS.init[pick]=1;if(B.length<10)return;vbSave(pick,B,vbCalc(B));VBS.t=Date.now();renderWL()}catch(e){VBS.init[pick]=1}finally{VBS.busy=0;vbPanel()}}
-function vbPanel(){const el=$('sVbs');if(!el)return;const L=vbList(),done=L.filter(s=>VBS.res[s]).length,today=tgDay(istNow());
+function vbPanel(){const el=$('sVbs');if(!el)return;const L=vbList(),PL=L.filter(s=>tgIsTop(s)||lcIsCand(s)),done=PL.filter(s=>VBS.res[s]).length,today=tgDay(istNow());
   const A=Object.values(VBS.res).filter(o=>o.sigT&&o.day===today&&L.includes(o.sym)),tm=t=>new Date((t-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
   const stx=o=>o.st===1?(o.dir>0?'BUY above '+pf(o.h):'SELL below '+pf(o.l)):o.st===2?(o.dir>0?'IN BUY':'IN SELL')+(o.hit?' · T'+o.hit+' ✔':''):(o.ev.length?o.ev[o.ev.length-1].k:'Closed');
   const row=o=>{const up=o.dir>0,T=up?o.R:o.S;return`<div class="tgr ${up?'b':'s'} st${o.st}" data-vbo="${esc(o.sym)}"><b>${smStar(o.sym)}${esc(o.sym.split(':')[1])}</b><span>${esc(stx(o))}</span><small>${smTag(o.sym)?smTag(o.sym).slice(4)+'<br>':''}QTY ${o.qty} · SL ${pf(up?o.l:o.h)} (${pf(o.rng)}) · ${up?'R':'S'}1 ${pf(T[0])} · ${up?'R':'S'}2 ${pf(T[1])} · ${up?'R':'S'}3 ${pf(T[2])} · setup ${tm(o.sigT)} · Vol pichhli ${fv(o.pv||0)} → entry ${fv(o.v||0)}</small></div>`};
   const ord=(a,b)=>(+!!smMatch(b.sym)-+!!smMatch(a.sym))||(+tgIsTop(b.sym)-+tgIsTop(a.sym))||((a.st===3)-(b.st===3))||(b.sigT-a.sigT),Bu=A.filter(o=>o.dir>0).sort(ord),Se=A.filter(o=>o.dir<0).sort(ord);
-  el.innerHTML=`<div class="tgsh"><button data-vbscan class="${+S.vb.scan?'on':''}">${+S.vb.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><small>${+S.vb.on?'':'(Vande Bharat band hai) '}${done}/${L.length} scan${VBS.t?' · '+new Date(VBS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''} · poora din${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi'}</small></div>`
+  el.innerHTML=`<div class="tgsh"><button data-vbscan class="${+S.vb.scan?'on':''}">${+S.vb.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><small>${+S.vb.on?'':'(Vande Bharat band hai) '}${done}/${PL.length} (Top + candidate) jaanche${VBS.t?' · '+new Date(VBS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''} · poora din${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi'}</small></div>`
     +(+S.tg.top?`<p class="hint" style="margin:2px 0">⭐ = aaj ke Top ${+S.tg.topN||10} Gainer/Loser (pehle scan, upar dikhte hain${+S.vb.alAll?'':', sirf inka alert'}). Baaki stocks neeche.</p>`:'')+`<p class="vbh b">🟢 BUY (${Bu.length})</p>`+(Bu.length?Bu.map(row).join(''):'<p class="hint">Aaj abhi koi BUY setup nahi.</p>')
     +`<p class="vbh s">🔴 SELL (${Se.length})</p>`+(Se.length?Se.map(row).join(''):'<p class="hint">Aaj abhi koi SELL setup nahi.</p>');
   const em=document.querySelector('details[data-f="vbs"] em');if(em){const a=A.filter(o=>o.st===1||o.st===2);em.textContent=A.length?'🟢'+Bu.length+' 🔴'+Se.length:''}}
@@ -2327,17 +2327,17 @@ function tgLtp(){const nm=s=>s.split(':')[1];Object.values(TGS.res).forEach(o=>{
     else if(o.dir>0?p>=o.t:p<=o.t){o.st=3;o.ev.push({k:'TARGET ✔',t:istNow()});tgAlert(o.sym,sk+'|TARGET ✔','🎯 TGL TARGET HIT: '+nm(o.sym))}}})}
 async function tgScanTick(){if(APP!=='nse'||!S.tg.on||!+S.tg.scan||TGS.busy||document.hidden)return;tgLtp();
   const L=tgList();if(!L.length)return;const mkt=tgMkt(),fb=tgBarNow(),one=+S.tg.one;
-  const tgEnd=(()=>{const [h,m]=String(S.tg.s2||'10:45').split(':');return(+h)*3600+(+m)*60+300})(),need=s=>{const o=TGS.res[s];if(!o)return!TGS.init[s];if(!mkt)return false;if(o.fb>=fb)return false;if(istNow()%86400>tgEnd)return false;if(!tgIsTop(s)&&!lcIsCand(s))return false;if(o.day!==tgDay(istNow()))return true;if(o.st===2||o.st===3)return false;if(one&&o.sigT)return false;return true};
+  const tgEnd=(()=>{const [h,m]=String(S.tg.s2||'10:45').split(':');return(+h)*3600+(+m)*60+300})(),need=s=>{if(!mkt)return false;if(istNow()%86400>tgEnd)return false;if(!tgIsTop(s)&&!lcIsCand(s)&&s!==cur)return false;const o=TGS.res[s];if(!o)return!TGS.init[s];if(o.fb>=fb)return false;if(o.day!==tgDay(istNow()))return true;if(o.st===2||o.st===3)return false;if(one&&o.sigT)return false;return true};
   if(fyOn()&&(FY.fg>0||fyMin()>=FY.cap*.5||(FY.pause&&Date.now()<FY.pause)||!fyBudget()))return;
   let pick=null;for(const s of L)if(need(s)){pick=s;break}if(!pick){tgPanel();return}
   TGS.busy=1;try{const idx=tgIsIdx(pick);let vm=null;if(idx){vm=await tgFutVol(pick);if(!vm){TGS.init[pick]=1;return}}
     const B=await tgBars(pick);TGS.init[pick]=1;if(B.length<10)return;
     const T=tgCalc(B,{sym:pick,idx,vm,noTrend:1});tgSave(pick,B,T);TGS.t=Date.now();renderWL()}catch(e){if(/auth/.test(e.message))return}finally{TGS.busy=0;tgPanel()}}
-function tgPanel(){const el=$('sTgs');if(!el)return;const L=tgList(),done=L.filter(s=>TGS.res[s]).length,today=tgDay(istNow());
+function tgPanel(){const el=$('sTgs');if(!el)return;const L=tgList(),PL=L.filter(s=>tgIsTop(s)||lcIsCand(s)),done=PL.filter(s=>TGS.res[s]).length,today=tgDay(istNow());
   const lt=o=>o.ev.length?o.ev[o.ev.length-1].t:o.sigT,A=Object.values(TGS.res).filter(o=>o.sigT&&L.includes(o.sym)).sort((a,b)=>(+tgIsTop(b.sym)-+tgIsTop(a.sym))||(+!!smMatch(b.sym)-+!!smMatch(a.sym))||(+a.ct-+b.ct)||(lt(b)-lt(a)));
   const stx=o=>o.st===1?(o.dir>0?'BUY above ':'SELL below ')+pf(o.e):o.st===2?(o.dir>0?'IN BUY':'IN SELL'):o.st===3?(o.ev.length?o.ev[o.ev.length-1].k:'Closed'):'Cancel';
   const tm=t=>new Date((t-19800)*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
-  el.innerHTML=`<div class="tgsh"><button data-tgscan class="${+S.tg.scan?'on':''}">${+S.tg.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><small>${S.tg.on?'':'(TGL-LVB band hai) '}${done}/${L.length} scan${TGS.t?' · '+new Date(TGS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''}${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi (delayed data)'}</small></div>`
+  el.innerHTML=`<div class="tgsh"><button data-tgscan class="${+S.tg.scan?'on':''}">${+S.tg.scan?'🟢 Scanner ON':'⚪ Scanner OFF'}</button><small>${S.tg.on?'':'(TGL-LVB band hai) '}${done}/${PL.length} (Top + candidate) jaanche${TGS.t?' · '+new Date(TGS.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):''}${tgMkt()?'':' · market band'}${fyOn()?'':' · ⚠ Fyers login nahi (delayed data)'}</small></div>`
     +(+S.tg.top||+S.tg.mt?(()=>{const T=tgTop(),nm=a=>a.map(s=>s.split(':')[1]).join(', ')||'—';return`<p class="hint" style="margin:2px 0 6px">Market ${(S.tg.mi||'NSE:NIFTY').split(':')[1]} ${T.mc==null?'—':(T.mc>=0?'▲ +':'▼ ')+T.mc.toFixed(2)+'%'}${+S.tg.mt&&T.up!=null?' → sirf '+(T.up?'BUY':'SELL')+' (trend)':''}<br>${+S.tg.top?`🟢 Gainers: ${nm(T.g)}<br>🔴 Losers: ${nm(T.l)}`:''}</p>`})():'')+(A.length?A.map((o,q)=>(q===0&&tgIsTop(o.sym)?'<p class="vbh">⭐ Top '+(+S.tg.topN||10)+' Gainer / Loser</p>':'')+((q===0||tgIsTop(A[q-1].sym))&&!tgIsTop(o.sym)&&+S.tg.top?'<p class="vbh" style="color:var(--mut)">Baaki stocks'+(+S.tg.alAll?'':' (alert nahi)')+'</p>':'')+`<div class="tgr ${o.dir>0?'b':'s'} st${o.st}${o.day!==today?' old':''}${o.ct?' ct':''}" data-tgo="${esc(o.sym)}"><b>${smStar(o.sym)}${esc(o.sym.split(':')[1])}${o.ct?' <i class="tgct">⚠ trend ke khilaf · alert nahi</i>':''}</b><span>${esc(stx(o))}</span><small>${smTag(o.sym)?smTag(o.sym).slice(4)+'<br>':''}SL ${pf(o.s)} · TGT ${pf(o.t)} · setup ${tm(o.sigT)}${o.day!==today?' (pichhla din)':''}</small></div>`).join(''):'<p class="hint">Abhi koi setup nahi bana.</p>');
   const f=document.querySelector('details[data-f="tgs"] em');if(f){const act=A.filter(o=>!o.ct&&o.day===today&&(o.st===1||o.st===2)).length;f.textContent=act?act+' active':''}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgscan]');if(b){S.tg.scan=+S.tg.scan?0:1;saveS();tgPanel();return}
