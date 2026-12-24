@@ -1,0 +1,24 @@
+name: Backtest Intraday
+on:
+  push:
+    branches: [main]
+    paths: ['tools/bt_intra/**', '.github/workflows/bt-intra.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q yfinance numpy pandas
+      - name: Intraday backtest (Nifty 500, 5 min, ~60 din)
+        run: python3 tools/bt_intra/bt3.py | tee bt3_result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bt-intra
+          path: bt3_result.txt
