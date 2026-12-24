@@ -1,0 +1,29 @@
+name: Backtest +N/-N x 52W
+on:
+  push:
+    branches: [main]
+    paths: ['tools/bt_pn52/**', '.github/workflows/bt-pn52.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q yfinance
+      - name: Nifty 500 ka 5 saal daily data
+        run: python3 tools/bt_pn52/fetch.py d.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Backtest
+        run: node tools/bt_pn52/bt.js index.html d.json | tee bt_result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bt-result
+          path: bt_result.txt
