@@ -22,8 +22,12 @@ jobs:
         with:
           node-version: '20'
       - name: Backtest
-        run: node tools/bt_pn52/bt.js index.html d.json | tee bt_result.txt
+        run: node tools/bt_pn52/bt.js index.html d.json > bt_result.txt || true
+      - name: Backtest 2 (roz 1-2 stock)
+        run: pip install -q numpy && python3 tools/bt_pn52/bt2.py d.json | tee bt2_result.txt
       - uses: actions/upload-artifact@v4
         with:
           name: bt-result
-          path: bt_result.txt
+          path: |
+            bt_result.txt
+            bt2_result.txt
