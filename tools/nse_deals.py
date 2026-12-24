@@ -390,3 +390,65 @@ try:
     print('d500', len(days), 'days', len(out['s']), 'stocks', 'fetched', fetched)
 except Exception as e:
     print('d500 err', e)
+
+# ═════════ 52 Week High / Low (NSE ki daily file CM_52_wk_High_low_DDMMYYYY.csv) — app ke "52 Week High/Low" tab ke liye ═════════
+try:
+    old = raw('_52w.json') or {}
+    got = None
+    for back in range(0, 8):
+        t = time.gmtime(time.time() + 19800 - back * 86400)
+        if t.tm_wday >= 5:
+            continue
+        ymd = time.strftime('%Y%m%d', t)
+        if old.get('d') == ymd:
+            got = old
+            break
+        try:
+            txt = get('https://nsearchives.nseindia.com/content/CM_52_wk_High_low_' + time.strftime('%d%m%Y', t) + '.csv')
+        except Exception as e:
+            print('52w', ymd, str(e)[:60])
+            continue
+        if '<html' in txt[:300].lower():
+            continue
+        lines = txt.splitlines()
+        hi = next((i for i, l in enumerate(lines) if 'SYMBOL' in l.upper() and 'SERIES' in l.upper()), None)
+        if hi is None:
+            continue
+        rd = csv.reader(io.StringIO('\n'.join(lines[hi:])))
+        head = [h.strip().upper() for h in next(rd)]
+        def col(*keys):
+            for i, h in enumerate(head):
+                if all(k in h for k in keys):
+                    return i
+            return None
+        iS, iSe, iH, iHd, iL, iLd = col('SYMBOL'), col('SERIES'), col('52', 'HIGH'), None, col('52', 'LOW'), None
+        for i, h in enumerate(head):
+            if 'HIGH' in h and ('DATE' in h or h.endswith('_DT') or ' DT' in h):
+                iHd = i
+            if 'LOW' in h and ('DATE' in h or h.endswith('_DT') or ' DT' in h):
+                iLd = i
+        if iH == iHd:
+            iH = next((i for i, h in enumerate(head) if '52' in h and 'HIGH' in h and i != iHd), iH)
+        if iL == iLd:
+            iL = next((i for i, h in enumerate(head) if '52' in h and 'LOW' in h and i != iLd), iL)
+        m = {}
+        for r in rd:
+            if not r or iS is None or len(r) <= max(iS, iH or 0, iL or 0):
+                continue
+            sym, ser = r[iS].strip(), (r[iSe].strip() if iSe is not None else 'EQ')
+            if ser not in ('EQ', 'BE') or (W500 and sym not in W500):
+                continue
+            h, l = num(r[iH]), num(r[iL])
+            if h and l:
+                m[sym] = [h, r[iHd].strip() if iHd is not None and iHd < len(r) else '', l, r[iLd].strip() if iLd is not None and iLd < len(r) else '']
+        if len(m) > 50:
+            got = {'at': int(time.time()), 'd': ymd, 'm': m, 'head': head}
+            break
+    if got:
+        json.dump(got, open(os.path.join(OUT, '_52w.json'), 'w'), separators=(',', ':'))
+        print('52w', got.get('d'), len(got.get('m', {})), 'stocks')
+    elif old:
+        json.dump(old, open(os.path.join(OUT, '_52w.json'), 'w'), separators=(',', ':'))
+        print('52w old kept')
+except Exception as e:
+    print('52w err', e)
