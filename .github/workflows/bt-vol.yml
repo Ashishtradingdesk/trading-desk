@@ -1,0 +1,22 @@
+name: Backtest Big Volume Candle (crypto 5m)
+on:
+  push:
+    branches: [main]
+    paths: ['tools/bt_vol/**', '.github/workflows/bt-vol.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tools/bt_vol/run.js | tee vol_result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bt-vol
+          path: vol_result.txt
