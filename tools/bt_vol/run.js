@@ -39,12 +39,16 @@ function stat(T,t0,tm){const f=x=>x.toFixed(2);if(!T.length)return'0';const w=T.
   return `${String(T.length).padStart(5)} | win ${f(w/T.length*100)}% | avg ${f(s/T.length)}% | total ${f(s)}% | maxDD ${f(dd)}% | risk ${f(T.reduce((a,x)=>a+x.risk,0)/T.length)}% | h1 ${av(h1)} h2 ${av(h2)}`}
 (async()=>{const D={};for(const c of COINS){D[c]=await hist(c,'5m',DAYS);console.log(c,D[c].length,'bars')}
   const X={};for(const c of COINS)X[c]=prep(D[c]);let t0=Infinity,t1=-Infinity;for(const c of COINS){const B=D[c];if(B.length){t0=Math.min(t0,B[0].time);t1=Math.max(t1,B[B.length-1].time)}}const tm=(t0+t1)/2;
-  const base={k:0,body:0.5,mode:'brk',wait:3,rr:1,hold:36,trend:0,pv:0,ph:0,fade:0,minR:0,lvl:'bounce',lvS:'123'};
-  const V=[['== A) BOUNCE: 5m candle S1/S2/S3 ko chhu kar upar band (hari) -> HIGH ke upar BUY;  R ko chhu kar neeche band (laal) -> LOW ke neeche SELL. SL candle ka doosra sira',null],
-    ['bounce, T1R',{}],['bounce, T1.5R',{rr:1.5}],['bounce, T2R',{rr:2}],['bounce + vol>=2x',{k:2}],['bounce + vol>=3x',{k:3}],['bounce sirf S1/S2,R1/R2',{lvS:'12'}],['bounce + EMA200 trend',{trend:1}],['bounce + range>=1ATR',{minR:1}],['bounce entry close par',{mode:'close'}],
-    ['== B) BREAKOUT: 5m candle R1/R2/R3 ke upar band (hari) -> HIGH ke upar BUY;  S ke neeche band (laal) -> LOW ke neeche SELL',null],
-    ['breakout, T1R',{lvl:'break'}],['breakout, T1.5R',{lvl:'break',rr:1.5}],['breakout, T2R',{lvl:'break',rr:2}],['breakout + vol>=2x',{lvl:'break',k:2}],['breakout + vol>=3x',{lvl:'break',k:3}],['breakout sirf R1/R2,S1/S2',{lvl:'break',lvS:'12'}],['breakout + EMA200 trend',{lvl:'break',trend:1}],['breakout + range>=1ATR',{lvl:'break',minR:1}],['breakout entry close par',{lvl:'break',mode:'close'}]];
-  console.log(`\n${DAYS} din, ${COINS.length} coins, 5m, cost ${COST}% per trade (gross = bina kharche). Hourly pivot = pichhle 1H candle se (UTC ghanta)\n`);
-  for(const [nm,ov] of V){if(!ov){console.log('\n'+nm);continue}const o={...base,...ov};let T=[];for(const c of COINS)T=T.concat(sim(D[c],X[c],o));const g=T.length?(T.reduce((a,x)=>a+x.pct,0)/T.length+COST).toFixed(3):'-';console.log(nm.padEnd(30),stat(T,t0,tm),'| gross',g)}
-  for(const [nm,ov] of [['BOUNCE T1R',{}],['BREAKOUT T1R',{lvl:'break'}]]){console.log('\n'+nm+' per coin:');for(const c of COINS)console.log(c.padEnd(9),stat(sim(D[c],X[c],{...base,...ov}),t0,tm))}
+  const base={k:0,body:0.5,mode:'brk',wait:3,rr:2,hold:72,trend:0,pv:0,ph:0,fade:0,minR:0,lvl:'bounce',lvS:'123'};
+  console.log(`\n${DAYS} din, ${COINS.length} coins, 5m, cost ${COST}% per trade. Hourly pivot S/R. Hold max 6 ghante. gross = bina kharche\n`);
+  const rows=[];
+  for(const lvl of ['bounce','break'])for(const minR of [0,1.5,2,3])for(const k of [0,3,5,8])for(const rr of [2,3,4]){const o={...base,lvl,minR,k,rr};let T=[];for(const c of COINS)T=T.concat(sim(D[c],X[c],o));
+    if(!T.length)continue;const av=T.reduce((a,x)=>a+x.pct,0)/T.length,w=T.filter(x=>x.pct>0).length/T.length*100,h1=T.filter(x=>x.t<tm),h2=T.filter(x=>x.t>=tm),a1=h1.length?h1.reduce((a,x)=>a+x.pct,0)/h1.length:0,a2=h2.length?h2.reduce((a,x)=>a+x.pct,0)/h2.length:0;
+    const coinsPlus=COINS.filter(c=>{const t=T.filter(x=>x.c===c);return t.length&&t.reduce((a,x)=>a+x.pct,0)>0}).length;
+    rows.push({nm:`${lvl==='bounce'?'BOUNCE':'BREAK '} range>=${minR}ATR vol>=${k}x T${rr}R`,n:T.length,w,av,g:av+COST,a1,a2,risk:T.reduce((a,x)=>a+x.risk,0)/T.length,tot:T.reduce((a,x)=>a+x.pct,0)})}
+  const f=r=>`${r.nm.padEnd(38)} ${String(r.n).padStart(6)} | win ${r.w.toFixed(1)}% | avg ${r.av.toFixed(3)}% | gross ${r.g.toFixed(3)}% | h1 ${r.a1.toFixed(3)} h2 ${r.a2.toFixed(3)} | risk ${r.risk.toFixed(2)}% | total ${r.tot.toFixed(1)}%`;
+  console.log('--- SAB (bounce pehle, phir breakout) ---');rows.forEach(r=>console.log(f(r)));
+  console.log('\n--- TOP 15 (avg after cost, kam se kam 150 trades) ---');rows.filter(r=>r.n>=150).sort((a,b)=>b.av-a.av).slice(0,15).forEach(r=>console.log(f(r)));
+  // best ka per coin
+  const best=rows.filter(r=>r.n>=150).sort((a,b)=>b.av-a.av)[0];if(best){const m=/(\w+)\s+range>=([\d.]+)ATR vol>=(\d+)x T(\d+)R/.exec(best.nm);const o={...base,lvl:m[1]==='BOUNCE'?'bounce':'break',minR:+m[2],k:+m[3],rr:+m[4]};console.log('\nBEST per coin: '+best.nm);for(const c of COINS)console.log(c.padEnd(9),stat(sim(D[c],X[c],o),t0,tm))}
 })();
