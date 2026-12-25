@@ -69,7 +69,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.38</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.39</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -1013,8 +1013,9 @@ const TOOLS={
   chan:['fib',3,'▱','Parallel channel'],fib:['fib',2,'F','Fib retracement'],fibx:['fib',3,'FX','Trend-based Fib extension'],
   rect:['shape',2,'▭','Rectangle'],ell:['shape',2,'◯','Ellipse / circle'],tri:['shape',3,'△','Triangle'],
   long:['pos',3,'L','Long position (entry → SL → target)'],short:['pos',3,'S','Short position (entry → SL → target)'],
-  range:['meas',2,'📏','Scale / Measure (candles + price up/down)'],emoji:['emo',1,'😀','Emoji / sticker'],frvp:['meas',2,'▥','Fixed range volume profile'],text:['meas',1,'T','Text']};
-const GROUPS=[['line','╱','Lines'],['fib','F','Fib & channel'],['shape','▭','Shapes'],['pos','L/S','Long / Short position'],['meas','↕','Measure & text']];
+  range:['meas',2,'📏','Scale / Measure (candles + price up/down)'],emoji:['emo',1,'😀','Emoji / sticker'],frvp:['meas',2,'▥','Fixed range volume profile'],text:['meas',1,'T','Text'],
+  ptag:['tag',1,'💲','Price tag — candle par click: bhav likha aayega'],vtag:['tag',1,'📊','Volume tag — candle par click: us candle ka volume'],note:['tag',1,'💬','Comment — aapka text + bhav + volume + time']};
+const GROUPS=[['line','╱','Lines'],['fib','F','Fib & channel'],['shape','▭','Shapes'],['pos','L/S','Long / Short position'],['meas','↕','Measure & text'],['tag','🏷','Price / Volume / Comment tag (kheench kar hata sakte ho)']];
 const COLS=['#4da3ff','#ffd166','#16c784','#ea3943','#c08bff','#ffffff','#ff9f43'];
 const FIB=[0,.236,.382,.5,.618,.786,1],FIBX=[0,.618,1,1.618,2,2.618];
 let OB={},DR=[],DM=null,DS=null,ver=0;
@@ -1085,9 +1086,17 @@ function geom(r,d,R,H,pts){
     case'emoji':{const z=+d.sz||30;o=`<text x="${A.x}" y="${A.y}" font-size="${z}" font-weight="700" fill="${/^[₹$€£¥₿]$/.test(d.emo)?(d.col||'#ffd166'):'#fff'}" text-anchor="middle" dominant-baseline="central" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${esc(d.emo||'😀')}</text>`
       +(d.id===DS?`<rect x="${A.x-z*.6}" y="${A.y-z*.6}" width="${z*1.2}" height="${z*1.2}" fill="none" stroke="#4da3ff" stroke-dasharray="3 3"/>`:'');
       sg=[[{x:A.x-z/2,y:A.y-z/2},{x:A.x+z/2,y:A.y+z/2}],[{x:A.x-z/2,y:A.y+z/2},{x:A.x+z/2,y:A.y-z/2}]]}break;
+    case'ptag':case'vtag':case'note':{const t0=d.pts[0].time,Bx=r.raw||r.data||[];let lo=0,hi=Bx.length-1,bi=-1;while(lo<=hi){const m=(lo+hi)>>1;if(Bx[m].time<=t0){bi=m;lo=m+1}else hi=m-1}const bar=bi>=0?Bx[bi]:null;
+      const tm=bar?new Date(bar.time*1000).toISOString().slice(5,16).replace('T',' '):'',vol=bar?fv(bar.volume||0):'—',pr=pf(d.pts[0].price);
+      const lines=d.type==='ptag'?['💲 '+pr]:d.type==='vtag'?['📊 Vol '+vol,tm]:[(d.text||'Comment'),pr+' · Vol '+vol,tm];
+      const of=d.off||{x:16,y:-38},bx=A.x+of.x,by=A.y+of.y,fs=12,lh=16,bw2=Math.max(...lines.map((t,ix)=>String(t).length*(ix?6.4:7.4)))+14,bh=lines.length*lh+8,sel=d.id===DS;
+      o=`<line x1="${A.x}" y1="${A.y}" x2="${bx}" y2="${by+bh/2}" stroke="${c}" stroke-width="1.2"/><circle cx="${A.x}" cy="${A.y}" r="3.5" fill="${c}"/>`
+       +`<rect x="${bx}" y="${by}" width="${bw2}" height="${bh}" rx="5" fill="#11151c" fill-opacity=".93" stroke="${c}" stroke-width="${sel?2.2:1.3}"/>`
+       +lines.map((t,ix)=>`<text x="${bx+7}" y="${by+4+lh*(ix+1)-4}" fill="${ix?'#c9cdd4':c}" font-size="${ix?fs-1:fs+1}" font-weight="${ix?500:700}">${esc(t)}</text>`).join('');
+      const q=[{x:bx,y:by},{x:bx+bw2,y:by},{x:bx+bw2,y:by+bh},{x:bx,y:by+bh}];sg=[[q[0],q[2]],[q[1],q[3]],[q[0],q[1]],[q[2],q[3]],[A,{x:bx,y:by+bh/2}]]}break;
     case'text':o=`<text x="${A.x}" y="${A.y}" fill="${c}" font-size="14" font-weight="${d.id===DS?700:500}">${esc(d.text||'')}</text>`;sg=[[{x:A.x,y:A.y-6},{x:A.x+(d.text||'').length*8,y:A.y-6}]];break;
   }
-  if(d.txt&&d.type!=='text'&&P[0]){const a=P[0],b=P[1]||P[0],tx=d.type==='hline'?R-90:(a.x+b.x)/2,ty=d.type==='hline'||d.type==='hray'?a.y-6:(a.y+b.y)/2-8;
+  if(d.txt&&!/^(text|ptag|vtag|note)$/.test(d.type)&&P[0]){const a=P[0],b=P[1]||P[0],tx=d.type==='hline'?R-90:(a.x+b.x)/2,ty=d.type==='hline'||d.type==='hray'?a.y-6:(a.y+b.y)/2-8;
     o+=`<text x="${tx}" y="${ty}" fill="${c}" font-size="${12+(+d.w||1.5)}" text-anchor="middle">${esc(d.txt)}</text>`}
   if(d.id===DS)P.forEach(p=>o+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#0b0d10" stroke="${c}" stroke-width="2"/>`);
   return{svg:o,segs:sg};
@@ -1291,7 +1300,7 @@ function dprop(){
       if(t.dataset.pt!=null){const v=parseFloat(t.value);if(isFinite(v)&&d.pts[+t.dataset.pt]){d.pts[+t.dataset.pt].price=v;if(d.type==='hseg'&&d.pts[1])d.pts[1].price=v;saveDR();flash('Line '+pf(v)+' par shift ho gayi')}}
       if(t.dataset.vt!=null){const v=Date.parse(t.value+':00Z');if(isFinite(v)){d.pts[0].time=v/1000;saveDR();flash('Line shift ho gayi')}}});
     b.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-pt],input[data-vt]'))e.target.blur()});
-    b.addEventListener('input',e=>{const d=DR.find(x=>x.id===DS);if(!d)return;if(e.target.id==='dpTxt'){if(d.type==='text')d.text=e.target.value;else d.txt=e.target.value;saveDR()}
+    b.addEventListener('input',e=>{const d=DR.find(x=>x.id===DS);if(!d)return;if(e.target.id==='dpTxt'){if(d.type==='text'||d.type==='note')d.text=e.target.value;else d.txt=e.target.value;saveDR()}
       if(e.target.id==='dpCol'){d.col=e.target.value;S.col=d.col;saveS();saveDR()}})}
   const fresh=b.style.display!=='flex'||b._id!==d.id;if(fresh){b._t=Date.now();b._id=d.id}b.style.display='flex';
   b.innerHTML=`<b>✏ Edit · ${esc((TOOLS[d.type]||[])[3]||'Drawing')}</b>`
@@ -1305,7 +1314,7 @@ function dprop(){
       if(d.type==='vline')return`<span class="g"><label class="pp">Time (IST)<input type="datetime-local" data-vt="0" value="${new Date(d.pts[0].time*1000).toISOString().slice(0,16)}"></label></span>`;
       if(d.type==='rect'||d.type==='fib'||d.type==='trend'||d.type==='ray'||d.type==='ext'||d.type==='range')return`<span class="g">${pin(d.type==='fib'?'Shuru':'Price 1',0)}${d.pts[1]?pin(d.type==='fib'?'Ant':'Price 2',1):''}</span>`;
       return''})()
-   +`<input id="dpTxt" placeholder="Text / marking likho" value="${esc(d.type==='text'?d.text||'':d.txt||'')}">`
+   +`<input id="dpTxt" placeholder="Text / marking likho" value="${esc(d.type==='text'||d.type==='note'?d.text||'':d.txt||'')}">`
    +(['trend','hseg','hray','rect'].includes(d.type)?`<span class="g"><button data-p="xl" class="${d.xl?'on':''}" title="Left side chart ke shuru tak badhao">⟵ Left extend</button><button data-p="xr" class="${(d.type==='hray'?d.xr!==0:d.xr)?'on':''}" title="Right side aage tak badhao">Right extend ⟶</button></span>`:'')
    +`<button data-p="del" class="rm">🗑 Hatao</button><button data-p="x" aria-label="Band karo">✕</button>`;
   if(fresh)dpPlace(b);
@@ -3304,9 +3313,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('.tg'))document.query
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
   if(e.key==='Escape'&&DM){DM=null;cells.forEach(c=>{c.pts=[];c.tmp=null});tools();ver++}
   if((e.key==='Delete'||e.key==='Backspace')&&DS){DR=DR.filter(d=>d.id!==DS);DS=null;saveDR();dprop()}});
-function askText(r,pt,p){
-  const i=document.createElement('input');i.className='txin';i.placeholder='Text likho, Enter';i.style.left=pt.x+'px';i.style.top=(pt.y-15)+'px';r.bd.appendChild(i);i.focus();
-  let done=false;const fin=ok=>{if(done)return;done=true;if(ok&&i.value.trim()){DR.push({id:Date.now(),type:'text',pts:[p],col:S.col,text:i.value.trim()});saveDR()}i.remove()};
+function askText(r,pt,p,ty){
+  const i=document.createElement('input');i.className='txin';i.placeholder=ty==='note'?'Comment likho, Enter (bhav + volume apne aap)':'Text likho, Enter';i.style.left=pt.x+'px';i.style.top=(pt.y-15)+'px';r.bd.appendChild(i);i.focus();
+  let done=false;const fin=ok=>{if(done)return;done=true;if(ty==='note'){if(ok){DR.push({id:Date.now(),type:'note',pts:[p],col:S.col||'#4da3ff',text:i.value.trim()||'Comment',off:{x:16,y:-50}});saveDR()}}else if(ok&&i.value.trim()){DR.push({id:Date.now(),type:'text',pts:[p],col:S.col,text:i.value.trim()});saveDR()}i.remove()};
   i.onkeydown=e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true);
   DM=null;tools();
 }
@@ -3345,6 +3354,8 @@ function lw(bd,tfc,rec,id){
     if(!DM){DS=hit(rec,p.point);dprop();ver++;return}
     const pt=pick(rec,p.point);if(!pt)return;
     if(DM==='text'){askText(rec,p.point,pt);return}
+    if(DM==='note'){askText(rec,p.point,pt,'note');return}
+    if(DM==='ptag'||DM==='vtag'){DR.push({id:Date.now(),type:DM,pts:[pt],col:S.col||'#4da3ff',off:{x:16,y:-38}});DM=null;DS=null;saveDR();tools();ver++;return}
     if(DM==='emoji'){DR.push({id:Date.now(),type:'emoji',pts:[pt],emo:S.emo||'😀',sz:S.emsz||30});DM=null;DS=null;saveDR();tools();ver++;return}
     rec.pts.push(pt);
     if(rec.pts.length>=TOOLS[DM][1]){DR.push({id:Date.now(),type:DM,pts:rec.pts,col:S.col,w:S.dww||1.5,ds:S.dwd||''});rec.pts=[];rec.tmp=null;DS=null;DM=null;saveDR();tools()}
@@ -3359,10 +3370,13 @@ function lw(bd,tfc,rec,id){
     const d=DR.find(q=>q.id===id);if(!d)return;e.stopPropagation();e.preventDefault();
     const P0=d.pts.map(p=>({x:t2x(rec,p.time),y:rec.se.priceToCoordinate(p.price)})),ai=nearPt(rec,d,pt),orig=JSON.stringify(d.pts);
     rec._drg={id};DS=id;dprop();ver++;try{bd.setPointerCapture(e.pointerId)}catch(_){}
+    /* tag: dabba kheencho to sirf label hilega; bindu (candle) kheencho to candle badlegi */
+    const isTag=/^(ptag|vtag|note)$/.test(d.type),boxD=isTag&&P0[0].x!=null&&Math.hypot(P0[0].x-pt.x,P0[0].y-pt.y)>9,off0={...(d.off||{x:16,y:-38})},origO=JSON.stringify(d.off||null);
     let moved=false;const mv=ev=>{const dx=ev.clientX-rc.left-pt.x,dy=ev.clientY-rc.top-pt.y;if(!moved&&Math.hypot(dx,dy)<3)return;moved=true;ev.preventDefault();
+      if(boxD){d.off={x:off0.x+dx,y:off0.y+dy};ver++;return}
       const nw=d.pts.map((p,i)=>{if(ai!=null&&i!==ai)return p;const t=x2t(rec,P0[i].x+dx),pr=rec.se.coordinateToPrice(P0[i].y+dy);return t==null||pr==null?p:{time:t,price:pr}});
-      if(ai!=null&&S.mag){const q=pick(rec,{x:P0[ai].x+dx,y:P0[ai].y+dy});if(q)nw[ai]=q}d.pts=nw;ver++};
-    const up=()=>{bd.removeEventListener('pointermove',mv);bd.removeEventListener('pointerup',up);bd.removeEventListener('pointercancel',up);setTimeout(()=>{rec._drg=null},0);if(moved&&JSON.stringify(d.pts)!==orig)saveDR();ver++;dprop()};
+      if((ai!=null||isTag)&&S.mag){const k=ai!=null?ai:0,q=pick(rec,{x:P0[k].x+dx,y:P0[k].y+dy});if(q)nw[k]=q}d.pts=nw;ver++};
+    const up=()=>{bd.removeEventListener('pointermove',mv);bd.removeEventListener('pointerup',up);bd.removeEventListener('pointercancel',up);setTimeout(()=>{rec._drg=null},0);if(moved&&(JSON.stringify(d.pts)!==orig||(isTag&&JSON.stringify(d.off||null)!==origO)))saveDR();ver++;dprop()};
     bd.addEventListener('pointermove',mv);bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',up)},true);
   const loop=()=>{if(!rec.ch)return;try{paint(rec)}catch(e){console.warn('paint',e)}requestAnimationFrame(loop)};
   const TR=tfRow(tfc),vbar=b=>({time:b.time,value:b.volume||0,color:b.close>=b.open?hexA(ccU(),.5):hexA(ccD(true),.5)}),sbar=b=>S.ct==='line'?{time:b.time,value:b.close}:b;
