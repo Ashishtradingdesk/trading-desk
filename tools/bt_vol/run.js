@@ -1,4 +1,4 @@
-// Big Volume Candle (5m) backtest: hari moti volume candle -> uske HIGH ke upar BUY, laal -> LOW ke neeche SELL. 180 din, 15 coins (Delta)
+// Big Volume Candle (5m) backtest (ULTA run): hari moti volume candle -> uske HIGH ke upar BUY, laal -> LOW ke neeche SELL. 180 din, 15 coins (Delta)
 const COINS=['BTCUSD','ETHUSD','SOLUSD','XRPUSD','DOGEUSD','BNBUSD','ADAUSD','AVAXUSD','LINKUSD','SUIUSD','LTCUSD','DOTUSD','TRXUSD','BCHUSD','NEARUSD'],DAYS=+(process.env.DAYS||180),COST=0.1;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function hist(sym,res,days){const sec=300,end=Math.floor(Date.now()/1000),st0=end-days*86400,step=sec*1900;let all=[];
@@ -31,13 +31,12 @@ function stat(T,t0,tm){const f=x=>x.toFixed(2);if(!T.length)return'0';const w=T.
   return `${String(T.length).padStart(5)} | win ${f(w/T.length*100)}% | avg ${f(s/T.length)}% | total ${f(s)}% | maxDD ${f(dd)}% | risk ${f(T.reduce((a,x)=>a+x.risk,0)/T.length)}% | h1 ${av(h1)} h2 ${av(h2)}`}
 (async()=>{const D={};for(const c of COINS){D[c]=await hist(c,'5m',DAYS);console.log(c,D[c].length,'bars')}
   const X={};for(const c of COINS)X[c]=prep(D[c]);let t0=Infinity,t1=-Infinity;for(const c of COINS){const B=D[c];if(B.length){t0=Math.min(t0,B[0].time);t1=Math.max(t1,B[B.length-1].time)}}const tm=(t0+t1)/2;
-  const base={k:3,body:0.5,mode:'brk',wait:3,rr:1,hold:36,trend:0,pv:0,fade:0,minR:0};
-  const V=[['Base: vol>=3x avg, body>=50%, breakout, T1R',{}],['vol>=2x',{k:2}],['vol>=4x',{k:4}],['vol>=5x',{k:5}],['T 1.5R',{rr:1.5}],['T 2R',{rr:2}],['entry candle close par',{mode:'close'}],
-    ['+ EMA200 trend',{trend:1}],['+ weekly pivot level par',{pv:1}],['+ pivot + trend',{pv:1,trend:1}],['candle range >=1.5 ATR',{minR:1.5}],['vol4x + trend + 1.5R',{k:4,trend:1,rr:1.5}],
-    ['ULTA (fade): hari par SELL, laal par BUY',{fade:1}],['fade + pivot',{fade:1,pv:1}],['fade vol4x',{fade:1,k:4}]];
-  console.log(`\n${DAYS} din, ${COINS.length} coins, 5m, cost ${COST}% per trade\n`);
-  for(const [nm,ov] of V){const o={...base,...ov};let T=[];for(const c of COINS)T=T.concat(sim(D[c],X[c],o));console.log(nm.padEnd(44),stat(T,t0,tm))}
-  // per coin for base
-  console.log('\nBase per coin:');for(const c of COINS)console.log(c.padEnd(9),stat(sim(D[c],X[c],base),t0,tm));
-  console.log('\nBase + trend per coin:');for(const c of COINS)console.log(c.padEnd(9),stat(sim(D[c],X[c],{...base,trend:1}),t0,tm));
+  const base={k:3,body:0.5,mode:'brk',wait:3,rr:1,hold:36,trend:0,pv:0,fade:1,minR:0};
+  const V=[['ULTA base: vol>=3x, hari->LOW ke neeche SELL, laal->HIGH ke upar BUY, T1R',{}],['vol>=2x',{k:2}],['vol>=4x',{k:4}],['vol>=5x',{k:5}],['vol>=8x',{k:8}],
+    ['T 0.5R',{rr:.5}],['T 1.5R',{rr:1.5}],['T 2R',{rr:2}],['wait 1 candle',{wait:1}],['wait 6 candle',{wait:6}],['body>=70%',{body:.7}],['candle range>=1.5 ATR',{minR:1.5}],['candle range>=2.5 ATR',{minR:2.5}],
+    ['+ EMA200 trend ke saath',{trend:1}],['+ weekly pivot level par',{pv:1}],['pivot + vol5x',{pv:1,k:5}],['pivot + range>=1.5ATR',{pv:1,minR:1.5}],['vol5x + range>=1.5ATR + T1.5R',{k:5,minR:1.5,rr:1.5}]];
+  console.log(`\n${DAYS} din, ${COINS.length} coins, 5m, cost ${COST}% per trade (gross = bina kharche)\n`);
+  for(const [nm,ov] of V){const o={...base,...ov};let T=[];for(const c of COINS)T=T.concat(sim(D[c],X[c],o));const g=T.length?(T.reduce((a,x)=>a+x.pct,0)/T.length+COST).toFixed(3):'-';console.log(nm.padEnd(72),stat(T,t0,tm),'| gross',g)}
+  console.log('\nULTA base per coin:');for(const c of COINS)console.log(c.padEnd(9),stat(sim(D[c],X[c],base),t0,tm));
+  console.log('\nULTA + pivot per coin:');for(const c of COINS)console.log(c.padEnd(9),stat(sim(D[c],X[c],{...base,pv:1}),t0,tm));
 })();
