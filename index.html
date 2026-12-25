@@ -67,7 +67,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.27</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.28</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -551,7 +551,7 @@ if(!S.mp.src){S.mp.src='delta';S.mp.exp=''}
 if(S.mp.walls==null)S.mp.walls=1;
 if(S.vol==null)S.vol=1;if(!S.vp2){S.vp.on=1;S.vp2=1;try{LS.setItem('td_cs',JSON.stringify(S))}catch(e){}}
 const fv=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v>=10?v.toFixed(0):v.toFixed(2);
-const CT=[['c','Candle'],['ha','Heikin Ashi'],['bar','Bar (OHLC)'],['line','Line']],ctLbl=()=>CT.find(c=>c[0]===S.ct)[1];
+const CT=[['c','Candle'],['ha','Heikin Ashi'],['bar','Bar (OHLC)'],['line','Line'],['vc','Volume Candles']],ctLbl=()=>CT.find(c=>c[0]===S.ct)[1];
 let cells=[],LVL={},timers=[],run=0;
 const saveS=()=>{put('td_cs',S);const b=document.getElementById('asv');if(b){b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1500)}};
 const isCrypto=s=>/^DELTA:/.test(s)||/USDT$|BTCUSD$|ETHUSD$/.test(s);
@@ -793,6 +793,7 @@ if(!S.hid)S.hid={};
 const hgrp=k=>/^cb/.test(k)?'combo':/^ema/.test(k)?k:/^bb/.test(k)?'bb':/^st[ud]$/.test(k)?'st':/^(rsi|mh|mm|ms|sk|sd)$/.test(k)?'osc':/^(rsi|mh|mm|ms|sk|sd)2$/.test(k)?'osc2':k;
 if(!S.ind)S.ind=JSON.parse(JSON.stringify(IND_DEF));if(S.ind.osc2==null)S.ind.osc2='none';
 if(!S.volm){S.volm=1}
+if(!S.volm3){S.volm3=1;S.vol=0}
 if(!S.oscm2){S.oscm2=1;S.oscm=1;if(APP==='cx')S.ind.osc='none';S.ind.osc2='none'}
 const EMA=(v,n)=>{const o=[],k=2/(n+1);let e=null;v.forEach((x,i)=>{e=e==null?x:x*k+e*(1-k);o.push(i>=n-1?e:null)});return o};
 const SMA=(v,n)=>{const o=[];let s=0;v.forEach((x,i)=>{s+=x;if(i>=n)s-=v[i-n];o.push(i>=n-1?s/n:null)});return o};
@@ -1156,11 +1157,17 @@ function dseg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x
 function nearPt(r,d,pt){if(!d)return null;let bi=null,bd=10;d.pts.forEach((p,i)=>{const x=t2x(r,p.time),y=r.se.priceToCoordinate(p.price);if(x==null||y==null)return;const q=Math.hypot(x-pt.x,y-pt.y);if(q<bd&&d.pts.length>1){bd=q;bi=i}});return bi}
 function hit(r,pt){const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width();
   for(let i=DR.length-1;i>=0;i--){const g=geom(r,DR[i],R,H,DR[i].pts);if(g.segs.some(([a,b])=>dseg(pt,a,b)<7))return DR[i].id}return null}
+function vcSVG(r,R,H,lr){if(S.ct!=='vc'||!r.raw||!r.raw.length||!lr)return'';const B=r.raw,n=B.length,a=Math.max(0,Math.floor(lr.from)-1),b=Math.min(n-1,Math.ceil(lr.to)+1);if(b<a)return'';
+  let mx=0;for(let i=a;i<=b;i++)mx=Math.max(mx,B[i].volume||0);let sp=6;try{sp=r.ch.timeScale().options().barSpacing||6}catch(e){}const y=v=>r.se.priceToCoordinate(v),up=ccU(),dn=ccD(true),W=Math.max(2,sp*.9);let o='';
+  for(let i=a;i<=b;i++){const k=B[i],x=t2x(r,k.time);if(x==null||x<-sp||x>R+sp)continue;const yo=y(k.open),yc=y(k.close),yh=y(k.high),yl=y(k.low);if(yo==null||yc==null||yh==null||yl==null)continue;
+    const w=Math.max(1,mx>0?W*W*(k.volume||0)/mx:W*.5),c=k.close>=k.open?up:dn,top=Math.min(yo,yc),hh=Math.max(1,Math.abs(yc-yo));
+    o+=`<line x1="${x.toFixed(1)}" y1="${yh.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="${c}" stroke-width="1"/><rect x="${(x-w/2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}"/>`}
+  return o}
 function paint(r){
   if(!r.ch||!r.data||!r.data.length)return;const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
   if(r.oshEl&&(r._ohW!==W||r._ohH!==H)){r._ohW=W;r._ohH=H;oscHandle(r)}
   const lr=r.ch.timeScale().getVisibleLogicalRange(),sig=[lr&&lr.from,lr&&lr.to,y(r.data[r.data.length-1].close),W,H,ver,Math.floor(Date.now()/1000)].join();
-  if(sig===r.sig)return;r.sig=sig;let o=sesSVG(r,R,H)+calSVG(r,R,H);
+  if(sig===r.sig)return;r.sig=sig;let o=vcSVG(r,R,H,lr)+sesSVG(r,R,H)+calSVG(r,R,H);
   if(!S.hid.ob&&r.data&&r.data.length){ /* sab TF ke OB: overlap wale ek saath, sirf price ke paas wale */
     const lc=r.data[r.data.length-1].close,TFO=['1','3','5','15','30','60','120','240','D','W'],Z=[];
     S.ob.forEach(tf=>(OB[tf]||[]).forEach(b=>Z.push({...b,tfs:[tf],rk:TFO.indexOf(tf)})));
@@ -1521,7 +1528,7 @@ function comboCalc(B,sec){
 }
 const i_last=(i,n)=>i>=n-3;
 /* SVG drawing of combo results */
-function cbBarCol(rec){const bc=rec.cb&&!S.hid.combo&&rec.cb.barc;if(S.ct==='line'||!rec.data||rec.data.length!==rec.raw.length){return}
+function cbBarCol(rec){const bc=rec.cb&&!S.hid.combo&&rec.cb.barc;if(S.ct==='line'||S.ct==='vc'||!rec.data||rec.data.length!==rec.raw.length){return}
   if(!bc){if(rec._bcK){rec._bcK=null;try{rec.se.setData(rec.data)}catch(e){}}return}
   const dk=S.th!=='light',BL={color:'#000000',borderColor:dk?'#8b919a':'#000000',wickColor:dk?'#8b919a':'#000000'},WH={color:'#ffffff',borderColor:dk?'#ffffff':'#555555',wickColor:dk?'#ffffff':'#555555'};
   const cl=rec.data.map((b,i)=>bc.LB[i]!=null&&b.close<bc.LB[i]?1:bc.HB[i]!=null&&b.close>bc.HB[i]?2:0),key=cl.join('')+'|'+rec.data[0].time+'|'+S.th+'|'+S.ct;
@@ -1571,10 +1578,10 @@ function comboAlert(r){if(!S.cb.on||!S.cb.alert||!r.cb||!r.raw)return;const n=r.
 
 
 /* ── neeche wali indicator window (oscillator pane) resize ── */
-function oscMargins(rec){const o1=rec.oscN||0,o2=rec.osc2N||0,oh0=Math.min(.7,Math.max(.08,S.oh||.2)),np=(o1?1:0)+(o2?1:0),oh=np===2?Math.min(oh0,.3):oh0,tot=np*oh+(np===2?.02:0);
+function oscMargins(rec){const vOn=!!S.vol&&S.ct!=='vc';const o1=rec.oscN||0,o2=rec.osc2N||0,oh0=Math.min(.7,Math.max(.08,S.oh||.2)),np=(o1?1:0)+(o2?1:0),oh=np===2?Math.min(oh0,.3):oh0,tot=np*oh+(np===2?.02:0);
   try{if(o2)rec.ch.priceScale('osc2').applyOptions({scaleMargins:{top:1-oh,bottom:0}});if(o1)rec.ch.priceScale('osc').applyOptions({scaleMargins:o2?{top:1-2*oh-.02,bottom:oh+.02}:{top:1-oh,bottom:0}});
-  rec.se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:np?(S.vol?tot+.15:tot+.05):(S.vol?.22:.08)}});
-  if(S.vol)rec.ch.priceScale('vol').applyOptions({scaleMargins:np?{top:1-tot-.14,bottom:tot+.02}:{top:.8,bottom:0}})}catch(e){}rec.oscN2T=np;oscHandle(rec)}
+  rec.se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:np?(vOn?tot+.15:tot+.05):(vOn?.22:.08)}});
+  if(vOn)rec.ch.priceScale('vol').applyOptions({scaleMargins:np?{top:1-tot-.14,bottom:tot+.02}:{top:.8,bottom:0}})}catch(e){}rec.oscN2T=np;oscHandle(rec)}
 function oscHandle(rec){if(!rec.bd)return;let h=rec.oshEl;
   if(!h){h=document.createElement('div');h.className='osh';h.title='Neeche wali indicator window: drag karo ya mouse scroll karo — chhoti/badi';
     h.innerHTML='<i></i><span>⇕</span><button data-oh="1" title="Badi karo">▲</button><button data-oh="-1" title="Chhoti karo">▼</button>';rec.bd.appendChild(h);rec.oshEl=h;
@@ -3266,8 +3273,8 @@ function askText(r,pt,p){
 function lw(bd,tfc,rec,id){
   const ch=LightweightCharts.createChart(bd,{autoSize:true,...chartOpts({tf:tfc})});
   const se=S.ct==='bar'?ch.addBarSeries({thinBars:false,...seOpts()}):S.ct==='line'?ch.addLineSeries({lineWidth:2,...seOpts()})
-    :ch.addCandlestickSeries(seOpts());
-  let vs=null;if(S.vol){vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
+    :S.ct==='vc'?ch.addCandlestickSeries({...seOpts(),upColor:'rgba(0,0,0,0)',downColor:'rgba(0,0,0,0)',borderVisible:false,wickVisible:false,borderUpColor:'rgba(0,0,0,0)',borderDownColor:'rgba(0,0,0,0)',wickUpColor:'rgba(0,0,0,0)',wickDownColor:'rgba(0,0,0,0)'}):ch.addCandlestickSeries(seOpts());
+  let vs=null;if(S.vol&&S.ct!=='vc'){vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
     ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','ov');bd.appendChild(svg);
   const tb=document.createElement('div');tb.className='tb';tb.innerHTML=tbHTML();bd.appendChild(tb);
