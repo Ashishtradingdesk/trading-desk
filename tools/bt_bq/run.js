@@ -1,5 +1,5 @@
 // BB Squeeze backtest (GitHub Action) — app ka hi core (bqBands/bqSigs/bqSim) index.html se
-const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const i0=html.indexOf('function bqBands'),i1=html.indexOf('/* ---- chart par ---- */',i0);
+const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const i0=html.indexOf('const BQFP='),i1=html.indexOf('/* ---- chart par ---- */',i0);
 const S={bq:{htf:'1h',ltf:'5m',len:20,mult:2,lb:100,pct:20,minB:6,grace:2,sl:'mid',rr:2,vol:0}};eval(html.slice(i0,i1));
 const COINS=['BTCUSD','ETHUSD','SOLUSD','XRPUSD','DOGEUSD','BNBUSD','ADAUSD','AVAXUSD','LINKUSD','SUIUSD','LTCUSD','DOTUSD','TRXUSD','BCHUSD','NEARUSD'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

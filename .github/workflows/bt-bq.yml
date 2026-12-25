@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node tools/bt_bq/run2.js | tee bq_result.txt
+      - run: node tools/bt_bq/run3.js | tee bq_result.txt
       - uses: actions/upload-artifact@v4
         with:
           name: bt-bq
