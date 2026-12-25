@@ -1,5 +1,5 @@
 // App ke andar wale presets ka seedha check (index.html ka code), 1H→5m 180 din aur 1H→1m 30 din
-const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const i0=html.indexOf('const BQFP='),i1=html.indexOf('/* ---- chart par ---- */',i0);
+const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const i0=html.indexOf('const BQMIX='),i1=html.indexOf('/* ---- chart par ---- */',i0);
 const S={bq:{htf:'1h',ltf:'5m',len:20,mult:2,lb:100,pct:20,minB:6,grace:2,sl:'mid',rr:1,vol:0,fp:'A'}};eval(html.slice(i0,i1)+';globalThis.BQFP=BQFP;');S.bq.fp='A';
 const COINS=['BTCUSD','ETHUSD','SOLUSD','XRPUSD','DOGEUSD','BNBUSD','ADAUSD','AVAXUSD','LINKUSD','SUIUSD','LTCUSD','DOTUSD','TRXUSD','BCHUSD','NEARUSD'],COST=0.1,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function hist(sym,res,days){const sec={'1m':60,'5m':300,'1h':3600,'4h':14400}[res],end=Math.floor(Date.now()/1000),st0=end-days*86400,step=sec*1900;let all=[];for(let a=st0;a<end;a+=step){for(let t=0;t<3;t++){try{const r=await fetch(`https://api.india.delta.exchange/v2/history/candles?resolution=${res}&symbol=${sym}&start=${a}&end=${Math.min(end,a+step)}`);if(r.ok){all=all.concat((await r.json()).result||[]);break}}catch(e){}await sleep(400)}await sleep(90)}
