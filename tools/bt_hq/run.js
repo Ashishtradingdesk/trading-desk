@@ -35,19 +35,18 @@ const ST={
   sweep:(p)=>(B,X,i)=>{const L=X.pdl[i],H=X.pdh[i];if(L==null)return null;const b=B[i];
     if(b.low<L&&b.close>L&&b.close>b.open&&(!p.tr||b.close>X[p.tr][i]))return{d:1,sl:b.low-p.k*X.A[i],rr:p.rr,maxH:p.h};
     if(b.high>H&&b.close<H&&b.close<b.open&&(!p.tr||b.close<X[p.tr][i]))return{d:-1,sl:b.high+p.k*X.A[i],rr:p.rr,maxH:p.h};return null},
-  asia:(p)=>(B,X,i)=>{const hr=Math.floor((B[i].time%86400)/3600),H=X.ah[i],L=X.al[i];if(H==null||hr<7||hr>=p.end)return null;const c=X.C[i],pc=X.C[i-1],mid=(H+L)/2;
-    if(c>H&&pc<=H)return{d:1,sl:p.slm?mid:L,rr:p.rr,maxH:p.h};if(c<L&&pc>=L)return{d:-1,sl:p.slm?mid:H,rr:p.rr,maxH:p.h};return null},
+  asia:(p)=>(B,X,i)=>{const hr=Math.floor((B[i].time%86400)/3600),H=X.ah[i],L=X.al[i];if(H==null||hr<(p.st||7)||hr>=p.end)return null;const c=X.C[i],pc=X.C[i-1],mid=(H+L)/2,w=(H-L)/X.A[i];
+    if(p.wmax&&w>p.wmax)return null;if(p.wmin&&w<p.wmin)return null;const sl=d=>p.slm===2?(d>0?H-(H-L)*0.25:L+(H-L)*0.25):p.slm?mid:(d>0?L:H);
+    const exitF=p.eod?(j=>Math.floor((B[j].time%86400)/3600)>=p.eod):null;
+    if(c>H&&pc<=H&&(!p.tr||c>X[p.tr][i])&&(!p.body||c>B[i].open))return{d:1,sl:sl(1),rr:p.rr,maxH:p.h,exitF};
+    if(c<L&&pc>=L&&(!p.tr||c<X[p.tr][i])&&(!p.body||c<B[i].open))return{d:-1,sl:sl(-1),rr:p.rr,maxH:p.h,exitF};return null},
   pull:(p)=>(B,X,i)=>{const c=X.C[i],b=B[i],up=X.E20[i]>X.E50[i]&&X.E50[i]>X.E200[i],dn=X.E20[i]<X.E50[i]&&X.E50[i]<X.E200[i];
     if(up&&b.low<=X.E20[i]&&c>X.E20[i]&&c>b.open&&X.R14[i]<p.r){let lw=1e18;for(let k=i-5;k<=i;k++)lw=Math.min(lw,B[k].low);return{d:1,sl:lw-0.2*X.A[i],rr:p.rr,maxH:p.h}}
     if(dn&&b.high>=X.E20[i]&&c<X.E20[i]&&c<b.open&&X.R14[i]>100-p.r){let hg=-1e18;for(let k=i-5;k<=i;k++)hg=Math.max(hg,B[k].high);return{d:-1,sl:hg+0.2*X.A[i],rr:p.rr,maxH:p.h}}return null},
   vwap:(p)=>(B,X,i)=>null};
 function grid(){const G=[];
-  for(const lo of [5,10])for(const k of [1.5,2.5,4])for(const tr of ['E200','E800'])for(const sh of [0,1])G.push(['RSI2 '+(sh?'L+S':'Long')+` <${lo} SL${k}ATR ${tr}`,ST.rsi2({lo,k,tr,sh,ex:70,h:32}),{}]);
-  for(const lo of [5,10])for(const rr of [0.5,1])G.push([`RSI2 L+S <${lo} SL2.5ATR E800 T${rr}R`,ST.rsi2({lo,k:2.5,tr:'E800',sh:1,rr,h:32}),{}]);
-  for(const m of [2,2.5,3])for(const tr of [0,'E800'])for(const k of [0.3,1])G.push([`BB revert ${m}sd SL+${k}ATR ${tr||'no-trend'} T=mid`,ST.bbr({m,tr,k,h:24}),{}]);
-  for(const rr of [1,1.5,2])for(const tr of [0,'E800'])for(const k of [0.1,0.5])G.push([`PDH/PDL sweep T${rr}R SL+${k}ATR ${tr||'no-trend'}`,ST.sweep({rr,tr,k,h:48}),{perDay:2}]);
-  for(const rr of [1,1.5,2])for(const slm of [0,1])for(const end of [12,16])G.push([`Asia range brk T${rr}R SL ${slm?'mid':'opp'} till ${end}UTC`,ST.asia({rr,slm,end,h:40}),{perDay:1}]);
-  for(const r of [40,50])for(const rr of [1,1.5,2])G.push([`EMA pullback RSI<${r} T${rr}R`,ST.pull({r,rr,h:32}),{perDay:3}]);
+  for(const rr of [0.5,0.75,1,1.5,2])for(const slm of [0,1,2])for(const tr of [0,'E800','E200'])for(const wmax of [0,2.5,4])for(const eod of [0,20])
+    G.push([`Asia T${rr}R SL${['opp','mid','q'][slm]} ${tr||'-'} w<${wmax||'∞'} ${eod?'EOD20':''}`,ST.asia({rr,slm,tr,wmax,end:12,eod,h:48,body:1}),{perDay:1}]);
   return G}
 function agg(T,t0,t1){const tm=(t0+t1)/2,n=T.length;if(!n)return null;const w=T.filter(x=>x.pct>0).length/n*100,av=T.reduce((a,x)=>a+x.pct,0)/n,a1=T.filter(x=>x.t<tm),a2=T.filter(x=>x.t>=tm),m=a=>a.length?a.reduce((p,x)=>p+x.pct,0)/a.length:0;
   let eq=0,pk=0,dd=0;T.slice().sort((a,b)=>a.t-b.t).forEach(x=>{eq+=x.pct;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)});return{n,w,av,g:av+COST,h1:m(a1),h2:m(a2),dd,tot:av*n,pd:n/((t1-t0)/86400)}}
@@ -62,6 +61,7 @@ const f=(nm,r)=>r?`${nm.padEnd(46)} ${String(r.n).padStart(5)} | ${r.pd.toFixed(
       return{nm:r.nm,n,w:wa('w'),av:wa('av'),g:wa('g'),h1:wa('h1'),h2:wa('h2'),dd:Math.max(...ps.map(x=>x.dd)),tot:ps.reduce((a,x)=>a+x.tot,0),pd:ps.reduce((a,x)=>a+x.pd,0)/ps.length,plus:ps.filter(x=>x.av>0).length+'/'+ps.length}}).filter(Boolean);
     console.log('--- sab ---');rows.forEach(r=>console.log(f(r.nm,r)+' | plus '+r.plus));
     console.log('\n--- TOP 12 (avg after cost; >=0.3 trade/din; dono aadhe dekh lo) ---');rows.filter(r=>r.pd>=0.3).sort((a,b)=>b.av-a.av).slice(0,12).forEach(r=>console.log(f(r.nm,r)+' | plus '+r.plus));
+    console.log('\n--- DONO AADHE PLUS (h1>0,h2>0), avg sort ---');rows.filter(r=>r.h1>0&&r.h2>0&&r.pd>=0.3).sort((a,b)=>b.av-a.av).slice(0,15).forEach(r=>console.log(f(r.nm,r)+' | plus '+r.plus));
     console.log('\n--- HIGH WIN (win>=60%, avg>0) ---');rows.filter(r=>r.w>=60&&r.av>0).sort((a,b)=>b.w-a.w).slice(0,12).forEach(r=>console.log(f(r.nm,r)+' | plus '+r.plus))}
   console.log('\n--- per symbol, har strategy ka best 3 ---');for(const s of SYMS){const L=res.map(r=>({nm:r.nm,r:r.per[s]})).filter(x=>x.r&&x.r.pd>=0.3).sort((a,b)=>b.r.av-a.r.av).slice(0,3);console.log(s);L.forEach(x=>console.log('  '+f(x.nm,x.r)))}
 })();
