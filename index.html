@@ -69,7 +69,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.39</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.40</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -1038,6 +1038,7 @@ const far=(a,b,k=1e4)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;retur
 const L=(a,b,c,w=1.5,dash='')=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
 const T=(x,y,s,c,anc='start')=>`<text x="${x}" y="${y}" fill="${c}" font-size="12" text-anchor="${anc}">${esc(s)}</text>`;
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+let _txC=null;function txW(t,f){try{if(!_txC)_txC=document.createElement('canvas').getContext('2d');_txC.font=f;return _txC.measureText(String(t)).width}catch(e){return String(t).length*7}}
 function geom(r,d,R,H,pts){
   /* returns {svg, segs} for drawing d with pixel points */
   const y=p=>r.se.priceToCoordinate(p),c=d.col||'#4da3ff',bw=+d.w||1.5,w=d.id===DS?bw+1.2:bw,dsh=d.ds||'',P=pts.map(p=>({x:t2x(r,p.time),y:y(p.price)}));
@@ -1087,13 +1088,26 @@ function geom(r,d,R,H,pts){
       +(d.id===DS?`<rect x="${A.x-z*.6}" y="${A.y-z*.6}" width="${z*1.2}" height="${z*1.2}" fill="none" stroke="#4da3ff" stroke-dasharray="3 3"/>`:'');
       sg=[[{x:A.x-z/2,y:A.y-z/2},{x:A.x+z/2,y:A.y+z/2}],[{x:A.x-z/2,y:A.y+z/2},{x:A.x+z/2,y:A.y-z/2}]]}break;
     case'ptag':case'vtag':case'note':{const t0=d.pts[0].time,Bx=r.raw||r.data||[];let lo=0,hi=Bx.length-1,bi=-1;while(lo<=hi){const m=(lo+hi)>>1;if(Bx[m].time<=t0){bi=m;lo=m+1}else hi=m-1}const bar=bi>=0?Bx[bi]:null;
-      const tm=bar?new Date(bar.time*1000).toISOString().slice(5,16).replace('T',' '):'',vol=bar?fv(bar.volume||0):'—',pr=pf(d.pts[0].price);
-      const lines=d.type==='ptag'?['💲 '+pr]:d.type==='vtag'?['📊 Vol '+vol,tm]:[(d.text||'Comment'),pr+' · Vol '+vol,tm];
-      const of=d.off||{x:16,y:-38},bx=A.x+of.x,by=A.y+of.y,fs=12,lh=16,bw2=Math.max(...lines.map((t,ix)=>String(t).length*(ix?6.4:7.4)))+14,bh=lines.length*lh+8,sel=d.id===DS;
-      o=`<line x1="${A.x}" y1="${A.y}" x2="${bx}" y2="${by+bh/2}" stroke="${c}" stroke-width="1.2"/><circle cx="${A.x}" cy="${A.y}" r="3.5" fill="${c}"/>`
-       +`<rect x="${bx}" y="${by}" width="${bw2}" height="${bh}" rx="5" fill="#11151c" fill-opacity=".93" stroke="${c}" stroke-width="${sel?2.2:1.3}"/>`
-       +lines.map((t,ix)=>`<text x="${bx+7}" y="${by+4+lh*(ix+1)-4}" fill="${ix?'#c9cdd4':c}" font-size="${ix?fs-1:fs+1}" font-weight="${ix?500:700}">${esc(t)}</text>`).join('');
-      const q=[{x:bx,y:by},{x:bx+bw2,y:by},{x:bx+bw2,y:by+bh},{x:bx,y:by+bh}];sg=[[q[0],q[2]],[q[1],q[3]],[q[0],q[1]],[q[2],q[3]],[A,{x:bx,y:by+bh/2}]]}break;
+      const tm=bar?(()=>{const z=new Date(bar.time*1000);return z.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][z.getUTCMonth()]+' '+z.toISOString().slice(11,16)})():'',vol=bar?fv(bar.volume||0):'—',pr=pf(d.pts[0].price);
+      const isN=d.type==='note',L1=isN?(d.text||'Comment'):d.type==='ptag'?pr:'Vol '+vol,L2=isN?pr+'  ·  Vol '+vol+'  ·  '+tm:d.type==='vtag'?tm:'';
+      const f1=isN?'600 13px Inter,system-ui,sans-serif':'600 12px Inter,system-ui,sans-serif',f2='500 11px Inter,system-ui,sans-serif',px=isN?10:7,py=isN?7:4;
+      const w1=txW(L1,f1),w2=L2?txW(L2,f2):0,bw2=Math.ceil(Math.max(w1,w2))+px*2,bh=(L2?(isN?36:30):18)+py*2-(isN?0:2);
+      const dflt=isN?{x:14,y:-(bh+22)}:{x:-bw2/2,y:-(bh+10)};let bx,by;
+      if(d.off&&d.man){bx=A.x+d.off.x;by=A.y+d.off.y}
+      else if(!r._tb&&d._bx){bx=A.x+d._bx.x;by=A.y+d._bx.y}
+      else{/* overlap se bachao: upar, neeche, baayen, daayen — jo jagah khaali ho (dusre tag ke dabbe aur poonch dono se) */
+        const C=[dflt,{x:dflt.x,y:12+(isN?10:0)},{x:-bw2-14,y:-(bh+14)},{x:14,y:-(bh+14)},{x:-bw2-14,y:14},{x:14,y:14}];for(let m=1;m<=4;m++)C.push({x:dflt.x,y:dflt.y-m*(bh+8)},{x:dflt.x,y:12+m*(bh+8)});
+        const ok=(x,y)=>!r._tb||!r._tb.some(q=>x<q.x+q.w+4&&x+bw2+4>q.x&&y<q.y+q.h+4&&y+bh+4>q.y)&&y>2&&y+bh<H-2&&x>2&&x+bw2<R-2;
+        let pick0=C.find(q=>ok(A.x+q.x,A.y+q.y))||dflt;bx=A.x+pick0.x;by=A.y+pick0.y}
+      const fill=c,tc=isDark(c)||/^#(ffd166|ffffff|16c784|ff9f43)$/i.test(c)?'#0b0e13':'#ffffff',sel=d.id===DS,below=by>A.y;
+      /* TradingView jaisa: bhara hua rounded dabba + nukeeli poonch jo candle ke bindu tak jaati hai */
+      let tail;if(isN){const ex=Math.max(bx+8,Math.min(bx+bw2-8,A.x)),e1=Math.max(bx+6,Math.min(bx+bw2-20,ex-6)),ey=below?by:by+bh;tail=`<path d="M${e1},${ey} L${A.x},${A.y} L${e1+14},${ey} Z" fill="${fill}"/>`}
+      else{const cx=Math.max(bx+6,Math.min(bx+bw2-6,A.x)),ey=below?by:by+bh;tail=`<path d="M${cx-5},${ey} L${A.x},${A.y} L${cx+5},${ey} Z" fill="${fill}"/>`}
+      if(r._tb){r._tb.push({x:bx,y:by,w:bw2,h:bh});const tx0=Math.min(A.x,bx+bw2/2),ty0=Math.min(A.y,below?by:by+bh);r._tb.push({x:tx0-3,y:ty0,w:Math.abs(A.x-(bx+bw2/2))+6,h:Math.abs(A.y-(below?by:by+bh))});r._tl+=tail;tail=''}
+      o=tail+`<rect data-tg="1" x="${bx}" y="${by}" width="${bw2}" height="${bh}" rx="${isN?6:4}" fill="${fill}" ${sel?'stroke="#fff" stroke-width="1.5"':''}/>`
+       +`<text x="${bx+px}" y="${by+py+(isN?13:12)}" fill="${tc}" style="font:${f1}">${esc(L1)}</text>`+(L2?`<text x="${bx+px}" y="${by+py+(isN?30:26)}" fill="${tc}" fill-opacity=".82" style="font:${f2}">${esc(L2)}</text>`:'')
+       +(sel?`<circle cx="${A.x}" cy="${A.y}" r="4" fill="#0b0d10" stroke="${c}" stroke-width="2"/>`:'');
+      d._bx={x:bx-A.x,y:by-A.y};const q=[{x:bx,y:by},{x:bx+bw2,y:by},{x:bx+bw2,y:by+bh},{x:bx,y:by+bh}];sg=[[q[0],q[2]],[q[1],q[3]],[q[0],q[1]],[q[2],q[3]],[q[0],q[3]],[q[1],q[2]],[A,{x:bx+bw2/2,y:below?by:by+bh}]]}break;
     case'text':o=`<text x="${A.x}" y="${A.y}" fill="${c}" font-size="14" font-weight="${d.id===DS?700:500}">${esc(d.text||'')}</text>`;sg=[[{x:A.x,y:A.y-6},{x:A.x+(d.text||'').length*8,y:A.y-6}]];break;
   }
   if(d.txt&&!/^(text|ptag|vtag|note)$/.test(d.type)&&P[0]){const a=P[0],b=P[1]||P[0],tx=d.type==='hline'?R-90:(a.x+b.x)/2,ty=d.type==='hline'||d.type==='hray'?a.y-6:(a.y+b.y)/2-8;
@@ -1261,7 +1275,7 @@ function paint(r){
   try{o+=pnSVG(r,R,H)}catch(e){console.warn('pnSVG',e)}   try{o+=bqSVG(r,R,H)}catch(e){console.warn('bqSVG',e)}
   try{o+=pvtSVG(r,R,H)}catch(e){console.warn('pvtSVG',e)}
   try{o+=comboSVG(r,R,H)}catch(e){console.warn('comboSVG',e)}
-  if(!S.hide)DR.forEach(d=>o+=geom(r,d,R,H,d.pts).svg);
+  r._tb=[];r._tl='';{let dro='';if(!S.hide)DR.forEach(d=>dro+=geom(r,d,R,H,d.pts).svg);o+=r._tl+dro}r._tb=null;r._tl='';
   if(DM&&r.pts&&r.pts.length&&r.tmp)o+=geom(r,{type:DM,col:S.col,pts:[]},R,H,[...r.pts,r.tmp]).svg;
   {const lb=r.data[r.data.length-1],nw=Date.now()/1000+19800,rem=Math.max(0,Math.round((r.tf&&MONTF[r.tf]?(()=>{let e=bktEnd(r.tf,bkt(r.tf,nw));while(e<=nw)e=bktEnd(r.tf,e);return e})():(()=>{const u=nw-19800,off=r.tf==='W'?345600:0;return u-((u-off)%r.sec+r.sec)%r.sec+r.sec+19800})())-nw)),hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60,p2=n=>String(n).padStart(2,'0');
     const txt=(hh?(hh>=24?Math.floor(hh/24)+'d '+p2(hh%24):hh)+':':'')+p2(mm)+':'+p2(ss),yc=y(lb.close),col=lb.close>=lb.open?ccU():ccD(true),bw=txt.length*7+14;
@@ -3371,9 +3385,9 @@ function lw(bd,tfc,rec,id){
     const P0=d.pts.map(p=>({x:t2x(rec,p.time),y:rec.se.priceToCoordinate(p.price)})),ai=nearPt(rec,d,pt),orig=JSON.stringify(d.pts);
     rec._drg={id};DS=id;dprop();ver++;try{bd.setPointerCapture(e.pointerId)}catch(_){}
     /* tag: dabba kheencho to sirf label hilega; bindu (candle) kheencho to candle badlegi */
-    const isTag=/^(ptag|vtag|note)$/.test(d.type),boxD=isTag&&P0[0].x!=null&&Math.hypot(P0[0].x-pt.x,P0[0].y-pt.y)>9,off0={...(d.off||{x:16,y:-38})},origO=JSON.stringify(d.off||null);
+    const isTag=/^(ptag|vtag|note)$/.test(d.type),boxD=isTag&&P0[0].x!=null&&Math.hypot(P0[0].x-pt.x,P0[0].y-pt.y)>9,off0={...(d._bx||d.off||{x:16,y:-38})},origO=JSON.stringify(d.off||null);
     let moved=false;const mv=ev=>{const dx=ev.clientX-rc.left-pt.x,dy=ev.clientY-rc.top-pt.y;if(!moved&&Math.hypot(dx,dy)<3)return;moved=true;ev.preventDefault();
-      if(boxD){d.off={x:off0.x+dx,y:off0.y+dy};ver++;return}
+      if(boxD){d.off={x:off0.x+dx,y:off0.y+dy};d.man=1;ver++;return}
       const nw=d.pts.map((p,i)=>{if(ai!=null&&i!==ai)return p;const t=x2t(rec,P0[i].x+dx),pr=rec.se.coordinateToPrice(P0[i].y+dy);return t==null||pr==null?p:{time:t,price:pr}});
       if((ai!=null||isTag)&&S.mag){const k=ai!=null?ai:0,q=pick(rec,{x:P0[k].x+dx,y:P0[k].y+dy});if(q)nw[k]=q}d.pts=nw;ver++};
     const up=()=>{bd.removeEventListener('pointermove',mv);bd.removeEventListener('pointerup',up);bd.removeEventListener('pointercancel',up);setTimeout(()=>{rec._drg=null},0);if(moved&&(JSON.stringify(d.pts)!==orig||(isTag&&JSON.stringify(d.off||null)!==origO)))saveDR();ver++;dprop()};
