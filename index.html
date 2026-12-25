@@ -67,7 +67,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.26</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.27</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -792,8 +792,8 @@ const IND_DEF={ema:[[1,9,'#ffd166'],[1,21,'#4da3ff'],[0,50,'#c08bff'],[1,200,'#f
 if(!S.hid)S.hid={};
 const hgrp=k=>/^cb/.test(k)?'combo':/^ema/.test(k)?k:/^bb/.test(k)?'bb':/^st[ud]$/.test(k)?'st':/^(rsi|mh|mm|ms|sk|sd)$/.test(k)?'osc':/^(rsi|mh|mm|ms|sk|sd)2$/.test(k)?'osc2':k;
 if(!S.ind)S.ind=JSON.parse(JSON.stringify(IND_DEF));if(S.ind.osc2==null)S.ind.osc2='none';
-if(!S.volm){S.vol=1;S.volm=1}
-if(APP==='cx'&&!S.oscm){S.oscm=1;try{const N=JSON.parse(localStorage.getItem('nse_td_cs')||'null'),ni=N&&N.ind;if(S.ind.osc==='none')S.ind.osc=ni&&ni.osc&&ni.osc!=='none'?ni.osc:'rsi';if(S.ind.osc2==='none')S.ind.osc2=ni&&ni.osc2&&ni.osc2!=='none'?ni.osc2:(S.ind.osc==='macd'?'rsi':'macd')}catch(e){if(S.ind.osc==='none')S.ind.osc='rsi';if(S.ind.osc2==='none')S.ind.osc2='macd'}}
+if(!S.volm){S.volm=1}
+if(!S.oscm2){S.oscm2=1;S.oscm=1;if(APP==='cx')S.ind.osc='none';S.ind.osc2='none'}
 const EMA=(v,n)=>{const o=[],k=2/(n+1);let e=null;v.forEach((x,i)=>{e=e==null?x:x*k+e*(1-k);o.push(i>=n-1?e:null)});return o};
 const SMA=(v,n)=>{const o=[];let s=0;v.forEach((x,i)=>{s+=x;if(i>=n)s-=v[i-n];o.push(i>=n-1?s/n:null)});return o};
 const RMA=(v,n)=>{const o=[];let r=null;v.forEach((x,i)=>{if(i<n-1){o.push(null);return}if(r==null){let s=0;for(let j=i-n+1;j<=i;j++)s+=v[j];r=s/n}else r=(r*(n-1)+x)/n;o.push(r)});return o};
