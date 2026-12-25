@@ -67,7 +67,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.25</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.26</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -790,8 +790,10 @@ $('sSes').onchange=e=>{const k=e.target.dataset.s;if(!k)return;S.ses[k]=e.target
 /* ---- indicators ---- */
 const IND_DEF={ema:[[1,9,'#ffd166'],[1,21,'#4da3ff'],[0,50,'#c08bff'],[1,200,'#ff9f43']],sma:[0,20,'#7fd1ff'],vwap:0,bb:[0,20,2],st:[0,10,3],osc:'none'};
 if(!S.hid)S.hid={};
-const hgrp=k=>/^cb/.test(k)?'combo':/^ema/.test(k)?k:/^bb/.test(k)?'bb':/^st[ud]$/.test(k)?'st':/^(rsi|mh|mm|ms|sk|sd)$/.test(k)?'osc':k;
-if(!S.ind)S.ind=JSON.parse(JSON.stringify(IND_DEF));
+const hgrp=k=>/^cb/.test(k)?'combo':/^ema/.test(k)?k:/^bb/.test(k)?'bb':/^st[ud]$/.test(k)?'st':/^(rsi|mh|mm|ms|sk|sd)$/.test(k)?'osc':/^(rsi|mh|mm|ms|sk|sd)2$/.test(k)?'osc2':k;
+if(!S.ind)S.ind=JSON.parse(JSON.stringify(IND_DEF));if(S.ind.osc2==null)S.ind.osc2='none';
+if(!S.volm){S.vol=1;S.volm=1}
+if(APP==='cx'&&!S.oscm){S.oscm=1;try{const N=JSON.parse(localStorage.getItem('nse_td_cs')||'null'),ni=N&&N.ind;if(S.ind.osc==='none')S.ind.osc=ni&&ni.osc&&ni.osc!=='none'?ni.osc:'rsi';if(S.ind.osc2==='none')S.ind.osc2=ni&&ni.osc2&&ni.osc2!=='none'?ni.osc2:(S.ind.osc==='macd'?'rsi':'macd')}catch(e){if(S.ind.osc==='none')S.ind.osc='rsi';if(S.ind.osc2==='none')S.ind.osc2='macd'}}
 const EMA=(v,n)=>{const o=[],k=2/(n+1);let e=null;v.forEach((x,i)=>{e=e==null?x:x*k+e*(1-k);o.push(i>=n-1?e:null)});return o};
 const SMA=(v,n)=>{const o=[];let s=0;v.forEach((x,i)=>{s+=x;if(i>=n)s-=v[i-n];o.push(i>=n-1?s/n:null)});return o};
 const RMA=(v,n)=>{const o=[];let r=null;v.forEach((x,i)=>{if(i<n-1){o.push(null);return}if(r==null){let s=0;for(let j=i-n+1;j<=i;j++)s+=v[j];r=s/n}else r=(r*(n-1)+x)/n;o.push(r)});return o};
@@ -810,12 +812,14 @@ function indCalc(B){
       fu=fu==null||bu<fu||pc>fu?bu:fu;fl=fl==null||bl>fl||pc<fl?bl:fl;if(dir===1&&b.close<fl)dir=-1;else if(dir===-1&&b.close>fu)dir=1;up.push(dir===1?fl:null);dn.push(dir===-1?fu:null)});
     out.push(['stu',{color:I.stU||'#16c784',lineWidth:2,title:'ST'},pts(B,up)],['std',{color:I.stD||'#ea3943',lineWidth:2,title:'ST'},pts(B,dn)])}
   const osc=[];
-  if(I.osc==='rsi')osc.push(['rsi',{color:I.rsiC||'#c08bff',lineWidth:2,title:'RSI 14'},pts(B,RSI(c,14)),'line',[70,30]]);
-  if(I.osc==='macd'){const a=EMA(c,12),b2=EMA(c,26),m=a.map((x,i)=>x==null||b2[i]==null?null:x-b2[i]),fm=m.map(x=>x??0),sg=EMA(fm,9).map((x,i)=>m[i]==null||i<34?null:x),h=m.map((x,i)=>x==null||sg[i]==null?null:x-sg[i]);
-    osc.push(['mh',{},B.map((bb,i)=>h[i]==null?{time:bb.time}:{time:bb.time,value:h[i],color:h[i]>=0?hexA(I.hU||'#16c784',.6):hexA(I.hD||'#ea3943',.6)}),'hist'],['mm',{color:I.macdC||'#4da3ff',lineWidth:2,title:'MACD'},pts(B,m),'line'],['ms',{color:I.sigC||'#ff9f43',lineWidth:2,title:'Signal'},pts(B,sg),'line'])}
-  if(I.osc==='srsi'){const r=RSI(c,14),st=r.map((x,i)=>{if(x==null||i<27)return null;let lo=1e9,hi=-1e9;for(let j=i-13;j<=i;j++){if(r[j]==null)return null;lo=Math.min(lo,r[j]);hi=Math.max(hi,r[j])}return hi>lo?(x-lo)/(hi-lo)*100:0}),
+  const oscB=(kind,sf,sc)=>{
+  if(kind==='rsi')osc.push(['rsi'+sf,{color:I.rsiC||'#c08bff',lineWidth:2,title:'RSI 14'},pts(B,RSI(c,14)),'line',[70,30],sc]);
+  if(kind==='macd'){const a=EMA(c,12),b2=EMA(c,26),m=a.map((x,i)=>x==null||b2[i]==null?null:x-b2[i]),fm=m.map(x=>x??0),sg=EMA(fm,9).map((x,i)=>m[i]==null||i<34?null:x),h=m.map((x,i)=>x==null||sg[i]==null?null:x-sg[i]);
+    osc.push(['mh'+sf,{},B.map((bb,i)=>h[i]==null?{time:bb.time}:{time:bb.time,value:h[i],color:h[i]>=0?hexA(I.hU||'#16c784',.6):hexA(I.hD||'#ea3943',.6)}),'hist',null,sc],['mm'+sf,{color:I.macdC||'#4da3ff',lineWidth:2,title:'MACD'},pts(B,m),'line',null,sc],['ms'+sf,{color:I.sigC||'#ff9f43',lineWidth:2,title:'Signal'},pts(B,sg),'line',null,sc])}
+  if(kind==='srsi'){const r=RSI(c,14),st=r.map((x,i)=>{if(x==null||i<27)return null;let lo=1e9,hi=-1e9;for(let j=i-13;j<=i;j++){if(r[j]==null)return null;lo=Math.min(lo,r[j]);hi=Math.max(hi,r[j])}return hi>lo?(x-lo)/(hi-lo)*100:0}),
     K=SMA(st.map(x=>x??0),3).map((x,i)=>st[i]==null||st[i-2]==null?null:x),D=SMA(K.map(x=>x??0),3).map((x,i)=>K[i]==null||K[i-2]==null?null:x);
-    osc.push(['sk',{color:I.skC||'#4da3ff',lineWidth:2,title:'Stoch RSI K'},pts(B,K),'line',[80,20]],['sd',{color:I.sdC||'#ff9f43',lineWidth:2,title:'D'},pts(B,D),'line'])}
+    osc.push(['sk'+sf,{color:I.skC||'#4da3ff',lineWidth:2,title:'Stoch RSI K'},pts(B,K),'line',[80,20],sc],['sd'+sf,{color:I.sdC||'#ff9f43',lineWidth:2,title:'D'},pts(B,D),'line',null,sc])}};
+  oscB(I.osc,'','osc');if(I.osc2&&I.osc2!=='none')oscB(I.osc2,'2','osc2');
   return{out,osc};
 }
 function indApply(rec){
@@ -829,11 +833,11 @@ function indApply(rec){
   const mk=(k,type,opt,scale)=>{let s=rec.is[k];if(!s){s=type==='hist'?rec.ch.addHistogramSeries({priceScaleId:scale,lastValueVisible:false,priceLineVisible:false}):
       rec.ch.addLineSeries({lastValueVisible:true,priceLineVisible:false,crosshairMarkerVisible:false,priceScaleId:scale,...opt});rec.is[k]=s}else if(type!=='hist'){try{s.applyOptions(opt)}catch(e){}}return s};
   out.forEach(([k,opt,data])=>{used.add(k);const z=mk(k,'line',opt,'right');z.setData(data);try{z.applyOptions({visible:!S.hid[hgrp(k)]})}catch(e){}});
-  osc.forEach(([k,opt,data,type,lv])=>{used.add(k);const s=mk(k,type,opt,'osc');s.setData(data);try{s.applyOptions({visible:!S.hid[hgrp(k)]})}catch(e){}if(lv&&s._lvk!==lv.join()){(s._lv||[]).forEach(p=>{try{s.removePriceLine(p)}catch(e){}});s._lvk=lv.join();s._lv=lv.map(p=>s.createPriceLine({price:p,color:'#5a616b',lineWidth:1,lineStyle:2,axisLabelVisible:false}))}});
+  osc.forEach(([k,opt,data,type,lv,sc])=>{used.add(k);const s=mk(k,type,opt,sc||'osc');s.setData(data);try{s.applyOptions({visible:!S.hid[hgrp(k)]})}catch(e){}if(lv&&s._lvk!==lv.join()){(s._lv||[]).forEach(p=>{try{s.removePriceLine(p)}catch(e){}});s._lvk=lv.join();s._lv=lv.map(p=>s.createPriceLine({price:p,color:'#5a616b',lineWidth:1,lineStyle:2,axisLabelVisible:false}))}});
   Object.keys(rec.is).forEach(k=>{if(!used.has(k)){try{rec.ch.removeSeries(rec.is[k])}catch(e){}delete rec.is[k]}});
   rec.iv={};out.concat(osc).forEach(([k,,data])=>{const g=hgrp(k);if(/^(cb|mh)/.test(k))return;(rec.iv[g]=rec.iv[g]||[]).push(data)});
   rec.bbF=S.ind.bb[0]&&S.ind.bbF!==0?[(out.find(x=>x[0]==='bbu')||[])[2],(out.find(x=>x[0]==='bbl')||[])[2]]:null;
-  rec.oscN=osc.filter(x=>{const sr=rec.is[x[0]];return x[0]==='cbR'?!S.hid.combo:!S.hid.osc}).length;oscMargins(rec)
+  rec.oscN=osc.filter(x=>(x[5]||'osc')==='osc'&&(x[0]==='cbR'?!S.hid.combo:!S.hid.osc)).length;rec.osc2N=osc.filter(x=>x[5]==='osc2'&&!S.hid.osc2).length;oscMargins(rec)
 }
 const CBM=[['on','⓪ COMBO 3in1 MASTER ON'],['rev','① Reversal Scalper (BUY/SELL, XTR, N20/N80, RSI, REV)'],['ribbon','   ↳ Trend Ribbon'],['barcol','   ↳ Ribbon Bar Color (black/white, Pine jaisa)'],['lob','   ↳ Order Blocks (LOB)'],['orb','② ORB 5:30-6:30 (15m breakout + T1/T2/SL)'],['bbv','③ BB + VWAP Reversal (1m/3m)'],['bp','⑥ Big Player (Stop Hunt / Absorb)'],['news','⑦ News NO-TRADE (Forex Factory HIGH)'],['sd','⑧ Supply/Demand + Next Target + Bias'],['pr','⑨ Smart Prediction (Score + T1/T2 + ADR)'],['alert','🔔 Signal aane par Alert + awaaz']];
 function cbPanel(){if(!$('sCb'))return;$('sCb').innerHTML=CBM.map(([k,t])=>`<label><input type="checkbox" data-cb="${k}"${S.cb[k]?' checked':''}><i style="background:${k==='on'?'#ff9800':'#5a616b'}"></i>${t}<span class="v"></span></label>`).join('')}
@@ -844,10 +848,11 @@ function indPanel(){cbPanel();
     +`<label><input type="checkbox" data-ik="vwap"${I.vwap?' checked':''}>${ci('vwapC',I.vwapC||'#e2c9ff')}VWAP (roz reset)<span class="v"></span></label>`
     +`<label><input type="checkbox" data-ik="bb"${I.bb[0]?' checked':''}>${ci('bbU',I.bbU||'#f23645')}${ci('bbC',I.bbC||'#2962ff')}${ci('bbL',I.bbL||'#089981')}Bollinger Bands<span class="v">${I.bb[1]}, ${I.bb[2]}</span></label>`+(I.bb[0]?`<label style="padding-left:24px"><input type="checkbox" data-bbf${I.bbF!==0?' checked':''}>${ci('bbFC',I.bbFC||'#2196f3')}↳ Bands ke beech background (TradingView jaisa)</label>`:'')
     +`<label><input type="checkbox" data-ik="st"${I.st[0]?' checked':''}>${ci('stU',I.stU||'#16c784')}${ci('stD',I.stD||'#ea3943')}Supertrend<span class="v">${I.st[1]}, ${I.st[2]}</span></label>`;
-  $('sOsc').innerHTML=[['none','Koi nahi'],['rsi','RSI 14'],['macd','MACD'],['srsi','Stoch RSI']].map(([v,t])=>`<button data-v="${v}" class="${I.osc===v?'on':''}">${t}</button>`).join('')
+  $('sOsc').innerHTML='<div style="font-size:11px;opacity:.75;width:100%">Neeche 1st window:</div>'+[['none','Koi nahi'],['rsi','RSI 14'],['macd','MACD'],['srsi','Stoch RSI']].map(([v,t])=>`<button data-v="${v}" class="${I.osc===v?'on':''}">${t}</button>`).join('')
+    +'<div style="font-size:11px;opacity:.75;width:100%;margin-top:4px">Neeche 2nd window:</div>'+[['none','Koi nahi'],['rsi','RSI 14'],['macd','MACD'],['srsi','Stoch RSI']].map(([v,t])=>`<button data-v2="${v}" class="${(I.osc2||'none')===v?'on':''}">${t}</button>`).join('')
     +(I.osc==='rsi'?`<label class="pp">RSI${ci('rsiC',I.rsiC||'#c08bff')}</label>`:I.osc==='macd'?`<label class="pp">MACD${ci('macdC',I.macdC||'#4da3ff')}</label><label class="pp">Signal${ci('sigC',I.sigC||'#ff9f43')}</label><label class="pp">Histogram +${ci('hU',I.hU||'#16c784')}</label><label class="pp">Histogram −${ci('hD',I.hD||'#ea3943')}</label>`
       :I.osc==='srsi'?`<label class="pp">K line${ci('skC',I.skC||'#4da3ff')}</label><label class="pp">D line${ci('sdC',I.sdC||'#ff9f43')}</label>`:'');
-  const n=I.ema.filter(x=>x[0]).length+(I.sma[0]?1:0)+(I.vwap?1:0)+(I.bb[0]?1:0)+(I.st[0]?1:0)+(I.osc!=='none'?1:0);$('fInd').textContent=n?n+' on':'off';if(!arguments[0]&&typeof legRender==='function')legRender();
+  const n=I.ema.filter(x=>x[0]).length+(I.sma[0]?1:0)+(I.vwap?1:0)+(I.bb[0]?1:0)+(I.st[0]?1:0)+(I.osc!=='none'?1:0)+(I.osc2&&I.osc2!=='none'?1:0);$('fInd').textContent=n?n+' on':'off';if(!arguments[0]&&typeof legRender==='function')legRender();
 }
 const indAll=()=>{cells.forEach(indApply);indPanel();saveS();if(!(isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv'))chart()};
 const icSet=t=>{const k=t.dataset.ck,I=S.ind;if(k.includes(':')){const [a,i]=k.split(':');if(a==='ema')I.ema[+i][2]=t.value;else I.sma[2]=t.value}else I[k]=t.value;cells.forEach(indApply);ver++;saveS();if(!(isCrypto(cur)&&window.LightweightCharts&&S.eng!=='tv'))chart()};
@@ -857,7 +862,7 @@ $('sInd').addEventListener('change',e=>{const t=e.target;if(t.classList.contains
   if(t.dataset.ip){const v=Math.max(1,Math.min(500,parseInt(t.value)||1));if(k==='ema')I.ema[i][1]=v;else I.sma[1]=v}
   else if(k==='ema')I.ema[i][0]=t.checked?1:0;else if(k==='sma')I.sma[0]=t.checked?1:0;else if(k==='vwap')I.vwap=t.checked?1:0;else I[k][0]=t.checked?1:0;indAll()});
 $('sInd').addEventListener('click',e=>{if(e.target.matches('.ip'))e.preventDefault()});
-$('sOsc').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){S.ind.osc=b.dataset.v;indAll()}};
+$('sOsc').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){S.ind.osc=b.dataset.v;indAll();return}const b2=e.target.closest('button[data-v2]');if(b2){S.ind.osc2=b2.dataset.v2;indAll()}};
 const tvStudies=()=>{const I=S.ind,s=[];if(I.ema.some(x=>x[0]))s.push('MAExp@tv-basicstudies');if(I.sma[0])s.push('MASimple@tv-basicstudies');if(I.vwap)s.push('VWAP@tv-basicstudies');if(I.bb[0])s.push('BB@tv-basicstudies');
   if(I.osc==='rsi')s.push('RSI@tv-basicstudies');if(I.osc==='macd')s.push('MACD@tv-basicstudies');if(I.osc==='srsi')s.push('StochasticRSI@tv-basicstudies');return s.length?s:['Volume@tv-basicstudies']};
 function fsum(){if(typeof legRender==='function')setTimeout(legRender);
@@ -1309,12 +1314,12 @@ $('sCc').addEventListener('click',e=>{const th=e.target.closest('[data-th]');if(
 function legCols(k){const I=S.ind;
   if(/^ema\d$/.test(k))return[['ema:'+k[3],I.ema[+k[3]][2],'']];if(k==='sma')return[['sma:0',I.sma[2],'']];if(k==='vwap')return[['vwapC',I.vwapC||'#e2c9ff','']];
   if(k==='bb')return[['bbU',I.bbU||'#f23645','Upar'],['bbC',I.bbC||'#2962ff','Beech'],['bbL',I.bbL||'#089981','Neeche']];if(k==='st')return[['stU',I.stU||'#16c784','Up'],['stD',I.stD||'#ea3943','Down']];
-  if(k==='osc')return I.osc==='rsi'?[['rsiC',I.rsiC||'#c08bff','RSI']]:I.osc==='macd'?[['macdC',I.macdC||'#4da3ff','MACD'],['sigC',I.sigC||'#ff9f43','Signal'],['hU',I.hU||'#16c784','Hist +'],['hD',I.hD||'#ea3943','Hist −']]:[['skC',I.skC||'#4da3ff','K'],['sdC',I.sdC||'#ff9f43','D']];
+  if(k==='osc'||k==='osc2'){const ko=k==='osc2'?I.osc2:I.osc;return ko==='rsi'?[['rsiC',I.rsiC||'#c08bff','RSI']]:ko==='macd'?[['macdC',I.macdC||'#4da3ff','MACD'],['sigC',I.sigC||'#ff9f43','Signal'],['hU',I.hU||'#16c784','Hist +'],['hD',I.hD||'#ea3943','Hist −']]:[['skC',I.skC||'#4da3ff','K'],['sdC',I.sdC||'#ff9f43','D']]}
   return null}
 function legItems(){const I=S.ind,a=[];
   I.ema.forEach(([on,n,c],i)=>{if(on)a.push(['ema'+i,'EMA '+n,c])});if(I.sma[0])a.push(['sma','SMA '+I.sma[1],I.sma[2]]);if(I.vwap)a.push(['vwap','VWAP',I.vwapC||'#e2c9ff']);
   if(I.bb[0])a.push(['bb','BB '+I.bb[1]+', '+I.bb[2],I.bbC||'#2962ff']);if(I.st[0])a.push(['st','Supertrend '+I.st[1]+', '+I.st[2],I.stU||'#16c784']);
-  if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
+  if(I.osc!=='none')a.push(['osc',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc],I.osc==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);if(I.osc2&&I.osc2!=='none')a.push(['osc2',{rsi:'RSI 14',macd:'MACD 12 26 9',srsi:'Stoch RSI'}[I.osc2]+' (2nd)',I.osc2==='rsi'?I.rsiC||'#c08bff':I.macdC||'#4da3ff']);
   if(S.cb&&S.cb.on)a.push(['combo','COMBO 3in1','#ff9800']);if(S.dz&&S.dz.on)a.push(['dz','Supply / Demand Zones','#e53935']);if(S.bbr)a.push(['bbr','BB Reversal Signal','#ff9800']);if(APP==='nse'&&S.tg&&S.tg.on)a.push(['tgl','TGL-LVB (Low Vol Breakout)','#ff9800']);if(APP==='nse'&&S.fd)a.push(['fd','FII/DII deals + Delivery %','#2962ff']);if(APP==='nse'&&S.vb&&+S.vb.on)a.push(['vb','🚄 Vande Bharat Setup','#b45309']);if(APP==='nse'&&+S.pvp)a.push(['pvp','📊 Kal ka POC/VAH/VAL','#f59e0b']);if(APP==='nse'&&S.s7&&Object.values(S.s7).some(x=>+x.on))a.push(['s7','🔁⭐🔀 S7 setups','#a855f7']);if(S.pn&&pnVis())a.push(['pn','➕➖ Pos/Neg N','#2962ff']);if(APP==='cx'&&S.bq&&+S.bq.on)a.push(['bq','🎈 BB Squeeze ('+S.bq.htf+' → '+S.bq.ltf+')','#38bdf8']);if(S.tl&&S.tl.sw)a.push(['tlsw','Swing trend lines','#e53935']);if(S.tl&&S.tl.hz)a.push(['tlhz','Horizontal S/R','#00a86b']);if(S.tl&&S.tl.on)a.push(['tl',S.tl.mode==='channel'?'Auto Trend Channel':'Auto Trend Line',S.tl.mode==='channel'?'#16c784':(S.tl.cL||'#4a6cf7')]);
   if(S.vol)a.push(['vol','Volume','#8b919a']);if(S.vp.on)a.push(['vp','Volume Profile','#ff4f00']);if(S.ob.length)a.push(['ob','Order Blocks','#16c784']);
 if(S.lv.length||S.mp.on)a.push(['lv','Levels / Max Pain','#ffd166']);return a}
@@ -1566,9 +1571,10 @@ function comboAlert(r){if(!S.cb.on||!S.cb.alert||!r.cb||!r.raw)return;const n=r.
 
 
 /* ── neeche wali indicator window (oscillator pane) resize ── */
-function oscMargins(rec){const o=rec.oscN||0,oh=Math.min(.7,Math.max(.08,S.oh||.2));try{rec.ch.priceScale('osc').applyOptions({scaleMargins:{top:1-oh,bottom:0}});
-  rec.se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:o?(S.vol?oh+.15:oh+.05):(S.vol?.22:.08)}});
-  if(S.vol)rec.ch.priceScale('vol').applyOptions({scaleMargins:o?{top:1-oh-.14,bottom:oh+.02}:{top:.8,bottom:0}})}catch(e){}oscHandle(rec)}
+function oscMargins(rec){const o1=rec.oscN||0,o2=rec.osc2N||0,oh0=Math.min(.7,Math.max(.08,S.oh||.2)),np=(o1?1:0)+(o2?1:0),oh=np===2?Math.min(oh0,.3):oh0,tot=np*oh+(np===2?.02:0);
+  try{if(o2)rec.ch.priceScale('osc2').applyOptions({scaleMargins:{top:1-oh,bottom:0}});if(o1)rec.ch.priceScale('osc').applyOptions({scaleMargins:o2?{top:1-2*oh-.02,bottom:oh+.02}:{top:1-oh,bottom:0}});
+  rec.se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:np?(S.vol?tot+.15:tot+.05):(S.vol?.22:.08)}});
+  if(S.vol)rec.ch.priceScale('vol').applyOptions({scaleMargins:np?{top:1-tot-.14,bottom:tot+.02}:{top:.8,bottom:0}})}catch(e){}rec.oscN2T=np;oscHandle(rec)}
 function oscHandle(rec){if(!rec.bd)return;let h=rec.oshEl;
   if(!h){h=document.createElement('div');h.className='osh';h.title='Neeche wali indicator window: drag karo ya mouse scroll karo — chhoti/badi';
     h.innerHTML='<i></i><span>⇕</span><button data-oh="1" title="Badi karo">▲</button><button data-oh="-1" title="Chhoti karo">▼</button>';rec.bd.appendChild(h);rec.oshEl=h;
@@ -3235,7 +3241,7 @@ function legRender(){hdrSes();setTimeout(()=>cells.forEach(r=>{if(r.raw&&r.ohlc&
 function legAct(k,rm){
   if(!rm){S.hid[k]=!S.hid[k];saveS();cells.forEach(r=>{indApply(r);if(r.vs)try{r.vs.applyOptions({visible:!S.hid.vol})}catch(e){}});drawLv();ver++;legRender();return}
   const I=S.ind;delete S.hid[k];
-  if(/^ema\d$/.test(k))I.ema[+k[3]][0]=0;else if(k==='sma')I.sma[0]=0;else if(k==='vwap')I.vwap=0;else if(k==='bb')I.bb[0]=0;else if(k==='st')I.st[0]=0;else if(k==='osc')I.osc='none';
+  if(/^ema\d$/.test(k))I.ema[+k[3]][0]=0;else if(k==='sma')I.sma[0]=0;else if(k==='vwap')I.vwap=0;else if(k==='bb')I.bb[0]=0;else if(k==='st')I.st[0]=0;else if(k==='osc')I.osc='none';else if(k==='osc2')I.osc2='none';
   else if(k==='dz'){S.dz.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='bbr'){S.bbr=0;saveS();ver++;hdrSes();legRender();return}else if(k==='tgl'){S.tg.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='fd'){S.fd=0;saveS();ver++;hdrSes();legRender();return}else if(k==='vb'){S.vb.on=0;saveS();ver++;hdrSes();legRender();return}else if(k==='pvp'){S.pvp=0;saveS();ver++;hdrSes();legRender();return}else if(k==='bq'){S.bq.on=0;saveS();ver++;hdrSes();legRender();try{bqPanel()}catch(e){}return}else if(k==='pn'){S.pn.ch=0;PNV=null;saveS();ver++;hdrSes();legRender();try{pnPanel()}catch(e){}return}else if(k==='s7'){Object.keys(S.s7).forEach(x=>S.s7[x].on=0);saveS();ver++;legRender();try{Object.keys(S7K).forEach(s7Panel)}catch(e){}return}else if(k==='tl'||k==='tlsw'||k==='tlhz'){if(k==='tl')S.tl.on=0;else S.tl[k.slice(2)]=0;saveS();ver++;hdrSes();legRender();return}else if(k==='combo'){S.cb.on=0;saveS();cells.forEach(r=>{r.cb=null;indApply(r)});cbPanel();ver++;legRender();return}else if(k==='vol'){S.vol=0;saveS();chart();return}else if(k==='vp')S.vp.on=0;else if(k==='ob')S.ob=[];else if(k==='ses')['asia','ldn','ny','syd','brk'].forEach(x=>S.ses[x]=0);else if(k==='lv'){S.lv=[];S.mp.on=0;drawLv()}
   saveS();cells.forEach(indApply);panel();obPanel();mpPanel();ver++;legRender()}
 function tools(){
