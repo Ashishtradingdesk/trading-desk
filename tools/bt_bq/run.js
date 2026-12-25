@@ -1,0 +1,15 @@
+// BB Squeeze backtest (GitHub Action) — app ka hi core (bqBands/bqSigs/bqSim) index.html se
+const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const i0=html.indexOf('function bqBands'),i1=html.indexOf('/* ---- chart par ---- */',i0);
+const S={bq:{htf:'1h',ltf:'5m',len:20,mult:2,lb:100,pct:20,minB:6,grace:2,sl:'mid',rr:2,vol:0}};eval(html.slice(i0,i1));
+const COINS=['BTCUSD','ETHUSD','SOLUSD','XRPUSD','DOGEUSD','BNBUSD','ADAUSD','AVAXUSD','LINKUSD','SUIUSD','LTCUSD','DOTUSD','TRXUSD','BCHUSD','NEARUSD'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function hist(sym,res,days){const sec={'1m':60,'5m':300,'1h':3600,'4h':14400,'15m':900}[res],end=Math.floor(Date.now()/1000),st0=end-days*86400,step=sec*1900;let all=[];
+  for(let a=st0;a<end;a+=step){for(let t=0;t<3;t++){try{const r=await fetch(`https://api.india.delta.exchange/v2/history/candles?resolution=${res}&symbol=${sym}&start=${a}&end=${Math.min(end,a+step)}`);if(r.ok){const j=await r.json();all=all.concat(j.result||[]);break}else console.log('http',r.status)}catch(e){console.log('err',e.message)}await sleep(500)}await sleep(120)}
+  const m=new Map();all.forEach(c=>m.set(+c.time,{time:+c.time,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:+c.volume||0}));return[...m.values()].sort((a,b)=>a.time-b.time)}
+const st=A=>{if(!A.length)return null;A.sort((a,b)=>a[0]-b[0]);const p=A.map(x=>x[2]),n=A.length,avg=a=>a.reduce((t,v)=>t+v,0)/(a.length||1);let eq=0,pk=0,dd=0;p.forEach(v=>{eq+=v;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)});const h=Math.floor(n/2);
+  return{n,win:+(p.filter(v=>v>0).length/n*100).toFixed(1),avg:+avg(p).toFixed(3),avgR:+avg(A.map(x=>x[3])).toFixed(3),tot:+p.reduce((t,v)=>t+v,0).toFixed(1),dd:+dd.toFixed(1),h1:+avg(p.slice(0,h)).toFixed(3),h2:+avg(p.slice(h)).toFixed(3),avgRisk:+avg(A.map(x=>x[4])).toFixed(2)}};
+(async()=>{for(const [htf,ltf,days] of [['1h','5m',90],['1h','1m',30],['4h','5m',90],['15m','1m',30]]){const P={...S.bq,htf,ltf},V={},COST=0.1;
+    const VAR=[['A',{},'mid',1],['A',{},'mid',2],['A',{},'mid',3],['B',{},'band',1],['B',{},'band',2],['C',{vol:1.5},'mid',2],['D',{noSq:1},'mid',1],['D',{noSq:1},'mid',2]],NM={A:'Squeeze+breakout SL=beech',B:'Squeeze+breakout SL=doosra band',C:'Squeeze+breakout+vol1.5x SL=beech',D:'BINA squeeze SL=beech'};
+    for(const sym of COINS){const H=await hist(sym,htf,days+15),L=await hist(sym,ltf,days);if(H.length<150||L.length<500){console.log('skip',sym,H.length,L.length);continue}const cache={};
+      VAR.forEach(([v,opt,slk,rr])=>{const ck=v+JSON.stringify(opt);const Q=cache[ck]||(cache[ck]=bqSigs(H,L,P,opt));Q.sigs.forEach(g=>{const sl=slk==='band'?g.slb:g.slm,rp=Math.abs(g.e-sl)/g.e*100;if(!(rp>=.1&&rp<=8))return;const s=bqSim(L,g.j,g.dir,g.e,sl,rr,86400);if(!s)return;const k=NM[v]+' T'+rr+'R';(V[k]=V[k]||[]).push([L[g.j].time,sym,s.p-COST,(s.p-COST)/rp,rp])})})}
+    console.log(`=== ${htf} squeeze -> ${ltf} trade, ${days} din, ${COINS.length} coins ===`);Object.entries(V).forEach(([k,A])=>console.log('BQRES',htf,ltf,k.padEnd(40),JSON.stringify(st(A))))}})();
