@@ -1,6 +1,6 @@
 {
-  "name": "Ashish Trading Desk · Crypto + Gold",
-  "short_name": "ATD Crypto",
+  "name": "Ashish Trading Desk",
+  "short_name": "ATD",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

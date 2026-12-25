@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ashish Trading Desk</title>
+<script>(function(){var p=location.pathname;if(/\/nse(\/|\/index\.html)?$/.test(p)&&!/[?&](auth_code|s)=/.test(location.search)){try{localStorage.setItem('td_app','nse')}catch(e){}window.__atdRedir=1;location.replace(p.replace(/nse\/(index\.html)?$/,'')+'?app=nse')}})()</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1013">
 <link rel="icon" type="image/svg+xml" href="/trading-desk/logo.svg"><link rel="icon" type="image/png" sizes="48x48" href="/trading-desk/favicon-48.png">
@@ -74,7 +75,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.42</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.43</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -513,12 +514,14 @@ td.n{max-width:260px;white-space:normal;color:var(--mut)}
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>window.LightweightCharts||document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>')</script>
 <script>
+if(window.__atdRedir)throw new Error('ATD: single app par ja rahe hain');
 {
 const $=id=>document.getElementById(id);
 const fmt=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:0});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* do alag app: root = Crypto + Gold, /nse/ = NSE + BSE — har app ka data alag */
-const APP=/\/nse(\/|\/index\.html)?$/.test(location.pathname)?'nse':'cx',LSP=APP==='nse'?'nse_':'';
+const NSEP=/\/nse(\/|\/index\.html)?$/.test(location.pathname),ROOTP=location.pathname.replace(/nse\/(index\.html)?$/,'').replace(/index\.html$/,'');
+const APP=(()=>{if(NSEP)return'nse';try{const q=new URLSearchParams(location.search).get('app');if(q==='nse'||q==='cx'){localStorage.setItem('td_app',q);try{history.replaceState(null,'',location.pathname)}catch(e){}return q}return localStorage.getItem('td_app')==='nse'?'nse':'cx'}catch(e){return'cx'}})(),LSP=APP==='nse'?'nse_':'';
 const LS={getItem:k=>localStorage.getItem(LSP+k),setItem:(k,v)=>localStorage.setItem(LSP+k,v),removeItem:k=>localStorage.removeItem(LSP+k)};
 document.documentElement.classList.add('app-'+APP);
 const get=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}};
@@ -572,7 +575,7 @@ const isDelta=s=>/^DELTA:/.test(s||cur);
 const isYF=s=>APP==='nse'&&/^(NSE|BSE):/.test(s||cur),YFB='https://raw.githubusercontent.com/Ashishtradingdesk/trading-desk/data/yf/',YFC={};
 async function yfFile(sym){const k=sym.replace(':','_'),c=YFC[k];if(c&&Date.now()-c.t<60000)return c.j;const r=await fetch(YFB+encodeURIComponent(k)+'.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw new Error('yf '+r.status);const j=await r.json();YFC[k]={t:Date.now(),j};return j}
 /* ════════ Fyers live data (NSE/BSE app) — token sirf isi device ke browser mein ════════ */
-const FY={api:'https://api-t1.fyers.in',redir:location.origin+location.pathname.replace(/index\.html$/,'')};
+const FY={api:'https://api-t1.fyers.in',redir:location.origin+ROOTP+'nse/'};
 const fyCfg=()=>get('fy_cfg',{}),fyTok=()=>{const c=fyCfg();return c.tok&&c.exp>Date.now()?c.tok:null},fyOn=()=>APP==='nse'&&!!fyTok();
 const fySym=s=>{if(typeof N5!=='undefined'&&N5.map[s])return 'NSE:'+N5.map[s]+'-EQ';const [ex,nm]=s.split(':');const IDX={'BSE:SENSEX':'BSE:SENSEX-INDEX','NSE:NIFTY':'NSE:NIFTY50-INDEX','NSE:BANKNIFTY':'NSE:NIFTYBANK-INDEX','NSE:CNXFINANCE':'NSE:FINNIFTY-INDEX','NSE:NIFTYMIDCAP':'NSE:MIDCPNIFTY-INDEX','NSE:CNXIT':'NSE:NIFTYIT-INDEX','BSE:BANKEX':'BSE:BANKEX-INDEX'};
   if(IDX[s])return IDX[s];if(/-(EQ|INDEX)$|\d{2}[A-Z]{3}/.test(nm))return 'NSE:'+nm;const n=nm==='M_M'?'M&M':nm.replace(/_/g,'-');return 'NSE:'+n+'-EQ'};
@@ -594,7 +597,7 @@ function fyDayOut(){const o=get('fy_day',{});return o.d===fyDayK()&&!!o.out}
 function fyBudget(){const td=(Date.now()/1000+19800)%86400,early=td>=33300&&td<39000;if(fyDayOut()||fyMin()>=(early?16:6))return false; /* background: 9:15–10:50 tak 16/min, baaki 6/min (din bhar ~3,200) */const n=fyDayN(),t=(Date.now()/1000+19800)%86400,f=Math.max(0,Math.min(1,(t-32400)/(56100-32400)));return n<Math.min(FY.DAY-400,500+(FY.DAY-900)*f)}
 /* ════════ Fyers Data WebSocket — live rate bina request ke (Standard: 100 symbol tak) ════════ */
 var WS={s:null,on:0,cap:90,subs:new Map(),rev:{},err:'',last:0,t:0,loading:0,rq:0};window.WS=WS;
-function wsLoad(){return new Promise(res=>{if(window.FyDataSocket)return res(1);if(WS.loading)return res(0);WS.loading=1;const sc=document.createElement('script');sc.src=(APP==='nse'?'../':'')+'fyds.js?v=2';sc.onload=()=>{WS.loading=0;res(1)};sc.onerror=()=>{WS.loading=0;WS.err='socket file load nahi hui';res(0)};document.head.appendChild(sc)})}
+function wsLoad(){return new Promise(res=>{if(window.FyDataSocket)return res(1);if(WS.loading)return res(0);WS.loading=1;const sc=document.createElement('script');sc.src=(NSEP?'../':'')+'fyds.js?v=2';sc.onload=()=>{WS.loading=0;res(1)};sc.onerror=()=>{WS.loading=0;WS.err='socket file load nahi hui';res(0)};document.head.appendChild(sc)})}
 function wsWant(){const out=[],seen=new Set(),add=s=>{if(!s||seen.has(s)||!isYF(s))return;seen.add(s);out.push(s)};
   add(cur);try{if(+S.mx.on)S.mx.syms.slice(0,+S.mx.n||4).forEach(add)}catch(e){}['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX'].forEach(add);try{allSyms().filter(isN50).forEach(add)}catch(e){}try{Object.values(ST.tr||{}).filter(o=>o.res==='OPEN').forEach(o=>add(o.s))}catch(e){}try{tgTop()}catch(e){}
   try{Object.keys(TGSEEN.g||{}).concat(Object.keys(TGSEEN.l||{})).forEach(add)}catch(e){}
@@ -3726,7 +3729,7 @@ let CAL=[],CALERR='',CALWARN=new Set(get('td_calw',[]));
 const FFU='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 if(!S.cal)S.cal={on:1,usd:1,imp:'High',lines:1};
 async function calLoad(){
-  const SRC=[(APP==='nse'?'../':'')+'calendar.json?t='+Math.floor(Date.now()/600000),FFU,'https://api.codetabs.com/v1/proxy?quest='+FFU,'https://api.allorigins.win/get?url='+encodeURIComponent(FFU),'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU)];
+  const SRC=[(NSEP?'../':'')+'calendar.json?t='+Math.floor(Date.now()/600000),FFU,'https://api.codetabs.com/v1/proxy?quest='+FFU,'https://api.allorigins.win/get?url='+encodeURIComponent(FFU),'https://api.allorigins.win/raw?url='+encodeURIComponent(FFU)];
   for(const u of SRC){
     try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;let j=await r.json();if(j&&typeof j.contents==='string')j=JSON.parse(j.contents);if(!Array.isArray(j)||!j.length)continue;
       try{LS.setItem('td_cal',JSON.stringify({t:Date.now(),j}))}catch(e){}
@@ -3970,12 +3973,14 @@ $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRea
 
 chart();renderJ();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(APP==='nse'){fyCallback().then(()=>{fyPanel();if(fyOn()){chart();fyWL()}});setInterval(fyWL,4000);fyPanel();const yq=async()=>{if(fyOn())return;try{const r=await fetch(YFB+'_quotes.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();Object.entries(j.q||{}).forEach(([k,v])=>PX[k]=v);YFAT=j.at;renderWL()}catch(e){}};yq();setInterval(yq,60000)}
-(()=>{const q=$('quick');if(q)q.innerHTML=q.dataset[APP];document.title=APP==='nse'?'Trading Desk · NSE/BSE':'Trading Desk · Crypto + Gold';
-  const sw=document.querySelector('.appsw');if(sw)sw.innerHTML=APP==='nse'?'<b class="appn">NSE · BSE</b><a class="appl" href="../">₿ Crypto + Gold app ↗</a>':'<b class="appn">Crypto + Gold</b><a class="appl" href="nse/">🇮🇳 NSE / BSE app ↗</a>';
+if(APP==='nse'){fyCallback().then(()=>{if(NSEP){location.replace(ROOTP+'?app=nse');return}fyPanel();if(fyOn()){chart();fyWL()}});setInterval(fyWL,4000);fyPanel();const yq=async()=>{if(fyOn())return;try{const r=await fetch(YFB+'_quotes.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();Object.entries(j.q||{}).forEach(([k,v])=>PX[k]=v);YFAT=j.at;renderWL()}catch(e){}};yq();setInterval(yq,60000)}
+(()=>{const q=$('quick');if(q)q.innerHTML=q.dataset[APP];document.title=APP==='nse'?'Ashish Trading Desk · NSE/BSE':'Ashish Trading Desk · Crypto + Gold';
+  const sw=document.querySelector('.appsw');if(sw){sw.innerHTML=`<span class="apptg" role="group" aria-label="App chuno"><button type="button" data-appsw="cx" class="${APP==='cx'?'on':''}">₿ Crypto + Gold</button><button type="button" data-appsw="nse" class="${APP==='nse'?'on':''}">🇮🇳 NSE / BSE</button></span>`;sw.onclick=e=>{const b=e.target.closest('[data-appsw]');if(!b||b.dataset.appsw===APP)return;try{localStorage.setItem('td_app',b.dataset.appsw)}catch(x){}b.textContent='⏳ '+b.textContent;location.href=ROOTP+'?app='+b.dataset.appsw}}
   const si=$('sym');if(si)si.placeholder=APP==='nse'?'Symbol, jaise NSE:NIFTY ya BSE:RELIANCE':'Symbol, jaise DELTA:BTCUSD ya BINANCE:ETHUSDT';})();
 }
 </script>
+<style>.apptg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px;background:#0b0d10;vertical-align:middle}.apptg button{min-height:0;height:26px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}.apptg button.on{background:linear-gradient(135deg,#f3c75f,#e0892b);color:#111}
+@media(max-width:700px){html body header .apptg{background:rgba(0,0,0,.25)!important;border-color:rgba(255,255,255,.25)!important}html body header .apptg button{color:#e8fff8}html body header .apptg button.on{color:#111}}</style>
 <style id="mobTheme">
 /* ═══ 📱 Mobile theme (v13.6.42): rangeen cards, gradient header, chip rows ═══ */
 @media(max-width:700px){
