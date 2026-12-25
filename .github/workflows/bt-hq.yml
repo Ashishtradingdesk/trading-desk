@@ -15,4 +15,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node tools/bt_hq/run.js | tee hq_result.txt
+      - run: node tools/bt_hq/run2.js | tee hq_result.txt
