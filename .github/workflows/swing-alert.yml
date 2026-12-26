@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '*/15 * * * *'   # har 15 min (4H candle band hone ke baad jaldi pata chale)
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Phone par ek test alert bhejo'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -25,6 +30,7 @@ jobs:
       - run: node tools/swing_alert/alert.js
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST: ${{ inputs.test && '1' || '' }}
       - uses: actions/cache/save@v4
         if: always()
         with:
