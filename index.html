@@ -75,7 +75,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.44</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.45</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -569,7 +569,8 @@ const saveS=()=>{put('td_cs',S);const b=document.getElementById('asv');if(b){b.c
 const isCrypto=s=>/^DELTA:/.test(s)||/USDT$|BTCUSD$|ETHUSD$/.test(s);
 const binSym=s=>{const t=s.split(':').pop();return t.endsWith('USDT')?t:t.replace(/USD$/,'USDT')};
 const tfRow=c=>TFS.find(t=>t[0]===c)||TFS[5],tfLbl=c=>tfRow(c)[1],tfBin=c=>tfRow(c)[2];
-const pf=v=>v==null?'—':(+v).toLocaleString('en-IN',{maximumFractionDigits:Math.abs(v)<10?4:2});
+const pfD=a=>a>=10?2:a>=1?4:a>0?Math.min(8,Math.max(4,Math.ceil(-Math.log10(a))+3)):2,pf=v=>{if(v==null||v==='')return'—';v=+v;if(!isFinite(v))return'—';return v.toLocaleString('en-IN',{maximumFractionDigits:APP==='nse'&&Math.abs(v)>=1?2:pfD(Math.abs(v))})};
+function autoPrec(r,se,p){try{if(stG('prec')!=='auto'||!se||!(p>0))return;const pp=APP==='nse'?2:pfD(p);if(r._pp===pp)return;r._pp=pp;se.applyOptions({priceFormat:{type:'price',precision:pp,minMove:Math.pow(10,-pp)}})}catch(e){}}
 const HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
 const isDelta=s=>/^DELTA:/.test(s||cur);
 /* NSE/BSE app: candles GitHub Action (Yahoo Finance) se, repo ke 'data' branch se */
@@ -783,7 +784,7 @@ function sesSVG(r,R,H){
       const B=raw.filter(x=>x.time>=a&&x.time<b);if(!B.length)return;let hi=-Infinity,lo=Infinity;B.forEach(x=>{hi=Math.max(hi,x.high);lo=Math.min(lo,x.low)});
       const xa=t2x(r,a),xb=t2x(r,Math.min(b,raw[n-1].time+r.sec)),ya=y(hi),yb=y(lo);if(xa==null||xb==null||ya==null||yb==null||xb<0||xa>R)return;
       const live=b>raw[n-1].time,x1=Math.max(0,xa),x2=Math.min(R,xb);
-      o+=`<rect x="${x1}" y="${ya}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,yb-ya)}" fill="${hexA(c,.07)}" stroke="${hexA(c,.7)}" stroke-dasharray="${live?'':'4 3'}"/>`;
+      o+=`<rect x="${x1}" y="${ya}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,yb-ya)}" fill="${hexA(c,.11)}" stroke="${hexA(c,.85)}" stroke-dasharray="${live?'':'4 3'}"/>`;
       o+=`<text x="${x1+4}" y="${ya-5}" fill="${c}" font-size="12">${name}${live?' (live)':''}</text>`;
       if(S.ses.hl){const pfx=({syd:'S',asia:'A',ldn:'L',ny:'N'})[k],tH=pfx+'H '+pf(hi),tL=pfx+'L '+pf(lo),bw=t=>t.length*7.2+12,xe=live?R-2:x2;
         const tag=(t,yy,up)=>{const w=bw(t),xx=Math.max(44,x1+4),ty=up?yy-19:yy+2;if(xx+w>xe)return'';r._sesTop+=`<rect class="nb" x="${xx}" y="${ty}" width="${w}" height="17" rx="3" fill="${c}"/><text class="nb" x="${xx+w/2}" y="${ty+13}" fill="#111" font-size="12" font-weight="700" text-anchor="middle">${t}</text>`;return''};
@@ -923,7 +924,7 @@ function mxnPx(i){const c=MXC[i];if(!c||!c.B||!c.B.length)return;const q=PX[c.sy
 const MXDT=[['trend','╱','Trend line (2 tap)'],['hline','―','Horizontal line (1 tap)'],['hray','⊢','Horizontal ray (1 tap)'],['rect','▭','Rectangle (2 tap)'],['fib','F','Fib retracement (2 tap)'],['text','T','Text (1 tap)'],['undo','↶','Aakhri drawing hatao'],['clr','🗑','Is chart ki saari drawing hatao (2 baar dabao)']];
 const mxDK=sym=>'td_dr_'+binSym(sym);
 const mxR=c=>({ch:c.ch,se:c.se,data:c.B,raw:c.B,sec:(c.tf==='D'?86400:+c.tf*60),tf:c.tf});
-function mxPaint(i){const c=MXC[i];if(!c||!c.B||!c.B.length||!c.sv)return;const bd=c.sv.parentNode,W=bd.clientWidth,H=bd.clientHeight;let R=W;try{R=W-c.ch.priceScale('right').width()}catch(e){}
+function mxPaint(i){const c=MXC[i];if(!c||!c.B||!c.B.length||!c.sv)return;autoPrec(c,c.se,c.B[c.B.length-1].close);const bd=c.sv.parentNode,W=bd.clientWidth,H=bd.clientHeight;let R=W;try{R=W-c.ch.priceScale('right').width()}catch(e){}
   const r=mxR(c);let o='';const ds0=DS;DS=c.sel||null;try{(get(mxDK(c.sym),[])||[]).forEach(d=>{try{if(d&&d.pts&&d.pts.length){o+=geom(r,d,R,H,d.pts).svg;if(d.id===c.sel)d.pts.forEach(p=>{const x=t2x(r,p.time),y=c.se.priceToCoordinate(p.price);if(x!=null&&y!=null)o+=`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#f97316" stroke-width="2"/>`})}}catch(e){}})}finally{DS=ds0}
   if(c.dm&&c.dp.length){c.dp.forEach(p=>{const x=t2x(r,p.time),y=c.se.priceToCoordinate(p.price);if(x!=null&&y!=null)o+=`<circle cx="${x}" cy="${y}" r="4" fill="#f97316"/>`})}
   c.sv.setAttribute('width',W);c.sv.setAttribute('height',H);c.sv.innerHTML=o}
@@ -1219,7 +1220,7 @@ function abSVG(r,R,Hh){if(!+S.ab.on||S.hid.ab||!abOk()||AB.sym!==cur||!AB.R||!r.
   const sets=[[Q,AB.P,'🌏 Asia','#00bcd4']];if(AB.RL&&+S.ab.lo)sets.push([AB.RL,AB_LO,'🇬🇧 London ORB','#b388ff']);
   for(const [Qs,P,nmS,col] of sets){const lastD=Qs.days[Qs.days.length-1];
   Qs.days.slice(-6).forEach(D=>{if(!(D.H>-1e17))return;const xa=X(D.t0+P.rs*3600),xb=X(D.t0+P.re*3600),xc=X(D.t0+P.we*3600),yh=y(D.H),yl=y(D.L);if(xa==null||xb==null||yh==null||yl==null)return;if(xc!=null&&xc<0)return;
-    o+=`<rect x="${Math.max(0,xa).toFixed(1)}" y="${Math.min(yh,yl).toFixed(1)}" width="${Math.max(1,Math.min(R,xb)-Math.max(0,xa)).toFixed(1)}" height="${Math.abs(yl-yh).toFixed(1)}" fill="${hexA(col,.08)}" stroke="${col}" stroke-width="1" stroke-dasharray="4 3"/>`;
+    o+=`<rect x="${Math.max(0,xa).toFixed(1)}" y="${Math.min(yh,yl).toFixed(1)}" width="${Math.max(1,Math.min(R,xb)-Math.max(0,xa)).toFixed(1)}" height="${Math.abs(yl-yh).toFixed(1)}" fill="${hexA(col,.13)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
     const x2=Math.min(R,xc!=null?xc:R);if(xb<R){o+=`<line x1="${xb.toFixed(1)}" y1="${yh.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yh.toFixed(1)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="6 4"/><line x1="${xb.toFixed(1)}" y1="${yl.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="6 4"/>`}
     if(xa>-40&&xa<R-60)o+=`<text x="${(Math.max(2,xa)+3).toFixed(1)}" y="${(Math.min(yh,yl)-4).toFixed(1)}" font-size="10" font-weight="700" fill="${col}" stroke="#0b0e13" stroke-width="2.5" paint-order="stroke">${nmS} ${pf(D.H)} – ${pf(D.L)}</text>`;
     if(D===lastD&&!D.sig&&now>=D.t0+P.re*3600&&now<D.t0+P.we*3600){const lc=AB.B[AB.B.length-1].close,eV=Qs.E[Qs.E.length-1],bu=lc>eV;
@@ -1326,7 +1327,7 @@ function vcSVG(r,R,H,lr){if(S.ct!=='vc'||!r.raw||!r.raw.length||!lr)return'';con
     o+=`<line x1="${x.toFixed(1)}" y1="${yh.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="${c}" stroke-width="1"/><rect data-vc="1" x="${(x-w/2).toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(1,w).toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}"/>`}
   return o}
 function paint(r){
-  if(!r.ch||!r.data||!r.data.length)return;const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
+  if(!r.ch||!r.data||!r.data.length)return;autoPrec(r,r.se,r.data[r.data.length-1].close);const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width(),y=p=>r.se.priceToCoordinate(p);
   if(r.oshEl&&(r._ohW!==W||r._ohH!==H)){r._ohW=W;r._ohH=H;oscHandle(r)}
   const lr=r.ch.timeScale().getVisibleLogicalRange(),sig=[lr&&lr.from,lr&&lr.to,y(r.data[r.data.length-1].close),W,H,ver,Math.floor(Date.now()/1000)].join();
   if(sig===r.sig)return;r.sig=sig;let o=vcSVG(r,R,H,lr)+sesSVG(r,R,H)+calSVG(r,R,H);
@@ -1337,7 +1338,7 @@ function paint(r){
       if(m){m.tfs.push(z.tfs[0]);m.t=Math.min(m.t,z.t);m.tests=Math.max(m.tests||0,z.tests||0)}else M.push({...z})});
     const mx=S.obN||3,bull=M.filter(z=>z.dir>0&&z.bot<=lc).sort((p,q)=>q.top-p.top).slice(0,mx),bear=M.filter(z=>z.dir<0&&z.top>=lc).sort((p,q)=>p.bot-q.bot).slice(0,mx);
     [...bull,...bear].forEach(b=>{let x1=t2x(r,b.t);x1=Math.max(0,x1??0);const a=y(b.top),c=y(b.bot);if(a==null||c==null||x1>=R)return;
-      const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c),hh=Math.max(1,Math.abs(c-a)),str=Math.min(.26,.13+.03*b.tfs.length),xl=Math.max(x1+4,S.tbH?40:64);
+      const col=b.dir>0?'22,199,132':'234,57,67',top=Math.min(a,c),hh=Math.max(1,Math.abs(c-a)),str=Math.min(.34,.2+.04*b.tfs.length),xl=Math.max(x1+4,S.tbH?40:64);
       const lb=(b.dir>0?'Bull':'Bear')+' OB '+b.tfs.map(tfLbl).join('·')+(b.tests?' ('+b.tests+' test)':'');
       o+=`<rect x="${x1}" y="${top}" width="${R-x1}" height="${hh}" fill="rgba(${col},${str})"/><line x1="${x1}" y1="${top}" x2="${R}" y2="${top}" stroke="rgba(${col},.85)" stroke-width="1.3"/><line x1="${x1}" y1="${top+hh}" x2="${R}" y2="${top+hh}" stroke="rgba(${col},.85)" stroke-width="1.3"/>`
         +(hh>=12?`<text x="${xl}" y="${top+Math.min(hh-2,12)}" fill="rgb(${col})" font-size="11">${lb}</text>`:`<text x="${xl}" y="${b.dir>0?top+hh+12:top-3}" fill="rgb(${col})" font-size="11">${lb}</text>`)})}
@@ -3350,10 +3351,32 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=TGS;
 /* Watchlist: ↑ / ↓ arrow se agla / pichhla stock chart par */
 {const mk=()=>{if($('mNav'))return;const n=document.createElement('nav');n.id='mNav';
-  const it=[['tv','📈','Chart'],['wl','☰','Watchlist'],['gbias','🔮','Gold Bias'],['css7','🔁','S7 Retest'],['cstg','⚡','TGL'],['cgl','🚀','Top Coins'],['vbs','🚄','V.Bharat'],['tgs','⚡','TGL'],['bi','🔮','Kal Bias'],['bm','💰','Big Money'],['s7r','🔁','S7 Retest'],['s7b','⭐','S7 3★'],['s7u','🔀','Ulta Pulta'],['nhl','🅰','NH/NL'],['s9','9️⃣','S9'],['nr','📏','Narrow'],['c2c','🔥','C2C'],['pn','➕','+N/-N'],['nnp','📈','Nifty N'],['sec','📊','Sector'],['st','🏆','Report'],['pd','🎯','PDH/PDL'],['kp','📦','Kal Position'],['dl','🏦','FII/DII'],['fy','🔑','Fyers']].filter(x=>APP==='nse'?!['cgl','css7','cstg','gbias'].includes(x[0]):!['vbs','tgs','bi','bm','s7r','s7b','s7u','nhl','s9','nr','c2c','pn','nnp','sec','st','pd','kp','dl','fy'].includes(x[0]));
-  n.innerHTML=it.map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
-  n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;let el=k==='tv'?$('tv'):document.querySelector(`details[data-f="${k}"]`);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
-    const y=el.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})}};
+  n.innerHTML=[['chart','📈','Chart'],['wl','⭐','Watchlist'],['ind','🧩','Indicators'],['str','🎯','Strategy'],['set','⚙','Settings']].map(([k,i,t])=>`<button data-mn="${k}"><span>${i}</span>${t}</button>`).join('');document.body.appendChild(n);
+  const sh=document.createElement('div');sh.id='mSheet';sh.innerHTML='<div class="msb"></div><div class="msp"><div class="msh"><b></b><button data-msx>✕</button></div><div class="msc"></div></div>';document.body.appendChild(sh);
+  const close=()=>{sh.classList.remove('on');n.querySelectorAll('button').forEach(b=>b.classList.remove('on'))};
+  const open=(k,title,html)=>{sh.querySelector('.msh b').textContent=title;sh.querySelector('.msc').innerHTML=html;sh.dataset.k=k;sh.classList.add('on');n.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.mn===k))};
+  const wlHtml=()=>{const els=[...document.querySelectorAll('#wl .gh,#wl .wr')];if(!els.some(e=>e.classList.contains('wr')))return'<p class="hint">Watchlist khaali hai.</p>';let out='';
+    els.forEach(r=>{if(r.classList.contains('gh')){out+=`<div class="msg">${esc(r.textContent.replace(/[▾▸]/g,'').trim())}</div>`;return}
+      const sym=r.dataset.s||'',[ex,nm0]=sym.includes(':')?sym.split(':'):['',sym],sm=r.querySelectorAll('small'),last=sm[sm.length-1],pt=last?last.textContent.trim():'';
+      out+=`<button class="msi${sym===cur?' cur':''}" data-msw="${esc(sym)}"><span><b style="font-weight:700">${esc(nm0)}</b> <small class="mut">${esc(ex)}</small></span><span><b class="${last&&last.classList.contains('dn')?'dn':'up'}">${esc(pt)}</b></span></button>`});return out};
+  const indHtml=()=>{const it=legItems();let out=`<div class="msg">Chart par lage indicator (${it.length})</div>`+(it.length?it.map(([k,nm,c])=>`<div class="msi${S.hid[k]?' off':''}"><span><i style="background:${c}"></i>${esc(nm)}</span><span><button data-msh="${esc(k)}">${S.hid[k]?'◌ Dikhao':'👁 Chhupao'}</button><button data-msr="${esc(k)}">✕</button></span></div>`).join(''):'<p class="hint">Koi indicator nahi laga.</p>');
+    const hd=document.querySelector('#tv .cell .hd .hses')||document.querySelector('#tv .cell .hd');const bs=hd?[...hd.querySelectorAll('button')].filter(b=>b.textContent.trim()&&!b.closest('.tb')):[];
+    out+=`<div class="msg">On / Off (tap karo)</div><div class="msch">${bs.map((b,ix)=>`<button data-msp="${ix}" class="${b.classList.contains('on')?'on':''}">${esc(b.textContent.trim())}</button>`).join('')}</div>`;
+    out+=`<div class="msg">Aur</div><div class="msch"><button data-msset="ind">🧩 Indicator settings (EMA, RSI, MACD…)</button><button data-msset="sym">🎨 Chart ka rang / candle</button></div>`;n._bs=bs;return out};
+  const strHtml=()=>{const ds=[...document.querySelectorAll('details.fd')].filter(d=>getComputedStyle(d).display!=='none');return ds.map((d,ix)=>{const sm=d.querySelector('summary'),fi=sm.querySelector('.fi'),em=sm.querySelector('em');const t=[...sm.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();
+    return`<button class="msi" data-msd="${esc(d.dataset.f||'')}"><span>${fi?fi.textContent:''} ${esc(t)}</span><span class="mut">${em?esc(em.textContent):''}</span></button>`}).join('')};
+  n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;if(sh.classList.contains('on')&&sh.dataset.k===k){close();return}
+    if(k==='chart'){close();scrollTo({top:Math.max(0,$('tv').getBoundingClientRect().top+scrollY-6),behavior:'smooth'});return}
+    if(k==='set'){close();try{stDlg('sym')}catch(x){}return}
+    if(k==='wl')open(k,'⭐ Watchlist',wlHtml());else if(k==='ind')open(k,'🧩 Indicators',indHtml());else if(k==='str')open(k,'🎯 Strategy / Scanner tab',strHtml())};
+  sh.onclick=e=>{const t=e.target;if(t.closest('.msb')||t.closest('[data-msx]')){close();return}
+    const w=t.closest('[data-msw]');if(w){close();load(w.dataset.msw);scrollTo({top:Math.max(0,$('tv').getBoundingClientRect().top+scrollY-6),behavior:'smooth'});return}
+    const h=t.closest('[data-msh]');if(h){legAct(h.dataset.msh,false);sh.querySelector('.msc').innerHTML=indHtml();return}
+    const r=t.closest('[data-msr]');if(r){legAct(r.dataset.msr,true);sh.querySelector('.msc').innerHTML=indHtml();return}
+    const pB=t.closest('[data-msp]');if(pB){const b=(n._bs||[])[+pB.dataset.msp];if(b){b.click();setTimeout(()=>{sh.querySelector('.msc').innerHTML=indHtml()},250)}return}
+    const st=t.closest('[data-msset]');if(st){close();if(st.dataset.msset==='ind'){const el=document.querySelector('details[data-f="ind"]');if(el){el.open=true;try{el.dispatchEvent(new Event('toggle'))}catch(x){}setTimeout(()=>scrollTo({top:el.getBoundingClientRect().top+scrollY-8,behavior:'smooth'}),60)}}else try{stDlg(st.dataset.msset)}catch(x){}return}
+    const d=t.closest('[data-msd]');if(d){close();const el=document.querySelector(`details[data-f="${d.dataset.msd}"]`);if(el){el.open=true;try{el.dispatchEvent(new Event('toggle'))}catch(x){}setTimeout(()=>scrollTo({top:el.getBoundingClientRect().top+scrollY-8,behavior:'smooth'}),60)}}};
+  };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mk);else mk()}
 let wlTmo=null;function wlStep(dir){const rows=[...document.querySelectorAll('#wl .wr')];if(!rows.length)return false;let i=rows.findIndex(r=>r.classList.contains('on'));if(i<0)i=rows.findIndex(r=>r.dataset.s===cur);
   const j=Math.max(0,Math.min(rows.length-1,i+dir));if(j===i)return true;rows.forEach(r=>r.classList.remove('on'));rows[j].classList.add('on');rows[j].scrollIntoView&&rows[j].scrollIntoView({block:'nearest'});
@@ -3395,8 +3418,8 @@ function dzSVG(r,R,H){if(!S.dz.on||S.hid.dz||!r.raw)return'';let o='';const y=v=
   const all=[];S.dz.tfs.forEach(tf=>(DZ[tf]||[]).forEach(z=>{if(!S.dz.traded&&z.tr)return;all.push(z)}));
   all.sort((a,b)=>TFO.indexOf(a.tf)-TFO.indexOf(b.tf));
   all.forEach(z=>{let x1=t2x(r,z.t);if(x1==null)return;x1=Math.max(0,x1);let x2=z.tr?t2x(r,z.tr):R;if(x2==null)x2=R;x2=Math.min(R,Math.max(x2,x1+40));if(x1>=R)return;
-    const a=y(z.top),b=y(z.bot);if(a==null||b==null)return;const top=Math.min(a,b),h=Math.max(2,Math.abs(b-a)),c=z.sup?'234,57,67':'22,170,110',hi=TFO.indexOf(z.tf)>=5;
-    const fresh=!z.tr,fa=fresh?(hi?.26:.18):.07,sa=fresh?.85:.4;
+    const a=y(z.top),b=y(z.bot);if(a==null||b==null)return;const top=Math.min(a,b),h=Math.max(2,Math.abs(b-a)),c=z.sup?'240,70,80':'30,200,130',hi=TFO.indexOf(z.tf)>=5;
+    const fresh=!z.tr,fa=fresh?(hi?.34:.25):.12,sa=fresh?.95:.55;
     o+=`<rect x="${x1}" y="${top}" width="${x2-x1}" height="${h}" fill="rgba(${c},${fa})" stroke="rgba(${c},${sa})" stroke-width="${hi?1.4:1}"${fresh?'':' stroke-dasharray="4 3"'}/>`;
     const lb=tfLbl(z.tf)+' '+(z.sup?'SUPPLY':'DEMAND')+' · '+z.kind+(z.tr?' · TRADED':'');
     o+=`<text x="${x2-5}" y="${top+Math.min(h-3,13)}" fill="rgb(${c})" font-size="${hi?11.5:10.5}" text-anchor="end"${fresh?'':' opacity=".7"'}>${lb}</text>`});
@@ -4015,6 +4038,15 @@ if(APP==='nse'){fyCallback().then(()=>{if(NSEP){location.replace(ROOTP+'?app=nse
 </script>
 <style>.apptg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px;background:#0b0d10;vertical-align:middle}.apptg button{min-height:0;height:26px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}.apptg button.on{background:linear-gradient(135deg,#f3c75f,#e0892b);color:#111}
 @media(max-width:700px){html body header .apptg{background:rgba(0,0,0,.25)!important;border-color:rgba(255,255,255,.25)!important}html body header .apptg button{color:#e8fff8}html body header .apptg button.on{color:#111}}</style>
+<style id="chartVis">
+#mSheet{display:none}@media(max-width:700px){#mSheet{display:block}}
+/* chart ke text saaf: har label ke peeche halka kaala ghera, gehre rang ki jagah chamakdaar rang */
+.cell svg.ov text:not([stroke]):not([fill="#111"]):not([fill="#000"]):not([fill="#0b0e13"]),.mxc svg text:not([stroke]):not([fill="#111"]){paint-order:stroke;stroke:rgba(8,10,14,.88);stroke-width:3px;stroke-linejoin:round}
+.cell svg.ov text[fill="#1565c0"]{fill:#64b5f6}.cell svg.ov text[fill="#009688"]{fill:#2ee6d0}.cell svg.ov text[fill="rgb(22,170,110)"],.cell svg.ov text[fill="rgb(30,200,130)"]{fill:#45f0a8}
+.cell svg.ov text[fill="#00a86b"]{fill:#36eba3}.cell svg.ov text[fill="#8b919a"],.cell svg.ov text[fill="#8a8f98"]{fill:#c7ccd4}.cell svg.ov text[fill="#00a046"]{fill:#3ddc84}
+.cell svg.ov text[fill="#dc1e1e"]{fill:#ff6b6b}.cell svg.ov text[fill="#ff4f00"]{fill:#ff8a4d}.cell svg.ov text[fill="#960000"]{fill:#ff5c5c}.cell svg.ov text[fill="#006400"]{fill:#4ee08a}
+.cell svg.ov text[fill="rgb(234,57,67)"],.cell svg.ov text[fill="rgb(240,70,80)"]{fill:#ff6b75}
+</style>
 <style id="mobTheme">
 /* ═══ 📱 Mobile theme (v13.6.42): rangeen cards, gradient header, chip rows ═══ */
 @media(max-width:700px){
@@ -4055,6 +4087,22 @@ if(APP==='nse'){fyCallback().then(()=>{if(NSEP){location.replace(ROOTP+'?app=nse
  html body .seg button{border-radius:999px!important}
  html body #mNav{background:rgba(16,20,27,.92)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(77,163,255,.18)!important;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
  html body #mNav button span{font-size:20px!important}
+ html,html body{overflow-x:hidden!important;max-width:100%}
+ html body .bar{flex-wrap:wrap!important;gap:6px!important}html body .bar #sym{flex:1 1 100%!important;min-width:0!important;width:100%!important}html body .bar #load{flex:1 1 auto}html body .bar #qRef{flex:none}
+ html body .bar .qlay{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}html body .bar .qlay::-webkit-scrollbar{display:none}
+ html body #mNav{justify-content:space-around;overflow:hidden!important;height:60px!important;padding-bottom:env(safe-area-inset-bottom)}html body #mNav button{flex:1 1 0!important;height:60px!important;color:#aeb6c2;font-weight:600;font-size:11px!important;gap:2px!important}
+ html body #mNav button.on{color:#ffd166}html body #mNav button.on span{transform:translateY(-1px) scale(1.12)}
+ #mSheet{position:fixed;inset:0;z-index:349;pointer-events:none}#mSheet .msb{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
+ #mSheet .msp{position:absolute;left:0;right:0;bottom:60px;max-height:72vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#171c25,#11151c);border-radius:18px 18px 0 0;border:1px solid rgba(77,163,255,.22);border-bottom:0;transform:translateY(110%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+ #mSheet.on{pointer-events:auto}#mSheet.on .msb{opacity:1}#mSheet.on .msp{transform:none}
+ #mSheet .msh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;font-size:16px}#mSheet .msh b{color:#ffd166}#mSheet .msh button{min-height:0;height:30px;width:30px;border-radius:50%;padding:0}
+ #mSheet .msc{overflow-y:auto;padding:0 12px 14px;-webkit-overflow-scrolling:touch}
+ #mSheet .msg{margin:10px 2px 6px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#8fa3b8;text-transform:uppercase}
+ #mSheet .msi{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin:4px 0;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-size:14px;text-align:left;min-height:44px;color:#e6e9ee}
+ #mSheet .msi.cur{border-color:#ff7a18;background:rgba(255,122,24,.12)}#mSheet .msi.off{opacity:.55}#mSheet .msi i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+ #mSheet .msi b.up{color:#16c784}#mSheet .msi b.dn{color:#ea3943}#mSheet .msi span:last-child{display:flex;gap:6px;align-items:center;white-space:nowrap}
+ #mSheet .msi button{min-height:0;height:30px;padding:0 10px;border-radius:999px;font-size:12px}
+ #mSheet .msch{display:flex;flex-wrap:wrap;gap:6px}#mSheet .msch button{min-height:0;height:34px;padding:0 12px;border-radius:999px;font-size:12.5px;background:#1b2230;border:1px solid #2a3446}#mSheet .msch button.on{border-color:#16c784;color:#8ff0c8;background:rgba(22,199,132,.12)}
 }
 </style>
 </body>
