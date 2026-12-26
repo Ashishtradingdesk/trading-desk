@@ -1,7 +1,7 @@
 // INTRADAY research: 5m/15m/1h, har trade max 24 ghante. BTC + Gold(PAXG) + ETH + SOL. TRAIN < 2024-07-01, TEST baad mein. Kharcha COST%/trade. R = SL doori.
 // Filter 'H4' = sirf 4H trend ki disha (4H Supertrend(14,4) + 4H EMA200, sirf poori bani 4H candle).
-const COST=+(process.env.COST||0.1),SPLIT=Date.UTC(2024,6,1)/1000;const TFS=(process.env.TFS||'15m,1h,5m').split(',');
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));const SEC={'5m':300,'15m':900,'1h':3600,'4h':14400};
+const COST=+(process.env.COST||0.1);let SPLIT=Date.UTC(2024,6,1)/1000;const TFS=(process.env.TFS||'15m,1h,5m').split(',');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const SEC={'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400};
 async function kl(sym,iv,startMs){const sec=SEC[iv],end=Date.now();let t=startMs,all=[];while(t<end){let j=null;for(let a=0;a<5;a++){try{const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${iv}&startTime=${t}&limit=1000`);j=await r.json();if(Array.isArray(j))break}catch(e){}await sleep(1000)}if(!Array.isArray(j)||!j.length)break;for(const k of j)all.push({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]});t=j[j.length-1][0]+sec*1000;await sleep(25)}
   return all.filter(b=>b.time+sec<=end/1000)}
 const ema=(a,n)=>{const k=2/(n+1),o=new Array(a.length);let e=a[0];for(let i=0;i<a.length;i++){e=i?a[i]*k+e*(1-k):a[i];o[i]=e}return o};
@@ -39,8 +39,8 @@ function fams(B,X,sec){const F=[],C=X.C,A=X.A,hr=i=>(B[i].time%86400)/3600;
   return F}
 function st(T){const n=T.length;if(!n)return{n:0,wr:0,avgR:0,sumR:0,pf:0,dd:0,avgP:0};const w=T.filter(x=>x.R>0),pf=w.reduce((a,x)=>a+x.R,0)/Math.max(1e-9,-T.filter(x=>x.R<=0).reduce((a,x)=>a+x.R,0));let eq=0,pk=0,dd=0;T.forEach(x=>{eq+=x.R;pk=Math.max(pk,eq);dd=Math.min(dd,eq-pk)});return{n,wr:w.length/n*100,avgR:eq/n,sumR:eq,pf,dd,avgP:T.reduce((a,x)=>a+x.ret,0)/n}}
 const f=(s,days)=>s.n?`${String(s.n).padStart(5)}t ${(s.n/(days/30)).toFixed(0).padStart(3)}/mo ${s.wr.toFixed(0).padStart(3)}% ${s.avgR.toFixed(2).padStart(5)}R ${s.avgP.toFixed(2).padStart(5)}% PF${s.pf.toFixed(2).padStart(5)}`:'    0t'.padEnd(44);
-(async()=>{const SY=['BTCUSDT','PAXGUSDT','ETHUSDT','SOLUSDT'],S0={BTCUSDT:Date.UTC(2019,6,1),ETHUSDT:Date.UTC(2019,6,1),PAXGUSDT:Date.UTC(2020,8,1),SOLUSDT:Date.UTC(2020,9,1)},R={},now=Date.now()/1000;
-  for(const sym of SY){const H4=await kl(sym,'4h',S0[sym]-86400e3*60);for(const tf of TFS){const st0=tf==='5m'?Date.UTC(2023,0,1):S0[sym];const B=await kl(sym,tf,st0);const sec=SEC[tf],X=prep(B,H4,sec),mh=Math.round(86400/sec);console.log('data',sym,tf,B.length,new Date(B[0].time*1000).toISOString().slice(0,10));
+(async()=>{console.log('COST',COST,'TFS',TFS.join(','));const SY=['BTCUSDT','PAXGUSDT','ETHUSDT','SOLUSDT'],S0={BTCUSDT:Date.UTC(2019,6,1),ETHUSDT:Date.UTC(2019,6,1),PAXGUSDT:Date.UTC(2020,8,1),SOLUSDT:Date.UTC(2020,9,1)},R={},now=Date.now()/1000;
+  for(const sym of SY){const H4=await kl(sym,'4h',S0[sym]-86400e3*60);for(const tf of TFS){const st0=tf==='1m'?Date.UTC(2025,0,1):tf==='5m'?Date.UTC(2023,0,1):S0[sym];if(tf==='1m')SPLIT=Date.UTC(2026,0,1)/1000;const B=await kl(sym,tf,st0);const sec=SEC[tf],X=prep(B,H4,sec),mh=Math.round(86400/sec);console.log('data',sym,tf,B.length,new Date(B[0].time*1000).toISOString().slice(0,10));
     const dTr=(SPLIT-B[0].time)/86400,dTe=(now-SPLIT)/86400;
     for(const [nm,c] of fams(B,X,sec)){const T=run(B,X,c,mh);const k=tf.padEnd(3)+' | '+nm;(R[k]=R[k]||{})[sym]={tr:st(T.filter(x=>x.t<SPLIT)),te:st(T.filter(x=>x.t>=SPLIT)),dTr,dTe}}}}
   const rows=Object.entries(R).filter(([k,v])=>v.BTCUSDT&&v.PAXGUSDT).map(([k,v])=>({k,v,sc:Math.min(v.BTCUSDT.tr.avgR,v.PAXGUSDT.tr.avgR)*Math.sqrt(Math.min(v.BTCUSDT.tr.n,v.PAXGUSDT.tr.n)),sb:v.BTCUSDT.tr.avgR*Math.sqrt(v.BTCUSDT.tr.n),sg:v.PAXGUSDT.tr.avgR*Math.sqrt(v.PAXGUSDT.tr.n)}));

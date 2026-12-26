@@ -13,10 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tf: ['15m', '1h', '5m']
+        tf: ['1m', '5m', '15m', '1h']
+        cost: ['0.1', '0.04']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: TFS=${{ matrix.tf }} node --max-old-space-size=6000 tools/research/intraday.js | tee intra.txt
+      - run: TFS=${{ matrix.tf }} COST=${{ matrix.cost }} node --max-old-space-size=6000 tools/research/intraday.js | tee intra.txt
