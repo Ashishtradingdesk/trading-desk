@@ -75,7 +75,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.50</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.51</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -368,6 +368,7 @@ body.noscroll{overflow:hidden}
       <details class="fd" data-f="dl"><summary><span class="fi">🏦</span>FII / DII Deals (aaj)<em></em></summary><div class="fb" id="sDl"></div></details>
       <details class="fd" data-f="wl" open><summary><span class="fi">☰</span>Watchlist<em id="wlCount"></em></summary><div class="fb">
         <div class="bar"><input id="wlIn" list="wlSug" placeholder="Stock ka naam likho, jaise TCS ya RELIANCE → +" aria-label="Watchlist search ya add"><button id="wlAdd" aria-label="Add">+</button><button id="wlEd">✎ Edit</button></div>
+        <div id="wlRes"></div>
         <div id="wl"></div>
         <div class="seg" style="margin-top:8px"><button id="wlN50">+ Nifty 50 sab</button><button id="wlAlt">🪙 + Top 20 Alt Coins (Delta)</button><button id="wlCry">+ Top 50 crypto (Binance)</button><button id="wlClp">Sab group band/khol</button></div>
         <datalist id="wlSug"></datalist>
@@ -3446,9 +3447,10 @@ if(APP==='nse'){setInterval(tgScanTick,1000);setTimeout(tgPanel,500)}window.TGS=
   n.onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.mn;if(sh.classList.contains('on')&&sh.dataset.k===k){close();return}
     if(k==='chart'){close();scrollTo({top:Math.max(0,$('tv').getBoundingClientRect().top+scrollY-6),behavior:'smooth'});return}
     if(k==='set'){close();try{stDlg('sym')}catch(x){}return}
-    if(k==='wl')open(k,'⭐ Watchlist',wlHtml());else if(k==='ind')open(k,'🧩 Indicators',indHtml());else if(k==='str')open(k,'🎯 Strategy / Scanner tab',strHtml())};
+    if(k==='wl'){open(k,'⭐ Watchlist','<input class="msq" id="msQ" placeholder="'+(APP==='cx'?'🔎 Coin dhoondo (DIA, SOL, PEPE…)':'🔎 Stock dhoondo (TCS, SBIN…)')+'" autocomplete="off"><div id="msQR"></div><div id="msWL">'+wlHtml()+'</div>');try{csymLoad()}catch(x){}const qi=$('msQ');qi.oninput=()=>{const q=qi.value.trim();$('msQR').innerHTML=q?(symSearch(q).length?symResHTML(symSearch(q).slice(0,20)):'<p class="hint">Kuch nahi mila.</p>'):'';$('msWL').style.display=q?'none':''}}else if(k==='ind')open(k,'🧩 Indicators',indHtml());else if(k==='str')open(k,'🎯 Strategy / Scanner tab',strHtml())};
   sh.onclick=e=>{const t=e.target;if(t.closest('.msb')||t.closest('[data-msx]')){close();return}
     const tb=t.closest('[data-mstab]');if(tb){sh.querySelectorAll('[data-mstab]').forEach(b=>b.classList.toggle('on',b===tb));sh.querySelectorAll('[data-mspane]').forEach(p=>p.style.display=p.dataset.mspane===tb.dataset.mstab?'':'none');return}
+    const so=t.closest('[data-sro]');if(so&&!t.closest('[data-sra]')){close();load(so.dataset.sro);scrollTo({top:Math.max(0,$('tv').getBoundingClientRect().top+scrollY-6),behavior:'smooth'});return}
     const w=t.closest('[data-msw]');if(w){close();load(w.dataset.msw);scrollTo({top:Math.max(0,$('tv').getBoundingClientRect().top+scrollY-6),behavior:'smooth'});return}
     const h=t.closest('[data-msh]');if(h){legAct(h.dataset.msh,false);sh.querySelector('.msc').innerHTML=indHtml();return}
     const r=t.closest('[data-msr]');if(r){legAct(r.dataset.msr,true);sh.querySelector('.msc').innerHTML=indHtml();return}
@@ -4007,12 +4009,30 @@ $('wl').onclick=e=>{
 $('wlEd').onclick=()=>{ED=!ED;$('wlEd').classList.toggle('on',ED);$('wlEd').textContent=ED?'✓ Done':'✎ Edit';$('wl').classList.toggle('editing',ED);renderWL()};
 $('wl').onkeydown=e=>{const r=e.target.closest('.wr');if(r&&e.key==='Enter')load(r.dataset.s)};
 
-function addWL(){let v=$('wlIn').value.trim().toUpperCase().replace(/\s+/g,'');if(v&&!v.includes(':'))v=/USDT$|^BTC|^ETH/.test(v)?'BINANCE:'+v:tvSym(v);if(v&&!wl.includes(v)){wl.push(v);put('td_wl',wl)}$('wlIn').value='';renderWL()}
+/* 🔎 Watchlist search: Delta + Binance ke saare coin, NSE ke saare stock */
+const CSYM={b:[],t:0,busy:0};
+async function csymLoad(){if(APP!=='cx'||CSYM.busy||(CSYM.b.length&&Date.now()-CSYM.t<30*60000))return;CSYM.busy=1;try{for(const h of HOSTS){try{const r=await fetch(h+'/api/v3/ticker/price',{cache:'no-store'});if(!r.ok)continue;const j=await r.json();CSYM.b=j.filter(x=>/USDT$/.test(x.symbol)&&+x.price>0).map(x=>({s:x.symbol,u:x.symbol.replace(/USDT$/,''),p:+x.price}));CSYM.t=Date.now();break}catch(e){}}}finally{CSYM.busy=0}
+  try{if(typeof CGL!=='undefined'&&!CGL.L.length)await cglLoad()}catch(e){}}
+function symSearch(q){q=String(q||'').trim().toUpperCase().replace(/\s+/g,'').replace(/^(BINANCE|DELTA|NSE|BSE):/,'');if(!q)return[];const out=[],seen=new Set(),add=(sym,nm,ex,p,ch,tag)=>{if(seen.has(sym)||out.length>=40)return;seen.add(sym);out.push({sym,nm,ex,p,ch,tag})};
+  const qq=q.replace(/(USDT|USD)$/,'')||q;
+  wl.filter(x=>x.toUpperCase().includes(q)||x.toUpperCase().includes(qq)).forEach(x=>{const [ex,nm]=x.includes(':')?x.split(':'):['',x],pp=PX[isDelta(x)?x:isCrypto(x)?binSym(x):x];add(x,nm,ex,pp&&pp.p,pp&&pp.c,'⭐')});
+  if(APP==='cx'){const D=(typeof CGL!=='undefined'?CGL.L:[]),B=CSYM.b,rk=(u)=>u===qq?0:u.startsWith(qq)?1:2;
+    D.filter(x=>x.u.includes(qq)||x.s.includes(q)).sort((a,b)=>rk(a.u)-rk(b.u)||b.to-a.to).forEach(x=>add('DELTA:'+x.s,x.u+(x.s.endsWith('USDT')?'USDT':'USD'),'DELTA',x.p,x.ch,''));
+    B.filter(x=>x.u.includes(qq)).sort((a,b)=>rk(a.u)-rk(b.u)||a.u.length-b.u.length).forEach(x=>add('BINANCE:'+x.s,x.s,'BINANCE',x.p,null,''))}
+  else{const L=(N5.L||[]);L.filter(x=>x.s.includes(qq)||(x.n||'').toUpperCase().includes(qq)).sort((a,b)=>(a.s.startsWith(qq)?0:1)-(b.s.startsWith(qq)?0:1)).forEach(x=>{const pp=PX['NSE:'+x.s]||PX['BSE:'+x.s];add('NSE:'+x.s,x.s,'NSE · '+(x.n||'').slice(0,22),pp&&pp.p,pp&&pp.c,'')});
+    ['NIFTY','BANKNIFTY','FINNIFTY','SENSEX'].filter(x=>x.includes(qq)).forEach(x=>add((x==='SENSEX'?'BSE:':'NSE:')+x,x,'INDEX',null,null,''))}
+  if(!out.length&&/^[A-Z0-9]{2,15}$/.test(qq))add(APP==='cx'?'BINANCE:'+qq+'USDT':'NSE:'+qq,APP==='cx'?qq+'USDT':qq,'try karo',null,null,'');
+  return out}
+function symResHTML(R,cls){return R.map(x=>`<div class="srr${x.sym===cur?' on':''}" data-sro="${esc(x.sym)}"><span><b>${x.tag?x.tag+' ':''}${esc(x.nm)}</b> <small class="mut">${esc(x.ex)}</small></span><span>${x.p?pf(x.p):''}${x.ch!=null&&isFinite(x.ch)?` <small class="${x.ch>=0?'up':'dn'}">${x.ch>=0?'+':''}${(+x.ch).toFixed(2)}%</small>`:''}${wl.includes(x.sym)?'':`<button data-sra="${esc(x.sym)}" title="Watchlist mein jodo">+</button>`}</span></div>`).join('')}
+function wlResRender(){const el=$('wlRes');if(!el)return;const q=$('wlIn').value.trim();if(!q){el.innerHTML='';return}const R=symSearch(q).filter(x=>x.tag!=='⭐');el.innerHTML=R.length?'<div class="srh">🔎 Sab coin / stock mein mila — tap = chart, + = watchlist</div>'+symResHTML(R.slice(0,15)):''}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-sra]');if(a){e.preventDefault();e.stopPropagation();const v=a.dataset.sra;if(!wl.includes(v)){wl.push(v);put('td_wl',wl);flash(v.split(':')[1]+' watchlist mein jud gaya');try{prices()}catch(x){}}renderWL();wlResRender();a.remove();return}
+  const o=e.target.closest&&e.target.closest('[data-sro]');if(o&&!e.target.closest('#mSheet')){load(o.dataset.sro);const i=$('wlIn');if(i){i.value='';renderWL();wlResRender()}}});
+function addWL(){let v=$('wlIn').value.trim().toUpperCase().replace(/\s+/g,'');if(v&&!v.includes(':')){if(APP==='cx'){const R=symSearch(v).filter(x=>x.tag!=='⭐'&&x.ex!=='try karo');v=R.length?R[0].sym:'BINANCE:'+v.replace(/USDT$/,'')+'USDT'}else v=/USDT$|^BTC|^ETH/.test(v)?'BINANCE:'+v:tvSym(v)}if(v&&!wl.includes(v)){wl.push(v);put('td_wl',wl)}$('wlIn').value='';renderWL()}
 $('wlSug').innerHTML=[...N50.map(tvSym),'BSE:WIPRO','BSE:VEDL','BSE:PNB','BSE:BANKBARODA','BSE:IRCTC','BSE:HAL','BSE:DMART','BSE:TATAMOTORS','BSE:ADANIGREEN','BSE:LTIM','NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','MCX:GOLD1!','MCX:SILVER1!','MCX:CRUDEOIL1!','BINANCE:ETHUSDT','BINANCE:SOLUSDT'].map(x=>`<option value="${x}">`).join('');
 $('wlN50').onclick=()=>{const n=addMany(N50.map(tvSym));flash(n?n+' Nifty 50 stocks add hue':'Nifty 50 ke sab stocks pehle se hain')};
 $('wlCry').onclick=addTopCrypto;$('wlAlt').onclick=async()=>{if(!CGL.L.length)await cglLoad();addAlts(20)};
 $('wlClp').onclick=()=>{const any=GRP.some(g=>!WLC[g]);GRP.forEach(g=>WLC[g]=any);put('td_wlc',WLC);renderWL()};
-$('wlAdd').onclick=addWL;$('wlIn').onkeydown=e=>{if(e.key==='Enter')addWL()};$('wlIn').oninput=renderWL;
+$('wlAdd').onclick=addWL;$('wlIn').onkeydown=e=>{if(e.key==='Enter')addWL()};$('wlIn').oninput=()=>{renderWL();wlResRender()};$('wlIn').onfocus=()=>{csymLoad()};if(APP==='cx')$('wlIn').placeholder='Coin dhoondo, jaise DIA, SOL, PEPE → tap = chart, + = jodo';
 async function prices(){
   const ds=wl.filter(s=>isDelta(s));if(ds.length){try{const r=await fetch('https://api.india.delta.exchange/v2/tickers?contract_types=perpetual_futures',{cache:'no-store'});if(r.ok){const m={};((await r.json()).result||[]).forEach(t=>m[t.symbol]=t);
     ds.forEach(s=>{const t=m[s.split(':')[1].replace(/\.P$/,'')];if(!t)return;const c=+t.close||+t.mark_price,o=+t.open;if(c)PX[s]={p:c,c:o?(c-o)/o*100:0}});renderWL()}}catch(e){}}
@@ -4117,6 +4137,9 @@ if(APP==='nse'){fyCallback().then(()=>{if(NSEP){location.replace(ROOTP+'?app=nse
 </script>
 <style>.apptg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px;background:#0b0d10;vertical-align:middle}.apptg button{min-height:0;height:26px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}.apptg button.on{background:linear-gradient(135deg,#f3c75f,#e0892b);color:#111}
 @media(max-width:700px){html body header .apptg{background:rgba(0,0,0,.25)!important;border-color:rgba(255,255,255,.25)!important}html body header .apptg button{color:#e8fff8}html body header .apptg button.on{color:#111}}</style>
+<style>#wlRes .srh{font-size:11px;color:var(--mut);margin:6px 2px 4px}#wlRes .srr,#mSheet .srr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;margin:3px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px}
+#wlRes .srr:hover,#mSheet .srr:hover{border-color:#4da3ff}#wlRes .srr.on,#mSheet .srr.on{border-color:#ff7a18}.srr span:last-child{display:flex;gap:6px;align-items:center;white-space:nowrap}.srr small.up{color:#16c784}.srr small.dn{color:#ea3943}
+.srr button{min-height:0;height:26px;width:26px;padding:0;border-radius:50%;font-weight:800;background:#16c78422;border:1px solid #16c784;color:#8ff0c8}#mSheet .msq{width:100%;height:42px;border-radius:12px;padding:0 12px;margin:4px 0 6px;font-size:15px;background:#0d1117;border:1px solid #2a3446;color:#e6e9ee}</style>
 <style id="chartVis">
 #mSheet{display:none}@media(max-width:700px){#mSheet{display:block}}
 /* chart ke text saaf: har label ke peeche halka kaala ghera, gehre rang ki jagah chamakdaar rang */
