@@ -65,7 +65,7 @@ def sim(R, X, kind, i0):
 M = {}; last = ''; EMA = []; DN3 = []; READY = []; STAT = {'ema': [], 'dn3': []}
 for i in range(0, len(syms), 80):
     ch = syms[i:i + 80]; tk = [s + '.NS' for s in ch]
-    try: df = yf.download(tk, period='14mo', interval='1d', group_by='ticker', auto_adjust=True, threads=True, progress=False)
+    try: df = yf.download(tk, period='3y', interval='1d', group_by='ticker', auto_adjust=True, threads=True, progress=False)
     except Exception as e: print('swing err', e); continue
     for s, t in zip(ch, tk):
         try:
@@ -75,7 +75,7 @@ for i in range(0, len(syms), 80):
             for kind, L in (('ema', EMA), ('dn3', DN3)):
                 for tr in sim(R, X, kind, 205):
                     tr['s'] = s
-                    if tr['st'] != 'kal': STAT[kind].append(tr['pct'] if tr['st'] != 'chalu' else None)
+                    if tr['st'] != 'kal': STAT[kind].append((tr['sd'], tr['pct'], tr.get('fall') or 0))
                     keep = 60 if kind == 'ema' else 12
                     if tr['st'] in ('kal', 'chalu') or (R.index(next(r for r in R if r[0] == tr['sd'])) >= n - keep): L.append(tr)
             c, e20, e50, s2 = X['c'][-1], X['e20'][-1], X['e50'][-1], X['s200'][-1]
@@ -83,18 +83,25 @@ for i in range(0, len(syms), 80):
         except Exception:
             pass
     time.sleep(1)
-NUP = None
+NUP = None; NOK = {}
 try:
-    x = yf.download('^NSEI', period='6mo', interval='1d', auto_adjust=True, progress=False)
+    x = yf.download('^NSEI', period='3y', interval='1d', auto_adjust=True, progress=False)
     if hasattr(x.columns, 'levels'): x.columns = x.columns.get_level_values(0)
     Rn = rows(x); cn = [r[4] for r in Rn]; NUP = [round(cn[-1], 2), round(sum(cn[-50:]) / 50, 2)]
+    NOK = {Rn[i][0]: cn[i] > sum(cn[i - 49:i + 1]) / 50 for i in range(49, len(Rn))}
 except Exception as e: print('nifty err', e)
-st = lambda L: (lambda v: dict(n=len(v), w=round(sum(1 for x in v if x > 0) / len(v) * 100), av=round(sum(v) / len(v), 2)) if v else None)([x for x in L if x is not None])
+y1 = time.strftime('%Y%m%d', time.gmtime(time.time() - 365 * 86400 + 19800))
+def st(v): return dict(n=len(v), w=round(sum(1 for x in v if x > 0) / len(v) * 100), av=round(sum(v) / len(v), 2)) if v else None
+st_ema = st([x[1] for x in STAT['ema'] if x[0] >= y1])
+_by = {}
+for x in STAT['dn3']:
+    if x[0] >= y1 and NOK.get(x[0], True): _by.setdefault(x[0], []).append(x)
+st_dn3 = st([y[1] for d in _by.values() for y in sorted(d, key=lambda z: -z[2])[:2]])
 # 3 din girawat: roz top 2 (sabse zyada gire), sirf Nifty 50 DMA ke upar ho to
 dn_kal = sorted([t for t in DN3 if t['st'] == 'kal'], key=lambda t: -(t['fall'] or 0))
 if len(EMA) + len(DN3) > 50:
     json.dump({'at': int(time.time()), 'd': last, 'nifty': NUP, 'ema': EMA, 'dn3': DN3, 'dnTop': [t['s'] for t in dn_kal[:2]], 'ready': sorted(READY, key=lambda r: r[2])[:25],
-               'stat': {k: st(v) for k, v in STAT.items()}}, open(os.path.join(OUT, '_swing.json'), 'w'), separators=(',', ':'))
+               'stat': {'ema': st_ema, 'dn3': st_dn3}}, open(os.path.join(OUT, '_swing.json'), 'w'), separators=(',', ':'))
     print('swing', last, 'ema', len(EMA), 'dn3', len(DN3), 'ready', len(READY))
 elif old:
     json.dump(old, open(os.path.join(OUT, '_swing.json'), 'w'), separators=(',', ':')); print('swing fail, purana rakha')
