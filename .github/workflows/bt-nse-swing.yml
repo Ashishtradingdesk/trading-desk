@@ -1,0 +1,20 @@
+name: Backtest NSE Swing (daily, N500)
+on:
+  push:
+    branches: [main]
+    paths: ['tools/bt_pn52/bt_swing.py', '.github/workflows/bt-nse-swing.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q yfinance numpy
+      - run: python3 tools/bt_pn52/fetch.py d.json
+      - run: python3 tools/bt_pn52/bt_swing.py d.json | tee nse_swing.txt
