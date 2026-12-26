@@ -1,0 +1,32 @@
+name: Swing Alert (BTC + Gold, phone push)
+on:
+  schedule:
+    - cron: '*/15 * * * *'   # har 15 min (4H candle band hone ke baad jaldi pata chale)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: swing-alert
+  cancel-in-progress: false
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: swing_state.json
+          key: swing-state-${{ github.run_id }}
+          restore-keys: swing-state-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tools/swing_alert/alert.js
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: swing_state.json
+          key: swing-state-${{ github.run_id }}
