@@ -2,7 +2,7 @@ name: Research - strategy search BTC + Gold
 on:
   push:
     branches: [main]
-    paths: ['tools/research/**', '.github/workflows/research.yml']
+    paths: ['tools/research/run.js', '.github/workflows/research.yml']
   workflow_dispatch:
 permissions:
   contents: read
