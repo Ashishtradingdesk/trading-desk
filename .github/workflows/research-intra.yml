@@ -1,0 +1,22 @@
+name: Research - intraday (5m/15m/1h)
+on:
+  push:
+    branches: [main]
+    paths: ['tools/research/intraday.js', '.github/workflows/research-intra.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tf: ['15m', '1h', '5m']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: TFS=${{ matrix.tf }} node --max-old-space-size=6000 tools/research/intraday.js | tee intra.txt
