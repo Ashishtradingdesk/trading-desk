@@ -10,7 +10,7 @@ def raw(name):
     except Exception: return None
 ist = time.gmtime(time.time() + 19800); today = time.strftime('%Y%m%d', ist); after = ist.tm_hour * 60 + ist.tm_min >= 15 * 60 + 50
 old = raw('_swing.json')
-fresh = old and old.get('v') == 2 and old.get('d') and (old['d'] == today or (not after and time.time() - old.get('at', 0) < 20 * 3600) or (ist.tm_wday >= 5 and time.time() - old.get('at', 0) < 72 * 3600))
+fresh = old and old.get('v') == 3 and old.get('d') and (old['d'] == today or (not after and time.time() - old.get('at', 0) < 20 * 3600) or (ist.tm_wday >= 5 and time.time() - old.get('at', 0) < 72 * 3600))
 if fresh and os.environ.get('FORCE') != '1':
     json.dump(old, open(os.path.join(OUT, '_swing.json'), 'w'), separators=(',', ':')); print('swing purana', old['d']); sys.exit(0)
 import yfinance as yf
@@ -97,10 +97,16 @@ _by = {}
 for x in STAT['dn3']:
     if x[0] >= y1 and NOK.get(x[0], True): _by.setdefault(x[0], []).append(x)
 st_dn3 = st([y[1] for d in _by.values() for y in sorted(d, key=lambda z: -z[2])[:2]])
+_g = {}
+for t in DN3: _g.setdefault(t['sd'], []).append(t)
+for d, L in _g.items():
+    for t in sorted(L, key=lambda z: -(z.get('fall') or 0))[:2]:
+        if NOK.get(d, True): t['top'] = 1
+DN3 = [t for t in DN3 if t.get('top') or t['st'] == 'kal']
 # 3 din girawat: roz top 2 (sabse zyada gire), sirf Nifty 50 DMA ke upar ho to
 dn_kal = sorted([t for t in DN3 if t['st'] == 'kal'], key=lambda t: -(t['fall'] or 0))
 if len(EMA) + len(DN3) > 50:
-    json.dump({'v': 2, 'at': int(time.time()), 'd': last, 'nifty': NUP, 'ema': EMA, 'dn3': DN3, 'dnTop': [t['s'] for t in dn_kal[:2]], 'ready': sorted(READY, key=lambda r: r[2])[:25],
+    json.dump({'v': 3, 'at': int(time.time()), 'd': last, 'nifty': NUP, 'ema': EMA, 'dn3': DN3, 'dnTop': [t['s'] for t in dn_kal[:2]], 'ready': sorted(READY, key=lambda r: r[2])[:25],
                'stat': {'ema': st_ema, 'dn3': st_dn3}}, open(os.path.join(OUT, '_swing.json'), 'w'), separators=(',', ':'))
     print('swing', last, 'ema', len(EMA), 'dn3', len(DN3), 'ready', len(READY))
 elif old:
