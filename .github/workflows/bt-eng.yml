@@ -1,0 +1,18 @@
+name: Backtest Engulfing RSI EMA100 (BTC + Gold)
+on:
+  push:
+    branches: [main]
+    paths: ['tools/bt_eng/**', '.github/workflows/bt-eng.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tools/bt_eng/run.js | tee eng_result.txt
