@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths: ['tools/research/refine.js', '.github/workflows/research2.yml']
   workflow_dispatch:
+    inputs:
+      script:
+        description: 'refine / parity'
+        default: 'refine'
 permissions:
   contents: read
 jobs:
@@ -15,4 +19,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --max-old-space-size=6000 tools/research/refine.js | tee refine.txt
+      - run: node tools/research/${{ github.event.inputs.script || 'refine' }}.js | tee out.txt
