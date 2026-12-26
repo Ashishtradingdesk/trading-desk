@@ -1,0 +1,22 @@
+name: Backtest CoinDCX strategies (ORB 6:30, 15/5/1, Alligator)
+on:
+  push:
+    branches: [main]
+    paths: ['tools/bt_cdx/**', '.github/workflows/bt-cdx.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1', '2', '3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: PART=${{ matrix.part }} node --max-old-space-size=4096 tools/bt_cdx/run.js | tee cdx_${{ matrix.part }}.txt
