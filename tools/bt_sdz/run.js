@@ -22,6 +22,9 @@ function run(B,o){const A=atr(B,14),N=B.length,T=[];const HT=o.htf?htfTrend(B,o.
     if(o.ratio&&Math.abs(out.close-out.open)<o.ratio*Math.abs(legIn.close-legIn.open))continue;  // Leg-Out body >= ratio x Leg-In body
     const inDir=legIn.close>legIn.open?1:-1;const kind=inDir===dir?'cont':'rev';if(o.kind&&o.kind!==kind)continue;
     const base=B.slice(b0,i);const bLo=Math.min(...base.map(b=>Math.min(b.open,b.close))),bHi=Math.max(...base.map(b=>Math.max(b.open,b.close)));
+    if(o.vol){const vb=base.reduce((a,b)=>a+(b.v||0),0),pend=(out.v||0)-(legIn.v||0)-vb;let av=0;for(let q=i-20;q<i;q++)av+=(B[q].v||0);av/=20;
+      if(!(out.v>0))continue;
+      if(o.vol==='pos'&&!(pend>0))continue;if(o.vol==='neg'&&pend>0)continue;if(o.vol==='k'&&!(pend>=o.volK*av))continue}
     // leg-out ko base ke bahar close hona chahiye
     if(dir<0?out.close>=Math.min(...base.map(b=>b.low)):out.close<=Math.max(...base.map(b=>b.high)))continue;
     const pat=B.slice(li,i+1);const prox=dir<0?(o.proxWick?Math.min(...base.map(b=>b.low)):bLo):(o.proxWick?Math.max(...base.map(b=>b.high)):bHi);
