@@ -1,0 +1,14 @@
+name: Backtest BTC 5m high-volume candle sell
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node tools/bt_hvc/run.js
+      - uses: actions/upload-artifact@v4
+        with: { name: hvc, path: bt_out }
