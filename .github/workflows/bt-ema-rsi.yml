@@ -1,0 +1,18 @@
+name: Backtest EMA200 cross + RSI35 put
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q yfinance
+      - run: python3 tools/bt_ema_rsi/nse_dl.py nse.json
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node tools/bt_ema_rsi/run.js nse.json
+      - uses: actions/upload-artifact@v4
+        with: { name: ema-rsi, path: bt_out }
