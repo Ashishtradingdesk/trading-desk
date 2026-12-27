@@ -19,6 +19,7 @@ function run(B,o){const A=atr(B,14),N=B.length,T=[];const HT=o.htf?htfTrend(B,o.
     if(!isLeg(out,a,o.outK,dir))continue;
     let nb=0;while(nb<o.maxBase&&i-1-nb>0&&isBoring(B[i-1-nb],a,o))nb++;if(nb<1)continue;
     const b0=i-nb,li=b0-1;const legIn=B[li];if(!isLeg(legIn,a,o.inK,null))continue;
+    if(o.ratio&&Math.abs(out.close-out.open)<o.ratio*Math.abs(legIn.close-legIn.open))continue;  // Leg-Out body >= ratio x Leg-In body
     const inDir=legIn.close>legIn.open?1:-1;const kind=inDir===dir?'cont':'rev';if(o.kind&&o.kind!==kind)continue;
     const base=B.slice(b0,i);const bLo=Math.min(...base.map(b=>Math.min(b.open,b.close))),bHi=Math.max(...base.map(b=>Math.max(b.open,b.close)));
     // leg-out ko base ke bahar close hona chahiye
