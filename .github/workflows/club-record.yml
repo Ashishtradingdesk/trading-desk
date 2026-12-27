@@ -21,6 +21,22 @@ jobs:
         with:
           node-version: '20'
       - run: node tools/club/crypto.js
+      - uses: actions/cache/restore@v4
+        with:
+          path: club_push_state.json
+          key: club-push-${{ github.run_id }}
+          restore-keys: club-push-
+      - name: Phone push (Flag, Cup, H&S, FVG 1D — BTC, Gold, NSE)
+        continue-on-error: true
+        run: node tools/club/push.js
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: club_push_state.json
+          key: club-push-${{ github.run_id }}
       - name: club branch par save (sirf ek commit, purana history nahi)
         run: |
           mkdir -p /tmp/pub && cp club_out/crypto.json /tmp/pub/
