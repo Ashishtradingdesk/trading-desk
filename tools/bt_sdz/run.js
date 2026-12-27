@@ -27,16 +27,20 @@ function run(B,o){const A=atr(B,14),N=B.length,T=[];const HT=o.htf?htfTrend(B,o.
     const dist=o.distBase?(dir<0?Math.max(...base.map(b=>b.high)):Math.min(...base.map(b=>b.low))):(dir<0?Math.max(...pat.map(b=>b.high)):Math.min(...pat.map(b=>b.low)));
     const zh=Math.abs(dist-prox);if(zh<=0)continue;
     if(HT&&o.htfF&&HT[i]!==dir)continue;
+    if(o.cnt)o.cnt.z++;
     // retest dhoondo
     let away=false,j=i+1,e=null;
     for(;j<N&&j<=i+o.wait;j++){const b=B[j];
-      if(dir<0){if(b.low<=prox-o.awayZ*zh)away=true; if(b.close>dist)break; if(b.high>=prox&&(away||!o.awayZ)){if(b.open>=dist)break;e=Math.max(prox,b.open);break}}
-      else{if(b.high>=prox+o.awayZ*zh)away=true; if(b.close<dist)break; if(b.low<=prox&&(away||!o.awayZ)){if(b.open<=dist)break;e=Math.min(prox,b.open);break}}}
+      const early=o.minWait&&j-i<=o.minWait;
+      if(dir<0){if(b.low<=prox-o.awayZ*zh)away=true; if(b.close>dist)break; if(b.high>=prox&&(away||!o.awayZ)){if(early)break;if(b.open>=dist)break;e=Math.max(prox,b.open);break}}
+      else{if(b.high>=prox+o.awayZ*zh)away=true; if(b.close<dist)break; if(b.low<=prox&&(away||!o.awayZ)){if(early)break;if(b.open<=dist)break;e=Math.min(prox,b.open);break}}}
     if(e==null)continue;
+    if(o.cnt)o.cnt.rt++;
+    const wt=j-i;
     const sl=dist-dir*o.buf*a,R=(e-sl)*dir;if(R<=0)continue;const tp=e+dir*o.rr*R,cost=e*o.cost/100;let x=null,k=j;
     for(;k<N&&k<j+o.hold;k++){const b=B[k];const hs=dir>0?b.low<=sl:b.high>=sl,ht=dir>0?b.high>=tp:b.low<=tp;if(hs){x=sl;break}if(k>j&&ht){x=tp;break}if(k===j&&ht&&(dir>0?b.close>=tp:b.close<=tp)){x=tp;break}}
     if(x==null){k=Math.min(N-1,j+o.hold-1);x=B[k].close}
-    const p=(x-e)*dir-cost;T.push({t:B[j].time,dir,kind,r:p/R,pct:p/e*100})}
+    const p=(x-e)*dir-cost;T.push({t:B[j].time,dir,kind,r:p/R,pct:p/e*100,wt})}
   return T}
 function st(T,cut){const f=a=>{const n=a.length;if(!n)return{n:0};const w=a.filter(x=>x.r>0).length;return{n,win:Math.round(w/n*100),avgR:+(a.reduce((s,x)=>s+x.r,0)/n).toFixed(3),avgPct:+(a.reduce((s,x)=>s+x.pct,0)/n).toFixed(2)}};
   return{all:f(T),train:f(T.filter(x=>x.t<cut)),test:f(T.filter(x=>x.t>=cut)),buy:f(T.filter(x=>x.dir>0)),sell:f(T.filter(x=>x.dir<0))}}
