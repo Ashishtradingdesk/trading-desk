@@ -58,3 +58,11 @@ jobs:
           git add -A
           git commit -qm "NSE/BSE data $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
+      - name: Run fail hua to phone par bata do
+        if: failure()
+        run: |
+          [ -z "$NTFY_TOPIC" ] && exit 0
+          curl -s -H "Content-Type: application/json" -d "{\"topic\":\"$NTFY_TOPIC\",\"title\":\"⚠ NSE data update fail\",\"message\":\"NSE signal data is baar update nahi hua. Agla try 15 min mein apne aap. Baar-baar aaye to Claude ko batao.\",\"priority\":3,\"tags\":[\"warning\"],\"click\":\"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" https://ntfy.sh/
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+

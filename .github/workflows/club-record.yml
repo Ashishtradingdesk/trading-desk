@@ -14,7 +14,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
           path: club_push_state.json
           key: club-push-${{ github.run_id }}
           restore-keys: club-push-
-      - name: Phone push (Flag, Cup, H&S, FVG 1D — BTC, Gold, NSE)
+      - name: Phone push — saari strategy ke naye trade (BTC, Gold, NSE) + roz subah 'system chalu' message
         continue-on-error: true
         run: node tools/club/push.js
         env:
@@ -44,3 +44,23 @@ jobs:
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -A && git commit -qm "club summary $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" club
+      - name: Keepalive — 60 din tak main par commit na ho to GitHub schedule band kar deta hai
+        if: always()
+        continue-on-error: true
+        run: |
+          last=$(git log -1 --format=%ct)
+          age=$(( $(date +%s) - last ))
+          echo "main ka aakhri commit $((age/86400)) din purana"
+          if [ $age -gt 2592000 ]; then
+            date -u +%FT%TZ > .github/keepalive.txt
+            git config user.name "github-actions" && git config user.email "actions@github.com"
+            git add .github/keepalive.txt && git commit -qm "keepalive (scheduled alerts chalu rakhne ke liye)"
+            git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:main
+          fi
+      - name: Run fail hua to phone par bata do
+        if: failure()
+        run: |
+          [ -z "$NTFY_TOPIC" ] && exit 0
+          curl -s -H "Content-Type: application/json" -d "{\"topic\":\"$NTFY_TOPIC\",\"title\":\"⚠ Signal system mein error\",\"message\":\"Is baar ka 15-min check fail hua. Agla check 15 min mein apne aap hoga. Baar-baar aaye to Claude ko batao.\",\"priority\":4,\"tags\":[\"warning\"],\"click\":\"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" https://ntfy.sh/
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
