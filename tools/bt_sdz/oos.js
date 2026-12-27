@@ -1,4 +1,4 @@
-const fs=require('fs');const s=fs.readFileSync(__dirname+'/run.js','utf8');eval(s.slice(0,s.indexOf('(async()=>')));
+const fs=require('fs');const s=fs.readFileSync(__dirname+'/run.js','utf8');eval(s.slice(0,s.indexOf('(async()=>'))+';global.VAR=VAR;global.BASE=BASE;');
 const toB=a=>a.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4],v:r[5]}));
 const sets=[['N50 (pehle wale)',Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(process.argv[2],'utf8'))).filter(([k])=>!/NIFTY/.test(k)).map(([k,v])=>[k,v['1d']]))],['NEXT50 (naye, out-of-sample)',JSON.parse(fs.readFileSync(process.argv[3],'utf8'))]];
 for(const [nm,D] of sets){const Bs=Object.values(D).filter(r=>r&&r.length>300).map(toB);const all=Bs.flatMap(B=>B.map(b=>b.time)).sort((a,b)=>a-b),cut=all[Math.floor(all.length*0.6)];
