@@ -1,0 +1,16 @@
+name: Backtest Supply Demand 15m-2H-Day
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q yfinance
+      - run: python3 tools/bt_sdz/nse15_dl.py n15.json && python3 tools/bt_sdz/nse_dl.py nse.json && python3 tools/bt_sdz/nn50_dl.py nn50.json
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node tools/bt_sdz/tf3.js n15.json nse.json nn50.json
