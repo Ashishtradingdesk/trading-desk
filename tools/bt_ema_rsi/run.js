@@ -37,8 +37,8 @@ function stats(T){const n=T.length;if(!n)return{n:0};const w=T.filter(x=>x.p>0).
   return{n,win:Math.round(w/n*100),avgR:+(sr/n).toFixed(3),totR:+sr.toFixed(1),maxDD_R:+dd.toFixed(1),h1R:+avg(half).toFixed(3),h2R:+avg(h2).toFixed(3),avgPct:+(T.reduce((a,x)=>a+(x.pct||0),0)/n).toFixed(3),sumPts:+T.reduce((a,x)=>a+x.p,0).toFixed(1),tp:T.filter(x=>x.why==='TP').length,sl:T.filter(x=>x.why==='SL'||x.why==='both').length}}
 (async()=>{const res=[];const add=(mk,name,T)=>{const s=stats(T);res.push({mk,name,...s});console.log(mk.padEnd(16),name.padEnd(46),JSON.stringify(s))};
   const nse=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const toB=a=>a.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]}));
-  const MK=[];for(const s of ['BTCUSDT','PAXGUSDT']){const b15=await kl(s,'15m',730),b1=await kl(s,'1m',180);console.log(s,b15.length,b1.length);MK.push({nm:s.replace('USDT','')+(s==='PAXGUSDT'?'(Gold)':''),b15,b1,nse:false,cost:e=>e*0.001})}
-  for(const k of ['NIFTY','BANKNIFTY'])for(const [cn,cp] of [['1pt',1],['3pt',3]])MK.push({nm:k+' cost'+cn,b15:toB(nse[k]['15m']),b1:toB(nse[k]['1m']),nse:true,cost:()=>cp,pts:k==='NIFTY'?1:2.3});
+  const MK=[];for(const s of ['BTCUSDT','PAXGUSDT']){const b15=await kl(s,'15m',730),b1=await kl(s,'1m',180);console.log(s,b15.length,b1.length);for(const c of [0,0.04,0.1])MK.push({nm:s.replace('USDT','')+(s==='PAXGUSDT'?'(Gold)':'')+' cost'+c+'%',b15,b1,nse:false,cost:e=>e*c/100})}
+  for(const k of ['NIFTY','BANKNIFTY'])for(const [cn,cp] of [['0',0],['3pt',3]])MK.push({nm:k+' cost'+cn,b15:toB(nse[k]['15m']),b1:toB(nse[k]['1m']),nse:true,cost:()=>cp,pts:k==='NIFTY'?1:2.3});
   for(const m of MK){console.log('==',m.nm,'15m bars',m.b15.length,'1m bars',m.b1.length);
     const A=(nm,x)=>add(m.nm,'A 15m '+nm,stratA(m.b15,{nse:m.nse,cost:m.cost,sec:900,wait:8,hold:m.nse?25:32,...x}));
     A('neeche cross, dono break, TG 1R',{side:'dn',tR:1});A('neeche cross, dono break, TG 2R',{side:'dn',tR:2});A('neeche cross, dono break, TG 3R',{side:'dn',tR:3});
@@ -48,4 +48,11 @@ function stats(T){const n=T.length;if(!n)return{n:0};const w=T.filter(x=>x.p>0).
     const Bq=(nm,x)=>add(m.nm,'B 1m '+nm,stratB(m.b1,{nse:m.nse,cost:m.cost,tick,sl:sc,tp:tc,hold:30,maxArm:45,bounce:e=>sc(e)*1,...x}));
     Bq('RSI35 put, SL10/TG20 (photo jaisa)',{});Bq('RSI35 put, break par RSI<35 zaroori',{rsiAtBreak:1});Bq('RSI35 put, RSI 50 cross to cancel',{rsiReset:50});
     Bq('RSI35 put, SL10/TG30',{tp:m.nse?(e=>30*m.pts):(e=>e*30/24200)});Bq('RSI35 put, SL15/TG20',{sl:m.nse?(e=>15*m.pts):(e=>e*15/24200)})}
+  const SK=Object.keys(nse).filter(k=>k.startsWith('STK:'));for(const c of [0,0.05]){const cost=e=>e*c/100,pc=e=>e/24200,pool={};
+    const run=(nm,f)=>{const T=[];SK.forEach(k=>{try{T.push(...f(nse[k]))}catch(e){}});T.sort((a,b)=>a.t-b.t);add('N50 stocks c'+c+'%',nm,T)};
+    run('A 15m neeche cross, dono break, TG 2R',d=>stratA(toB(d['15m']),{nse:true,cost,sec:900,wait:8,hold:25,side:'dn',tR:2}));
+    run('A 15m neeche cross, sirf PUT, TG 2R',d=>stratA(toB(d['15m']),{nse:true,cost,sec:900,wait:8,hold:25,side:'dn',tR:2,only:-1}));
+    run('A 15m neeche cross, dono, no target',d=>stratA(toB(d['15m']),{nse:true,cost,sec:900,wait:8,hold:25,side:'dn',tR:null}));
+    run('B 1m RSI35 put, SL0.041%/TG0.083% (10/20 pt jaisa)',d=>stratB(toB(d['1m']),{nse:true,cost,tick:0.05,sl:e=>10*pc(e),tp:e=>20*pc(e),hold:30,maxArm:45,bounce:e=>10*pc(e)}));
+    run('B 1m RSI35 put, break par RSI<35',d=>stratB(toB(d['1m']),{nse:true,cost,tick:0.05,sl:e=>10*pc(e),tp:e=>20*pc(e),hold:30,maxArm:45,bounce:e=>10*pc(e),rsiAtBreak:1}))}
   fs.mkdirSync('bt_out',{recursive:true});fs.writeFileSync('bt_out/ema_rsi.json',JSON.stringify(res,null,1))})();
