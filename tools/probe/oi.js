@@ -1,0 +1,4 @@
+// OI history kahan se milta hai — Delta (OI:BTCUSD candles), Binance fapi, OKX
+const now=Math.floor(Date.now()/1000);
+(async()=>{for(const [nm,u] of [['delta OI:BTCUSD',`https://api.india.delta.exchange/v2/history/candles?resolution=1h&symbol=OI:BTCUSD&start=${now-86400*3}&end=${now}`],['delta OI:ETHUSD',`https://api.india.delta.exchange/v2/history/candles?resolution=1h&symbol=OI:ETHUSD&start=${now-86400*3}&end=${now}`],['binance fapi',`https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=1h&limit=5`],['okx',`https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?instId=BTC-USDT-SWAP&period=1H&limit=5`]]){
+  try{const r=await fetch(u);const t=await r.text();console.log(nm,r.status,r.headers.get('access-control-allow-origin'),t.slice(0,300))}catch(e){console.log(nm,'ERR',e.message)}}})();
