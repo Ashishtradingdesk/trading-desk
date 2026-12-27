@@ -7,7 +7,7 @@ on:
     - cron: '10 14-18 * * 1-5'   # shaam 7:40 se raat 12:10 IST har ghante: Gold ka data (MCX band hone tak)
   push:
     branches: [main]
-    paths: ['.github/workflows/nse-data.yml', 'tools/gold_data.py', 'tools/nse_data.py', 'tools/nse_deals.py', 'tools/nse_bias.py', 'tools/nse_rsi2.py', 'tools/nse_swing.py', 'tools/nse_pat_dl.py', 'tools/nse_pat.js', 'tools/nse_symbols.json']
+    paths: ['.github/workflows/nse-data.yml', 'tools/gold_data.py', 'tools/nse_data.py', 'tools/nse_deals.py', 'tools/nse_bias.py', 'tools/nse_rsi2.py', 'tools/nse_swing.py', 'tools/nse_pat_dl.py', 'tools/nse_pat.js', 'tools/nse_oi.py', 'tools/nse_symbols.json']
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,6 +39,9 @@ jobs:
       - name: NSE Swing daily (EMA Trend + 3 din girawat, din mein ek baar)
         continue-on-error: true
         run: python3 tools/nse_swing.py out
+      - name: OI + PCR signals (BankNifty PCR, Nifty Short Covering — F&O bhavcopy)
+        continue-on-error: true
+        run: python3 tools/nse_oi.py out
       - name: Chart Pattern scan (Index + Top Gainers/Losers + Nifty 50 · 1H/4H/1D)
         continue-on-error: true
         run: python3 tools/nse_pat_dl.py out && node tools/nse_pat.js out

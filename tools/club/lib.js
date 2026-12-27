@@ -5,6 +5,7 @@ const sl=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<0)throw n
 const {patScan}=new Function(sl('/* PAT CORE START','/* PAT CORE END */')+';return{patScan}')();
 const {imbZones,imbDelta}=new Function(sl('/* IMB CORE START','/* IMB CORE END */')+';return{imbZones,imbDelta}')();
 const {engRun}=new Function(sl('/* ENG CORE START','/* ENG CORE END */')+';return{engRun}')();
+const {llbSigs}=new Function(sl('/* OI CORE START','/* OI CORE END */')+';return{llbSigs}')();
 const {swSim,swInd}=new Function(sl('function swInd(B){','async function swScan(){')+';return{swSim,swInd}')();
 const PN={hs:'Head & Shoulders',ihs:'Ulta H&S',bflag:'Bull Flag',sflag:'Bear Flag',cup:'Cup & Handle'},IN={fvg:'FVG',vi:'Vol Imbalance',delta:'Delta Divergence'},SWN={st:'Supertrend Trend',bb:'BB Pullback',ema:'EMA Trend'};
 const r2=v=>v==null?null:+(+v).toFixed(2),px=v=>+(+v).toPrecision(7);
@@ -21,4 +22,5 @@ function clubSignals(B,tf,sym,cost,cut,what){const out=[],n=B.length;if(n<80)ret
   if(what.swing){try{const X=swInd(B);for(const kind of ['st','bb','ema'])swSim(B,kind,X,{sts:0}).forEach(g=>{const res=g.st==='chalu'?'chalu':g.st==='SL'?'SL':g.pct>0?'T':'Time';
     add({k:`📈 Swing ${SWN[kind]}`,tf,s:sym,t:g.et||g.t,d:g.d,e:px(g.e),sl:px(g.sl),tp:null,res,R:res==='chalu'||!g.risk?null:r2(g.pct/g.risk)})})}catch(e){console.log('swing err',e.message)}}
   return out}
-module.exports={clubSignals};
+function llbRecords(B,OI,sym,cut){return llbSigs(B,OI,0.1).filter(g=>g.t+3600>=cut).map(g=>({k:'📊 Crypto: Long Liquidation Bounce',tf:'1H',s:sym,t:g.t+3600,d:1,e:px(g.e),sl:null,tp:null,res:g.st==='open'?'chalu':g.p>0?'T':'SL',R:null,pc:r2(g.p)}))}
+module.exports={clubSignals,llbRecords};
