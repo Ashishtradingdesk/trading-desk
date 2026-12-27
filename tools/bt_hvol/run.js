@@ -22,7 +22,7 @@ function run(B,o){const V=sma(B.map(b=>b.v),20),A=atr(B,14),T=[];let i=60;const 
   return T}
 function st(T,cut){const f=a=>{const n=a.length;if(!n)return{n:0};const w=a.filter(x=>x.r>0).length;let eq=0,pk=0,dd=0;a.forEach(x=>{eq+=x.r;pk=Math.max(pk,eq);dd=Math.min(dd,eq-pk)});return{n,win:Math.round(w/n*100),avgR:+(a.reduce((s,x)=>s+x.r,0)/n).toFixed(3),totR:+eq.toFixed(1),dd:+dd.toFixed(1),avgPct:+(a.reduce((s,x)=>s+x.pct,0)/n).toFixed(3)}};
   return{all:f(T),train:f(T.filter(x=>x.t<cut)),test:f(T.filter(x=>x.t>=cut))}}
-(async()=>{const TF=(process.env.TFS||'1h,4h').split(','),DAYS=+(process.env.DAYS||1460),res=[];
+(async()=>{const TF=(process.env.TFS||'1h,4h').split(','),DAYS=+(process.env.DAYS||3100),res=[];
  for(const tf of TF){const B=await kl('BTCUSDT',tf,DAYS);const cut=B[Math.floor(B.length*0.6)].time;console.log('=== BTC',tf,'bars',B.length,new Date(B[0].time*1000).toISOString().slice(0,10),'test from',new Date(cut*1000).toISOString().slice(0,10));
   const go=(nm,x)=>{for(const c of [0,0.1]){const s=st(run(B,{vm:3,buf:0.1,rr:2,ent:'next',cost:c,...x}),cut);res.push({tf,nm,cost:c,...s});console.log((tf+' '+nm+' | cost '+c+'%').padEnd(72),'ALL',JSON.stringify(s.all),'TEST',JSON.stringify(s.test))}};
   go('Vol 2x green → next open SELL',{vm:2});
