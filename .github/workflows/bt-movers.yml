@@ -1,0 +1,18 @@
+name: Backtest alt coin top movers (IST hour)
+on:
+  push:
+    branches: [main]
+    paths: ['tools/bt_movers/**', '.github/workflows/bt-movers.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --max-old-space-size=4096 tools/bt_movers/run.js
