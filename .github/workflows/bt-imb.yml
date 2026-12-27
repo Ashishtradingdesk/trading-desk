@@ -2,7 +2,7 @@ name: Backtest imbalance (VI, FVG, delta)
 on:
   push:
     branches: [main]
-    paths: ['tools/bt_imb/**', '.github/workflows/bt-pat.yml']
+    paths: ['tools/bt_imb/**', '.github/workflows/bt-imb.yml']
   workflow_dispatch:
 permissions:
   contents: read
