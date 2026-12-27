@@ -1,0 +1,16 @@
+// 📚 Complete Summary (crypto): BTC + Gold — har 15 min, pichhle 45 din ke saare signal (Delta Exchange data, Delta Divergence ke liye Binance BTCUSDT)
+const fs=require('fs'),{clubSignals}=require('./lib.js');const sleep=ms=>new Promise(r=>setTimeout(r,ms));const now=Math.floor(Date.now()/1000),cut=now-45*86400;
+const SEC={'1h':3600,'4h':14400,'1d':86400};
+async function delta(sym,res,bars){const sec=SEC[res];let all=[],end=now;while(all.length<bars){const st=end-sec*Math.min(1900,bars-all.length+5);let j=null;for(let t=0;t<3;t++){try{const r=await fetch(`https://api.india.delta.exchange/v2/history/candles?resolution=${res}&symbol=${sym}&start=${st}&end=${end}`);if(r.ok){j=await r.json();break}}catch(e){}await sleep(800)}
+  const a=((j&&j.result)||[]).map(c=>({time:+c.time,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:+c.volume||0}));if(!a.length)break;all=a.concat(all);end=Math.min(...a.map(b=>b.time))-1;if(a.length<50)break}
+  const m=new Map();all.forEach(b=>m.set(b.time,b));return[...m.values()].sort((a,b)=>a.time-b.time).filter(b=>b.time+sec<=now)}
+async function binance(sym,iv,bars){const sec=SEC[iv];let t=(now-bars*sec)*1000,all=[];while(t<now*1000){let j=null;for(let a=0;a<4;a++){try{const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${iv}&startTime=${t}&limit=1000`);j=await r.json();if(Array.isArray(j))break}catch(e){}await sleep(800)}if(!Array.isArray(j)||!j.length)break;for(const k of j)all.push({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],tbv:+k[9]});t=j[j.length-1][0]+sec*1000}return all.filter(b=>b.time+sec<=now)}
+(async()=>{const L=[];
+  for(const [sym,nm] of [['BTCUSD','BTC'],['XAUTUSD','GOLD']]){
+    const H1=await delta(sym,'1h',1600),H4=await delta(sym,'4h',800),D1=await delta(sym,'1d',600);console.log(nm,'1h',H1.length,'4h',H4.length,'1d',D1.length);
+    L.push(...clubSignals(H1,'1H',nm,0.1,cut,{pat:1,eng:1}));
+    L.push(...clubSignals(H4,'4H',nm,0.1,cut,{pat:1,imb:['fvg'],eng:1,swing:1}));
+    L.push(...clubSignals(D1,'1D',nm,0.1,cut,{pat:1,imb:['fvg']}))}
+  try{const B=await binance('BTCUSDT','4h',800);L.push(...clubSignals(B,'4H','BTC',0.1,cut,{delta:1}))}catch(e){console.log('binance err',e.message)}
+  L.sort((a,b)=>b.t-a.t);fs.mkdirSync('club_out',{recursive:true});fs.writeFileSync('club_out/crypto.json',JSON.stringify({at:now,v:1,days:45,list:L}));
+  const by={};L.forEach(x=>{by[x.k]=(by[x.k]||0)+1});console.log('signals',L.length,JSON.stringify(by))})();
