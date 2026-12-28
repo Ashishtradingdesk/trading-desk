@@ -24,7 +24,9 @@ const found=new Set(parts.map(p=>(p.match(/^function (\w+)/)||[])[1]).filter(Boo
 let code=parts.join('\n');code=code.replace('function dailyOf(sym,B){const td=tgDay(istNow())*86400;','function dailyOf(sym,B){const td=B&&B.length?Math.floor(B[B.length-1].time/86400)*86400:tgDay(istNow())*86400;');code=code.replace("['s7r','s7b','s7u','nhl'].forEach(kd=>","['s7r','s7b','s7u','nhl','s9','nr'].forEach(kd=>");
 const stub=`var S={},PX={},FD={av:{},bmAl:new Set()},PD={m:{}},D5={m:{}},cur='',wl=[],TGV={sym:'',m:new Map()},APP='nse',BT={cs:''},N5={map:{},set:new Set()};
 var istNow=()=>4e9,tgDay=t=>Math.floor(t/86400),tgIsIdx=()=>false,isYF=()=>true,get=(k,d)=>d,put=()=>{},saveS=()=>{},ver=0,pxOK=()=>true,tgAllow=()=>true,tgTop=()=>true,toast=()=>{},beep=()=>{};`;
-const API=new Function(stub+code+';return{btSym,c2cFind,pnCalc,S,D5,btIST}')();
+const m10='for(let k=Math.max(11,n-10);k<n;k++)';if(!code.includes(m10))throw new Error('c2cFind badla — intra_card.js update karo');
+code+='\n'+code.match(/function c2cFind[\s\S]*?return out}/)[0].replace('function c2cFind','function c2cFull').replace(m10,'for(let k=11;k<n;k++)');
+const API=new Function(stub+code+';return{btSym,c2cFind,c2cFull,pnCalc,S,D5,btIST}')();
 // ---- 5-min data
 const dir=process.argv[2],files=fs.readdirSync(dir).filter(f=>f.endsWith('.json.gz')).sort();const ST={},NB=[];
 for(const f of files){const d=f.slice(0,10),d0=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/1000;const M=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir,f))).toString());
@@ -36,7 +38,7 @@ const R={};let ok=0;for(const s in ST){try{API.btSym('NSE:'+s,ST[s],NF,R);ok++}c
 console.log('5m din',files.length,'stocks',ok,'setups',Object.keys(R).length);
 // ---- Big Money (app jaisa: volume avg se 2x+ aur price VWAP ki taraf) — pehli baar 9:45–11:30, entry close, 3:15 exit; SL = din ka low/high tab tak
 for(const s in ST){const B=ST[s],days={};B.forEach((b,i)=>{const d=Math.floor(b.time/86400);(days[d]=days[d]||[]).push(b)});const dk=Object.keys(days).map(Number).sort((a,b)=>a-b),vols=dk.map(d=>days[d].reduce((a,b)=>a+b.volume,0));
-  for(let i=20;i<dk.length;i++){const av=vols.slice(i-20,i).reduce((a,b)=>a+b,0)/20,D=days[dk[i]];if(!av)continue;let cv=0,pv=0,hi=-1e18,lo=1e18;const o=D[0].open,pc=days[dk[i-1]].slice(-1)[0].close;
+  for(let i=5;i<dk.length;i++){const vs=vols.slice(Math.max(0,i-20),i),av=vs.reduce((a,b)=>a+b,0)/vs.length,D=days[dk[i]];if(!av)continue;let cv=0,pv=0,hi=-1e18,lo=1e18;const o=D[0].open,pc=days[dk[i-1]].slice(-1)[0].close;
     for(let k=0;k<D.length;k++){const b=D[k],tod=b.time%86400;cv+=b.volume;pv+=(b.high+b.low+b.close)/3*b.volume;hi=Math.max(hi,b.high);lo=Math.min(lo,b.low);if(tod<9*3600+45*60)continue;if(tod>11*3600+30*60)break;
       const fr=Math.max(.08,Math.min(1,(tod+300-33300)/22500)),rv=cv/(av*fr),vw=cv?pv/cv:b.close,ch=b.close/pc-1,dr=b.close>vw&&ch>0?1:b.close<vw&&ch<0?-1:0;
       if(rv>=2&&dr){const e=b.close,sl=dr>0?lo:hi,rp=Math.abs(e-sl)/e*100;let x=D[D.length-1].close,hit=0;for(let j=k+1;j<D.length;j++){const q=D[j];if(q.time%86400>=55*60+15*3600){x=q.open;break}if(dr>0?q.low<=sl:q.high>=sl){x=sl;hit=1;break}}
@@ -45,16 +47,16 @@ for(const s in ST){const B=ST[s],days={};B.forEach((b,i)=>{const d=Math.floor(b.
 
 const DR={c2c:[],pn:[]};
 for(const s in DD){const D=DD[s];if(D.length<60)continue;
-  const seen=new Set();for(let end=40;end<=D.length;end+=8){API.D5.m['NSE:'+s]=D.slice(0,end);let L=[];try{L=API.c2cFind('NSE:'+s)}catch(e){if(end===40)console.log('c2c err',e.message);break}
-    L.forEach(x=>{if(seen.has(x.t))return;if(x.st==='tgt'||x.st==='sl'){seen.add(x.t);const r=x.st==='tgt'?(x.tg-x.e)/(x.e-x.sl):-1,pct=(x.ex-x.e)/x.e*100-0.25;DR.c2c.push([Math.floor(x.t/86400),x.t,pct,(pct)/((x.e-x.sl)/x.e*100),s])}})}
+  API.D5.m['NSE:'+s]=D;let L=[];try{L=API.c2cFull('NSE:'+s)}catch(e){console.log('c2c err',s,e.message)}
+  L.forEach(x=>{const rp=(x.e-x.sl)/x.e*100;if(!(rp>0))return;let ex=x.ex;if(x.st==='in')ex=D[D.length-1].close;else if(x.st!=='tgt'&&x.st!=='sl')return;const pct=(ex-x.e)/x.e*100-0.25;DR.c2c.push([Math.floor(x.t/86400),x.t,pct,pct/rp,s])});
   try{const c=API.pnCalc(D);(c.sig||[]).forEach(g=>{if(g.only||g.res==null&&g.r==null)return});DR.pnSt=DR.pnSt||[];DR.pnSt.push(c.st)}catch(e){console.log('pn err',s,e.message);}}
 if(DR.c2c.length)R['C to C (Agni) · daily, 20% target']=DR.c2c;
 let pnTot=null;if(DR.pnSt&&DR.pnSt.length){pnTot={};DR.pnSt.forEach(st=>{for(const k in st)pnTot[k]=(pnTot[k]||0)+(+st[k]||0)})}
 // ---- stats
-const days=[...new Set(Object.values(R).flatMap(a=>a.map(x=>x[0])))].sort((a,b)=>a-b),cut=days[Math.floor(days.length*0.6)]||0;
+const cutOf=a=>{const d=[...new Set(a.map(x=>x[0]))].sort((p,q)=>p-q);return d[Math.floor(d.length*0.6)]||0};const d5=[...new Set(files.map(f=>Math.floor(Date.UTC(+f.slice(0,4),+f.slice(5,7)-1,+f.slice(8,10))/86400000)))].sort((p,q)=>p-q),cut5=d5[Math.floor(d5.length*0.6)]||0;
 const sum=a=>{if(!a.length)return null;const n=a.length,w=a.filter(x=>x[2]>0).length,av=a.reduce((p,x)=>p+x[2],0)/n,ar=a.reduce((p,x)=>p+x[3],0)/n;return{n,win:Math.round(w/n*100),avg:+av.toFixed(3),avgR:+ar.toFixed(3)}};
-const OUT=[];for(const [k,a] of Object.entries(R)){const first={};a.forEach(x=>{if(!first[x[0]]||x[1]<first[x[0]][1])first[x[0]]=x});const f1=Object.values(first);
-  OUT.push({k,sab:sum(a),pehla1:sum(f1),train:sum(a.filter(x=>x[0]<cut)),test:sum(a.filter(x=>x[0]>=cut)),days:new Set(a.map(x=>x[0])).size})}
-OUT.sort((x,y)=>(y.sab.avgR)-(x.sab.avgR));
+const OUT=[];for(const [k,a] of Object.entries(R)){const CUT=/daily/.test(k)?cutOf(a):cut5;const first={};a.forEach(x=>{if(!first[x[0]]||x[1]<first[x[0]][1])first[x[0]]=x});const f1=Object.values(first);
+  OUT.push({k,sab:sum(a),pehla1:sum(f1),train:sum(a.filter(x=>x[0]<CUT)),test:sum(a.filter(x=>x[0]>=CUT)),days:new Set(a.map(x=>x[0])).size})}
+OUT.forEach(r=>['sab','pehla1','train','test'].forEach(k=>{if(r[k]&&!isFinite(r[k].avgR))r[k].avgR=0}));OUT.sort((x,y)=>(y.sab.avgR)-(x.sab.avgR));
 const o={at:Math.floor(Date.now()/1000),days5m:files.length,from:files[0]&&files[0].slice(0,10),to:files.length?files[files.length-1].slice(0,10):null,cost:'0.1% intraday, 0.25% daily',pn:pnTot,list:OUT};
 fs.writeFileSync(process.argv[4],JSON.stringify(o));OUT.forEach(r=>console.log('CARD',r.k.padEnd(40),'sab',JSON.stringify(r.sab),'pehla1',JSON.stringify(r.pehla1),'test',JSON.stringify(r.test)));console.log('PN',JSON.stringify(pnTot));
