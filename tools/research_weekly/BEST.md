@@ -11,6 +11,8 @@ Pichhla nateeja aage ki guarantee nahi.
 | 4 | BankNifty PCR top 10% | NSE F&O | — | — | +0.45% | — |
 | 5 | Long Liquidation Bounce (crypto) | — | — | — | +1.1% | — |
 
+| ? | Liquidity sweep BUY — Daily swing low sweep + volume ≥1.5x, 3R, max 10 din (Nifty50) | 10 saal | 488 | 42.8 | +0.21R | train +0.17 / test +0.24 (28-12-2026) |
+
 ## Abhi ki best INTRADAY
 | # | Setup | Data / period | Trade | Jeet % | Avg | Test (baad ke 40% din) |
 |---|---|---|---|---|---|---|
@@ -21,4 +23,6 @@ Pichhla nateeja aage ki guarantee nahi.
 | ? | Vande Bharat — sirf roz pehla 1, 3:15 exit | 58 din | 57 | 37 | +0.84R | pakka karna hai |
 
 ## Bekaar (as-it-is dobara mat test karo)
-intraday 1m–1H crypto · 15m EMA200 cross · 1m RSI35 put · 5m 2-VWAP+engulf · high-volume candle SELL (5m/1H/4H) · VWAP pullback · RSI2 mein tight SL · S7 Retest · Narrow Range · TGL-LVB · Gap&Go SELL · PDL 3x vol SELL · C to C Agni 20% target (3 saal 8% jeet) · Positive/Negative N (3 saal net ghata)
+intraday 1m–1H crypto · 15m EMA200 cross · 1m RSI35 put · 5m 2-VWAP+engulf · high-volume candle SELL (5m/1H/4H) · VWAP pullback · RSI2 mein tight SL · S7 Retest · Narrow Range · TGL-LVB · Gap&Go SELL · PDL 3x vol SELL · C to C Agni 20% target (3 saal 8% jeet) · Positive/Negative N (3 saal net ghata) · Liquidity sweep bina filter (har TF, NSE/BTC/Gold: −0.1 se −0.6R) · Gold mein liquidity sweep (kisi filter se nahi chala)
+
+Dekhte rehna (sample chhota): NSE 15m PDH sweep SELL + trend + vol (66 trade, +0.37R, 59 din) · BTC 1D 20-din high/low sweep + trend (53 trade, +0.43R) · BTC 4H PDH deep sweep SELL (100 trade, +0.22R)
