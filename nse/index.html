@@ -75,7 +75,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.71</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.72</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -338,7 +338,7 @@ body.noscroll{overflow:hidden}
     <aside class="card fdc">
       <details class="fd" data-f="fy"><summary><span class="fi">🔑</span>Fyers Live Data<em></em></summary><div class="fb" id="sFy"></div></details>
       <details class="fd" data-f="gbias"><summary><span class="fi">🔮</span>Gold ka Bias (MCX gap + agla din)<em></em></summary><div class="fb" id="sgb"></div></details>
-      <details class="fd" data-f="clubc"><summary><span class="fi">📚</span>Complete Summary (server — app band ho tab bhi)<em></em></summary><div class="fb" id="sClubC"></div></details>
+      <details class="fd" data-f="scd"><summary><span class="fi">🧪</span>Backtest Scorecard (saari strategy, chalu)<em></em></summary><div class="fb" id="sScd"></div></details><details class="fd" data-f="clubc"><summary><span class="fi">📚</span>Complete Summary (server — app band ho tab bhi)<em></em></summary><div class="fb" id="sClubC"></div></details>
       <details class="fd" data-f="club"><summary><span class="fi">🏆</span>Live Club Summary (is device par)<em></em></summary><div class="fb" id="sClub"></div></details>
       <details class="fd" data-f="css7"><summary><span class="fi">🔁</span>S7 Retest (Crypto 15m)<em></em></summary><div class="fb" id="scss7"></div></details>
       <details class="fd" data-f="cstg"><summary><span class="fi">⚡</span>TGL-LVB (Crypto 15m)<em></em></summary><div class="fb" id="scstg"></div></details>
@@ -3465,6 +3465,26 @@ if(APP==='nse'){setTimeout(()=>{try{ixInit();ixPaperLoad()}catch(e){}},5000);
   setInterval(()=>{try{ixTick()}catch(e){}},15000);
   setInterval(()=>{try{if(+S.ix.on&&tgMkt()){const t=ixTod();if(t>=33300&&t<=55500)ixPoll();if(t>=34200&&t<=39900)ixBackfill()}}catch(e){}},60000)}
 window._ixT=()=>({IX,ixTick,ixPanel,ixMap,ixQ,ixAdd,ixInit});
+
+/* ════════ 🧪 Backtest Scorecard — saari strategy ka chalu hisaab (server roz 17:07 banata hai, branch score) ════════ */
+if(!S.scd)S.scd={both:0,win:'d90'};
+const SCD={j:null,at:0};
+async function scdLoad(){if(Date.now()-SCD.at<900000&&SCD.j)return;SCD.at=Date.now();try{const r=await fetch('https://raw.githubusercontent.com/Ashishtradingdesk/trading-desk/score/scorecard.json?t='+Math.floor(Date.now()/900000),{cache:'no-store'});if(r.ok){SCD.j=await r.json();try{const d=document.querySelector('details[data-f="scd"]');if(d&&d.open)scdPanel()}catch(e){}}}catch(e){}}
+function scdPanel(){const el=$('sScd');if(!el)return;scdLoad();const J=SCD.j,P=S.scd;if(!J){el.innerHTML='<p class="hint">⏳ Scorecard load ho raha hai…</p>';return}
+  const W=P.win||'d90',L=J.list.filter(o=>+P.both||o.app===APP).map(o=>({...o,s:o[W]||null})).sort((a,b)=>((b.s&&b.s.n>=5?b.s.avg:-99)-(a.s&&a.s.n>=5?a.s.avg:-99))),f=s=>s?`${s.n} · ${s.win}% · <b class="${s.avg>=0?'up':'dn'}">${s.avg>=0?'+':''}${s.avg}${s.unit}</b>`:'<span class="mut">—</span>',dt=t=>new Date((t+19800)*1000).toISOString().slice(0,10);
+  const td='style="padding:5px 6px;border-top:1px solid var(--line);white-space:nowrap;text-align:right"';
+  el.innerHTML=`<div class="tgsh"><button data-scdk="both" class="${+P.both?'on':''}">${+P.both?'🌐 Dono app':(APP==='nse'?'🇮🇳 Sirf NSE':'₿ Sirf Crypto')}</button><select data-scdw>${[['d30','Pichhle 30 din'],['d90','Pichhle 90 din'],['all','Shuru se']].map(([v,t])=>`<option value="${v}"${W===v?' selected':''}>${t}</option>`).join('')}</select></div>
+   <p class="hint" style="margin:0 0 6px">Har strategy ke <b>asli signal</b> (app band ho tab bhi server ne record kiye) ka nateeja — ${dt(J.since)} se ${J.n_signals} signal jama. Roz 17:07 update, har Sunday phone par report. ${esc(J.rules)}.</p>
+   ${J.rsi2&&APP==='nse'?`<p class="hint" style="margin:0 0 6px">🎯 <b>RSI2 swing</b> (har hafte naye data par 12 mahine ka backtest, ${esc(J.rsi2.last_signal||'')} tak): ${J.rsi2.n} trade · jeet ${J.rsi2.win}% · <b class="${J.rsi2.avg>=0?'up':'dn'}">${J.rsi2.avg>=0?'+':''}${J.rsi2.avg}%/trade</b> · kul ${J.rsi2.sum>=0?'+':''}${J.rsi2.sum}% · sabse bura ${J.rsi2.worst}%</p>`:''}
+   <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums"><thead><tr><th style="text-align:left;padding:5px 6px">Strategy</th><th ${td}>30 din<br><span class="mut">trade · jeet · avg</span></th><th ${td}>90 din</th><th ${td}>Shuru se</th><th ${td}>Chalu</th></tr></thead><tbody>
+   ${L.map(o=>`<tr><td style="padding:5px 6px;border-top:1px solid var(--line)">${o.badge} ${+P.both?(o.app==='nse'?'🇮🇳 ':'₿ '):''}${esc(o.k)}</td><td ${td}>${f(o.d30)}</td><td ${td}>${f(o.d90)}</td><td ${td}>${f(o.all)}</td><td ${td}>${o.chalu||''}</td></tr>`).join('')}</tbody></table></div>
+   <p class="hint">✅ = chal rahi (rakho) · ⚠ = kamzor (dhyan se) · ❌ = abhi ghaate mein (band karne par socho) · ⏳ = abhi kam trade. R = risk ka guna (1R = SL jitna). "%" wali strategy (OI/PCR, Liquidation Bounce) ka hisaab % mein. Ye forward test hai — pichhla nateeja aage ki guarantee nahi.</p>`;
+  const em=document.querySelector('details[data-f="scd"] em');if(em){const c={};J.list.filter(o=>o.app===APP).forEach(o=>c[o.badge]=(c[o.badge]||0)+1);em.textContent=['✅','⚠','❌'].map(b=>c[b]?b+c[b]:'').filter(Boolean).join(' ')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-scdk]');if(!b)return;S.scd.both=+S.scd.both?0:1;saveS();scdPanel()});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.scdw!=null){S.scd.win=t.value;saveS();scdPanel()}});
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.f==='scd'&&t.open)try{scdPanel()}catch(x){}},true);
+setTimeout(()=>{try{scdLoad().then(()=>{const em=document.querySelector('details[data-f="scd"] em');if(em&&SCD.j)scdPanel()})}catch(e){}},8000);
+window._scdT=()=>({SCD,scdPanel,scdLoad});
 /* ════════ 🏔 52 Week High / Low (sirf NSE app) — NSE ki daily 52W file (kal tak) + aaj ka live High/Low ════════ */
 if(!S.w52)S.w52={on:1,al:1,near:2};
 const W52={m:{},d:'',at:0,al:new Set(),day:0};
