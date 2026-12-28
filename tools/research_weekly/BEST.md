@@ -12,6 +12,8 @@ Pichhla nateeja aage ki guarantee nahi.
 | 5 | Long Liquidation Bounce (crypto) | — | — | — | +1.1% | — |
 
 | ? | Liquidity sweep BUY — Daily swing low sweep + volume ≥1.5x, 3R, max 10 din (Nifty50) | 10 saal | 488 | 42.8 | +0.21R | train +0.17 / test +0.24 (28-12-2026) |
+| ? | Liquidity sweep BUY Daily — swing low sweep + RSI divergence + volume ≥1.5x, 3R (Nifty50) | 10 saal | 128 | 50.8 | +0.375R | train +0.45 / test +0.27 (28-12-2026) |
+| ? | Liquidity sweep BUY Weekly — 20-hafte low sweep, strong rejection candle, 3R (Nifty50; weekly buy ka base pehle se +0.16R, survivorship bias) | 10 saal | 97 | 53.6 | +0.77R | test +0.62 |
 
 ## Abhi ki best INTRADAY
 | # | Setup | Data / period | Trade | Jeet % | Avg | Test (baad ke 40% din) |
@@ -23,6 +25,6 @@ Pichhla nateeja aage ki guarantee nahi.
 | ? | Vande Bharat — sirf roz pehla 1, 3:15 exit | 58 din | 57 | 37 | +0.84R | pakka karna hai |
 
 ## Bekaar (as-it-is dobara mat test karo)
-intraday 1m–1H crypto · 15m EMA200 cross · 1m RSI35 put · 5m 2-VWAP+engulf · high-volume candle SELL (5m/1H/4H) · VWAP pullback · RSI2 mein tight SL · S7 Retest · Narrow Range · TGL-LVB · Gap&Go SELL · PDL 3x vol SELL · C to C Agni 20% target (3 saal 8% jeet) · Positive/Negative N (3 saal net ghata) · Liquidity sweep bina filter (har TF, NSE/BTC/Gold: −0.1 se −0.6R) · Gold mein liquidity sweep (kisi filter se nahi chala)
+intraday 1m–1H crypto · 15m EMA200 cross · 1m RSI35 put · 5m 2-VWAP+engulf · high-volume candle SELL (5m/1H/4H) · VWAP pullback · RSI2 mein tight SL · S7 Retest · Narrow Range · TGL-LVB · Gap&Go SELL · PDL 3x vol SELL · C to C Agni 20% target (3 saal 8% jeet) · Positive/Negative N (3 saal net ghata) · Liquidity sweep bina filter (har TF, NSE/BTC/Gold: −0.1 se −0.6R) · Gold mein liquidity sweep (kisi filter se nahi chala) · Sweep 30m (NSE/BTC/Gold ~0) · Sweep SELL NSE Daily/Weekly (−0.24 se −0.38R) · Sweep + RSI extreme akela · Sweep + Leg-In/UOC/Leg-Out zone akela (Daily −0.03R; sirf +volume ke saath 43 trade +0.42R — chhota sample)
 
 Dekhte rehna (sample chhota): NSE 15m PDH sweep SELL + trend + vol (66 trade, +0.37R, 59 din) · BTC 1D 20-din high/low sweep + trend (53 trade, +0.43R) · BTC 4H PDH deep sweep SELL (100 trade, +0.22R)
