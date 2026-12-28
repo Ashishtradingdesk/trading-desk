@@ -1,0 +1,46 @@
+name: Backtest Scorecard (saari strategy ka chalu hisaab)
+on:
+  schedule:
+    - cron: '37 11 * * *'     # roz 17:07 IST
+    - cron: '23 8 * * 0'      # Sunday 13:53 IST: RSI2 weekly backtest + phone report
+  workflow_dispatch:
+    inputs:
+      rsi2:
+        description: 'RSI2 weekly backtest bhi chalao'
+        type: boolean
+        default: false
+      push:
+        description: 'Phone report abhi bhejo'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: scorecard
+  cancel-in-progress: false
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: score branch
+        run: |
+          git fetch -q origin score:score 2>/dev/null && git worktree add -q score_wt score || { git worktree add -q --detach score_wt && cd score_wt && git checkout -q --orphan score && git rm -rqf . 2>/dev/null; true; }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: RSI2 weekly backtest (Sunday)
+        if: github.event.schedule == '23 8 * * 0' || inputs.rsi2
+        continue-on-error: true
+        run: pip install -q yfinance numpy && python3 tools/score/rsi2_weekly.py score_wt
+      - run: python3 tools/score/score.py score_wt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ (github.event.schedule == '23 8 * * 0' || inputs.push) && secrets.NTFY_TOPIC || '' }}
+          FORCE_PUSH: ${{ inputs.push && '1' || '' }}
+      - name: save
+        run: |
+          cd score_wt
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && (git commit -qm "scorecard $(date -u +%FT%TZ)" || true)
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" score
