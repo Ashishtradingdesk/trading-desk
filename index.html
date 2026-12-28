@@ -1697,6 +1697,37 @@ try{window._oipT={llbSigs,get OIPS(){return OIPS}}}catch(e){}
    Leg-In (badi candle) → 1-3 UOC / boring candle (koi bhi colour) → Leg-Out (tez candle).  Leg-Out LAAL = Supply (SELL), HARI = Demand (BUY).
    Proximal (entry) = UOC body ka kinara, Distal (SL) = pattern ka highest high / lowest low.  Sirf FRESH zone: pehli baar wapas aane par entry.
    Maturity = retest ka samay: 3/5m→75 min, 10/15m→1 din, 1/2 ghante→1 hafta, Daily→1 mahina.  Backtest (2017–2026) ke hisaab se har market ki best setting "Auto" mein. */
+/* LSW CORE START */
+/* 💧 Liquidity Sweep — level (swing low/high, 20 candle low/high, pichhle hafte/mahine/din ka low/high) ke paar wick, CLOSE wapas andar.
+   o: {tf:'1d'|'1w'|'x', tz (sec), buy, sell, R, hold, maxRisk(%), cost(%), mode:'auto'|'all'}
+   Auto rule (backtest): Daily → volume ≥1.5x + (RSI divergence ya gehra sweep ya Bollinger ke bahar wick); Weekly → strong rejection candle. */
+function lswScan(B,o){const n=B.length,out=[];if(n<40)return out;const tz=o.tz==null?19800:o.tz,C=B.map(b=>b.close),V=B.map(b=>+b.volume||0);
+  const A=[];let a=null;for(let i=0;i<n;i++){const b=B[i],tr=i?Math.max(b.high-b.low,Math.abs(b.high-B[i-1].close),Math.abs(b.low-B[i-1].close)):b.high-b.low;a=a==null?tr:(a*13+tr)/14;A.push(a)}
+  const E=[];let e=C[0];for(let i=0;i<n;i++){e=i?C[i]*2/201+e*(1-2/201):C[i];E.push(i<200?null:e)}
+  const RS=new Array(n).fill(50);{let g=0,l=0;for(let i=1;i<n;i++){const ch=C[i]-C[i-1],u=Math.max(ch,0),dn=Math.max(-ch,0);if(i<=14){g+=u/14;l+=dn/14}else{g=(g*13+u)/14;l=(l*13+dn)/14}RS[i]=l===0?100:100-100/(1+g/l)}}
+  const BL=new Array(n).fill(null),BH=new Array(n).fill(null);for(let i=19;i<n;i++){let m=0;for(let j=i-19;j<=i;j++)m+=C[j];m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(C[j]-m)**2;const sd=Math.sqrt(v/20);BL[i]=m-2*sd;BH[i]=m+2*sd}
+  const pk=t=>{if(o.tf==='1w'){const d=new Date((t+tz)*1000);return d.getUTCFullYear()*12+d.getUTCMonth()}return o.tf==='1d'?Math.floor((t+tz+3*86400)/604800):Math.floor((t+tz)/86400)};
+  let act=[],P={k:null,h:-1e18,l:1e18,hi:0,li:0},PP=null,done={},busy=-1;const R=o.R||3;
+  for(let k=25;k<n;k++){const b=B[k],h=b.high,l=b.low,c=b.close,op=b.open,key=pk(b.time);
+    if(P.k!==key){if(P.k!=null)PP={...P};P={k:key,h:-1e18,l:1e18,hi:k,li:k};done={}}
+    const p=k-4;if(p>=3){let isH=true,isL=true;for(let q=p-3;q<=p+3;q++){if(q===p)continue;if(B[q].high>=B[p].high)isH=false;if(B[q].low<=B[p].low)isL=false}if(isH)act.push({d:-1,v:B[p].high,i:p});if(isL)act.push({d:1,v:B[p].low,i:p})}
+    act=act.filter(x=>k-x.i<=60);const cand={1:[],'-1':[]};
+    act.forEach(x=>{if(x.d>0&&l<x.v)cand[1].push(['Swing low',x.v,x.i]);if(x.d<0&&h>x.v)cand[-1].push(['Swing high',x.v,x.i])});act=act.filter(x=>!(x.d>0&&l<x.v||x.d<0&&h>x.v));
+    let mh=-1e18,ml=1e18,mi=0,ni=0;for(let j=k-20;j<k;j++){if(B[j].high>mh){mh=B[j].high;mi=j}if(B[j].low<ml){ml=B[j].low;ni=j}}if(l<ml)cand[1].push(['20 candle low',ml,ni]);if(h>mh)cand[-1].push(['20 candle high',mh,mi]);
+    const pn=o.tf==='1w'?'pichhle mahine':o.tf==='1d'?'pichhle hafte':'kal';if(PP){if(l<PP.l&&!done.l){cand[1].push([pn+' ka low',PP.l,PP.li]);done.l=1}if(h>PP.h&&!done.h){cand[-1].push([pn+' ka high',PP.h,PP.hi]);done.h=1}}
+    if(h>P.h){P.h=h;P.hi=k}if(l<P.l){P.l=l;P.li=k}
+    for(const d of [1,-1]){if(d>0&&!o.buy||d<0&&!o.sell)continue;const cs=cand[d].filter(x=>d>0?c>x[1]:c<x[1]);if(!cs.length)continue;
+      const best=cs.reduce((x,y)=>d>0?(y[1]<x[1]?y:x):(y[1]>x[1]?y:x)),L=best[1],li=best[2],rng=h-l,wick=d>0?Math.min(op,c)-l:h-Math.max(op,c),beyond=d>0?L-l:h-L;
+      let va=0;for(let j=k-20;j<k;j++)va+=V[j];va/=20;
+      const f={vol:V[k]>0&&va>0&&V[k]>=1.5*va,div:li<k&&(d>0?RS[k]>RS[li]+2:RS[k]<RS[li]-2),deep:beyond>=0.3*A[k],bb:BL[k]!=null&&(d>0?l<BL[k]&&c>BL[k]:h>BH[k]&&c<BH[k]),strong:rng>0&&wick/rng>=0.5&&(d>0?c>op:c<op),trend:E[k]!=null&&(d>0?c>E[k]:c<E[k])};
+      const ok=o.mode==='all'?true:o.tf==='1w'?f.strong:f.vol&&(f.div||f.deep||f.bb);
+      const sl=(d>0?l:h)-d*0.1*A[k],risk=Math.abs(c-sl),rp=risk/c*100,z={k,d,L,li,lv:cs.map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i),f,q:Object.values(f).filter(Boolean).length,ok,e:c,sl,tp:c+d*R*risk,st:'sweep'};
+      if(ok&&k>busy&&rp>0.05&&rp<=(o.maxRisk||8)){let j=k+1,ex=null,why=null;for(;j<n&&j<=k+(o.hold||10);j++){const q=B[j];if(d>0?q.low<=z.sl:q.high>=z.sl){ex=z.sl;why='SL';break}if(d>0?q.high>=z.tp:q.low<=z.tp){ex=z.tp;why='Target';break}}
+        if(ex==null){if(j>k+(o.hold||10)){j=k+(o.hold||10);ex=B[j].close;why='Time'}else{j=n-1;ex=B[j].close}}
+        z.j=j;z.why=why;z.st=why?'done':'open';z.r=(d*(ex-c)/c*100-(why?(o.cost||0):0))/rp;busy=why?j:n}
+      out.push(z);break}}
+  return out}
+/* LSW CORE END */
 /* SDZ CORE START */
 function sdzAtr(B,n){const o=new Array(B.length).fill(0);let a=0;for(let i=1;i<B.length;i++){const tr=Math.max(B[i].high-B[i].low,Math.abs(B[i].high-B[i-1].close),Math.abs(B[i].low-B[i-1].close));a=i<=n?(a*(i-1)+tr)/i:(a*(n-1)+tr)/n;o[i]=a}return o}
 function sdzHtf(B,k){const C=[],idx=[],T=new Array(B.length).fill(0);let n=0;for(let i=0;i<B.length;i++){n++;if(n===k){C.push(B[i].close);idx.push(i);n=0}}const E=[];let e=C[0],kk=2/21;for(let q=0;q<C.length;q++){e=q?C[q]*kk+e*(1-kk):C[q];E.push(e)}let p=0;for(let i=0;i<B.length;i++){while(p<idx.length&&idx[p]<i)p++;const q=p-1;if(q>=20)T[i]=C[q]>E[q]?1:-1}return T}
