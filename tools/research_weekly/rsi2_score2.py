@@ -160,8 +160,11 @@ for x in T: byd[x['t']].append(x)
 A1=[min(v,key=lambda x:x['rsi']) for v in byd.values()]; A2=[sorted(v,key=lambda x:(-x['sc'],x['rsi']))[0] for v in byd.values()]
 print('\nROZ 1 TRADE (purana: sabse kam RSI2):',st(A1),'| test',st([x for x in A1 if x['t']>=cut]))
 print('ROZ 1 TRADE (naya: sabse zyada score, phir kam RSI2):',st(A2),'| test',st([x for x in A2 if x['t']>=cut]))
-for x in T: x['s11']=x['sc']+sum(1 for k in NEW if x['F'][k])
+INV={'NEW Market: Nifty aaj hara','NEW Sector: sector aaj hara','NEW VWAP: close din ke VWAP (H+L+C)/3 ke upar'}  # RSI2 (girawat mein kharido) ke liye ulta: laal din / VWAP ke neeche achha
+for x in T: x['s11']=x['sc']+sum(1 for k in NEW if (not x['F'][k] if k in INV else x['F'][k]))
 print()
+for th in range(4,12):
+    a=[x for x in T if x['s11']>=th]; print(f"SCORE11 >= {th} | {st(a):32} | train {st([x for x in a if x['t']<cut]):30} | test {st([x for x in a if x['t']>=cut])}")
 for sc in range(11,-1,-1):
     a=[x for x in T if x['s11']==sc]
     if a: print(f"SCORE11 {sc}/11 | saare {st(a):32} | train {st([x for x in a if x['t']<cut]):30} | test {st([x for x in a if x['t']>=cut])}")
@@ -171,3 +174,7 @@ for k in NEW:
         a=[x for x in T if lo<=x['sc']<=hi]; Y=[x for x in a if x['F'][k]]; N=[x for x in a if not x['F'][k]]
         print(f"WITHIN old {lo}-{hi} | {k:48} | HAAN {st(Y):30} | NAHI {st(N)}")
 json.dump({'pick':pick},open('rsi2_pick.json','w'),ensure_ascii=False)
+
+A3=[sorted(v,key=lambda x:(-x['s11'],x['rsi']))[0] for v in byd.values()]
+print('ROZ1 s7 :',st(A2),'| test',st([x for x in A2 if x['t']>=cut]))
+print('ROZ1 s11:',st(A3),'| test',st([x for x in A3 if x['t']>=cut]))
