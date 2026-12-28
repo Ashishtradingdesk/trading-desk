@@ -61,7 +61,8 @@ wk=time.strftime('%G-W%V',time.gmtime(now+19800))
 H=[h for h in H if h['w']!=wk]+[{'w':wk,'at':now,'s':{f"{o['app']}|{o['k']}":(o['d90'] or o['all'])['avg'] for o in OUT}}]
 H=H[-104:]; json.dump(H,open(os.path.join(D,'history.json'),'w'),separators=(',',':'),ensure_ascii=False)
 R2=json.load(open(os.path.join(D,'rsi2.json'))) if os.path.exists(os.path.join(D,'rsi2.json')) else None
-SC={'at':now,'since':first,'n_signals':len(ALL),'rules':'✅ avg > +0.1R (90 din, kam se kam 15 trade) · ❌ avg < −0.1R · ⚠ beech mein · ⏳ 15 se kam trade','list':OUT,'rsi2':R2}
+CARD=json.load(open(os.path.join(D,'card.json'))) if os.path.exists(os.path.join(D,'card.json')) else None
+SC={'at':now,'since':first,'n_signals':len(ALL),'rules':'✅ avg > +0.1R (90 din, kam se kam 15 trade) · ❌ avg < −0.1R · ⚠ beech mein · ⏳ 15 se kam trade','list':OUT,'rsi2':R2,'card':CARD}
 json.dump(SC,open(os.path.join(D,'scorecard.json'),'w'),separators=(',',':'),ensure_ascii=False)
 print('strategies',len(OUT),collections.Counter(o['badge'] for o in OUT))
 # Sunday phone report (IST Sunday, ek baar)
@@ -77,6 +78,9 @@ if TOPIC and (ist.tm_wday==6 or os.environ.get('FORCE_PUSH')):
             a,b=prev[key],f(o)['avg']
             if (a>0)!=(b>0) and f(o)['n']>=10: ch.append(f"{'📈' if b>a else '📉'} {o['k']}: {a:+.2f} → {b:+.2f}")
     body='🏆 Sabse achhe (90 din):\n'+'\n'.join(line(o) for o in rows[:5])+'\n\n⚠ Sabse kamzor:\n'+'\n'.join(line(o) for o in rows[-4:][::-1])+(('\n\n🔄 Badlav:\n'+'\n'.join(ch[:6])) if ch else '')
+    if CARD and CARD.get('list'):
+        cl=[c for c in CARD['list'] if c['sab'] and c['sab']['n']>=20]
+        if cl: body+='\n\n🧪 NSE intraday report card ('+str(CARD.get('days5m'))+' din): best '+', '.join(f"{c['k']} {c['sab']['avgR']:+.2f}R" for c in cl[:3])+' · worst '+', '.join(f"{c['k']} {c['sab']['avgR']:+.2f}R" for c in cl[-2:])
     if R2: body+=f"\n\n🎯 RSI2 swing (12 mahine backtest): {R2.get('n')} trade, {R2.get('win')}% jeet, {R2.get('avg'):+.2f}%/trade"
     body+='\n— Ashish Trading Desk (Backtest Scorecard)'
     req=urllib.request.Request('https://ntfy.sh/',data=json.dumps({'topic':TOPIC,'title':'🧪 Hafte ka Backtest Scorecard','message':body,'priority':3,'tags':['test_tube'],'click':'https://ashishtradingdesk.github.io/trading-desk/'}).encode(),headers={'Content-Type':'application/json'})

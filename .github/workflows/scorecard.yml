@@ -27,12 +27,23 @@ jobs:
       - name: score branch
         run: |
           git fetch -q origin score:score 2>/dev/null && git worktree add -q score_wt score || { git worktree add -q --detach score_wt && cd score_wt && git checkout -q --orphan score && git rm -rqf . 2>/dev/null; true; }
+      - name: intra branch (5-min data)
+        run: git fetch -q origin intra:intra && git worktree add -q intra_wt intra || true
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: NSE intraday report card (app ke setup ka code, 5-min data par)
+        continue-on-error: true
+        run: |
+          pip install -q yfinance numpy
+          python3 tools/score/daily_dl.py /tmp/daily.json
+          mkdir -p /tmp/acorn && (cd /tmp/acorn && npm init -y >/dev/null && npm i -q acorn@8 >/dev/null)
+          ACORN_DIR=/tmp/acorn node tools/score/intra_card.js intra_wt/5m /tmp/daily.json score_wt/card.json
       - name: RSI2 weekly backtest (Sunday)
         if: github.event.schedule == '23 8 * * 0' || inputs.rsi2
         continue-on-error: true
-        run: pip install -q yfinance numpy && python3 tools/score/rsi2_weekly.py score_wt
+        run: python3 tools/score/rsi2_weekly.py score_wt
       - run: python3 tools/score/score.py score_wt
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
