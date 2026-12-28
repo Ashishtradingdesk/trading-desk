@@ -75,5 +75,5 @@ function agg(a){if(!a.length)return null;const s=a.reduce((x,y)=>x+y,0);return{n
   console.log('==== FILTER x DS (best R, n>=20) ====');const bestBy={};for(const o of OUT){if(o.all.n<20)continue;const k=o.ds+'|'+o.lv+'|'+o.fk+'|'+o.side;if(!bestBy[k]||o.all.avgR>bestBy[k].all.avgR)bestBy[k]=o}
   Object.values(bestBy).filter(o=>/sdz|rsi|bb/.test(o.fk)&&o.side!=='both'||o.fk==='sab'&&o.side==='both').forEach(o=>console.log('F',pr(o)));
   console.log('==== TOP (n>=40, train>0, test>0) ====');OUT.filter(o=>o.all.n>=40&&o.train&&o.test&&o.train.avgR>0&&o.test.avgR>0&&o.test.n>=15).sort((a,b)=>b.all.avgR-a.all.avgR).slice(0,60).forEach(o=>console.log('T',pr(o)));
-  console.log('RESB64 '+zlib.gzipSync(JSON.stringify(OUT)).toString('base64'));
+  {const b=zlib.gzipSync(JSON.stringify(OUT.filter(o=>o.all.n>=8))).toString('base64');for(let i=0;i<b.length;i+=8000)console.log('RES'+String(i/8000).padStart(4,'0')+' '+b.slice(i,i+8000))}
 })();
