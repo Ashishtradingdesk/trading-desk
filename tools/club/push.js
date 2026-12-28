@@ -1,10 +1,10 @@
 // 🔔 Phone push (ntfy) — server par, app khula ho ya band, 24x7.
 // Har 15 min: Complete Summary (crypto.json + NSE _club.json) mein jo bhi NAYA trade bana, uska push.
-// Saari strategy: Chart Patterns, Imbalance (FVG / VI / Delta), Engulf, 🧩 Leg In-UOC-Leg Out, OI / PCR, Liquidation Bounce.
+// Saari strategy: Chart Patterns, Imbalance (FVG / VI / Delta), Engulf, 🧩 Leg In-UOC-Leg Out, 💧 Liquidity Sweep, OI / PCR, Liquidation Bounce.
 // (📈 Swing / BB Pullback / Supertrend 4H ka push "Swing Alert" workflow pehle se bhejta hai, isliye yahan dobara nahi.)
 // 1-4 naye signal → har ek ka alag push. Zyada → ek hi push mein list (kuch chhootta nahi).
 // Roz subah ~9 baje "✅ system chalu hai" wala push — ye na aaye to samjho kuch gadbad hai.
-const fs=require('fs');const TOPIC=process.env.NTFY_TOPIC,SF='club_push_state.json',now=Math.floor(Date.now()/1000),TFS={'15m':900,'1H':3600,'2H':7200,'4H':14400,'1D':86400};
+const fs=require('fs');const TOPIC=process.env.NTFY_TOPIC,SF='club_push_state.json',now=Math.floor(Date.now()/1000),TFS={'15m':900,'1H':3600,'2H':7200,'4H':14400,'1D':86400,'1W':604800};
 const SKIP=k=>/^📈 Swing/.test(k);   // swing-alert.yml bhejta hai
 const pf=v=>(+v).toLocaleString('en-IN',{maximumFractionDigits:Math.abs(v)<10?4:2}),tm=t=>new Date(t*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const G={idx:'📊 Index',gain:'🚀 Top Gainer',lose:'🔻 Top Loser',n50:'🏦 Nifty 50'};
@@ -12,7 +12,8 @@ const APPURL=a=>`https://ashishtradingdesk.github.io/trading-desk/${a==='nse'?'?
 // ntfy JSON publish (emoji / Hindi title bhi theek jata hai)
 async function push(title,body,click,pri,tags){if(!TOPIC){console.log('[no topic]',title);return true}
   for(let a=0;a<3;a++){try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message:body,priority:pri||4,tags:[tags||'bar_chart'],click})});console.log('push',r.status,title);if(r.ok)return true}catch(e){console.log('push err',e.message)}await new Promise(r=>setTimeout(r,2000))}return false}
-const note=x=>/^📊/.test(x.k)?'\n💬 '+(/Liquidation/.test(x.k)?'Crypto mein 1–3 din tak bounce back accha milta hai':/PCR/.test(x.k)?'PCR bahut upar → BankNifty mein agle 3 din tezi ka mauka':'Short covering → Nifty mein agle 3 din tezi aage chalti hai'):/^🧩/.test(x.k)?'\n💬 '+(x.d>0?'Demand':'Supply')+' zone ka retest'+(x.q?' · ⭐ backtest mein achha (is market/TF par)':' · ⚠ is market/TF par backtest kamzor'):'';
+const note0=x=>/^📊/.test(x.k)?'\n💬 '+(/Liquidation/.test(x.k)?'Crypto mein 1–3 din tak bounce back accha milta hai':/PCR/.test(x.k)?'PCR bahut upar → BankNifty mein agle 3 din tezi ka mauka':'Short covering → Nifty mein agle 3 din tezi aage chalti hai'):/^🧩/.test(x.k)?'\n💬 '+(x.d>0?'Demand':'Supply')+' zone ka retest'+(x.q?' · ⭐ backtest mein achha (is market/TF par)':' · ⚠ is market/TF par backtest kamzor'):'';
+const note=x=>/^💧/.test(x.k)?`\n💬 ${x.why?x.why+' sweep (wick neeche, close wapas upar)':'Liquidity sweep'} · target 1:3, ${x.tf==='1W'?'max 8 hafte':'max 10 din'}`:note0(x);
 const line=x=>{const side=x.d>0?'BUY':'SELL',nm=String(x.s).replace(/^[A-Z]+:/,'');return`${x.d>0?'🟢':'🔴'} ${side} ${nm} · ${x.k.replace(/^\S+ /,'')} · ${pf(x.e)}${x.sl!=null?' SL '+pf(x.sl):''}${x.tp?' 🎯 '+pf(x.tp):''} · ${tm(x.t)}`};
 (async()=>{let S={sent:{},init:0,hb:'',log:[]};try{S={...S,...JSON.parse(fs.readFileSync(SF,'utf8'))}}catch(e){}const first=!S.init;const L=[];let okC=0,okN=0;
   try{const J=JSON.parse(fs.readFileSync('club_out/crypto.json','utf8'));J.list.forEach(x=>L.push({...x,app:'cx'}));okC=J.list.length}catch(e){console.log('crypto file err',e.message)}
@@ -23,7 +24,7 @@ const line=x=>{const side=x.d>0?'BUY':'SELL',nm=String(x.s).replace(/^[A-Z]+:/,'
   for(const app of ['cx','nse']){const A=NEW[app];if(!A.length)continue;const AP=app==='nse'?'🇮🇳 NSE':'₿ Crypto/Gold';
     if(A.length<=4){for(const x of A){const side=x.d>0?'BUY':'SELL',nm=String(x.s).replace(/^[A-Z]+:/,''),st=x.k.replace(/^\S+ /,'');
         const ok=await push(`${side} · ${st} — ${nm}`,`${x.k.split(' ')[0]} ${nm} ${side}${x.g?' · '+(G[x.g]||''):''}\nEntry ~${pf(x.e)}${x.sl!=null?' · SL '+pf(x.sl):''}${x.tp?' · 🎯 '+pf(x.tp):''}${note(x)}\nSignal: ${tm(x.t)} (${x.tf} candle)${x.res&&x.res!=='chalu'?'\nAbhi tak: '+(x.res==='SL'?'❌ SL':x.res==='Time'?'⏱ Time':'✅ '+x.res):''}\n— Ashish Trading Desk`,APPURL(app),x.tf==='1D'||x.tf==='4H'||x.q?5:4,x.d>0?'green_circle':'red_circle');if(ok)n++}}
-    else{const top=A.slice().sort((a,b)=>(b.q||0)-(a.q||0)||({'1D':4,'4H':3,'2H':2,'1H':1}[b.tf]||0)-({'1D':4,'4H':3,'2H':2,'1H':1}[a.tf]||0)||b.t-a.t);
+    else{const top=A.slice().sort((a,b)=>(b.q||0)-(a.q||0)||({'1W':5,'1W':5,'1D':4,'4H':3,'2H':2,'1H':1}[b.tf]||0)-({'1W':5,'1W':5,'1D':4,'4H':3,'2H':2,'1H':1}[a.tf]||0)||b.t-a.t);
       const body=top.slice(0,18).map(line).join('\n')+(A.length>18?`\n…aur ${A.length-18} signal — app ke 📚 Complete Summary mein`:'')+'\n— Ashish Trading Desk';
       const ok=await push(`${AP}: ${A.length} naye trade signal`,body,APPURL(app),5,'bell');if(ok)n+=A.length}}
   // roz subah ~9 baje IST: system chalu hai
