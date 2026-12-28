@@ -1,0 +1,24 @@
+# Best strategy list (har hafte update) — 28-12-2026
+
+Pichhla nateeja aage ki guarantee nahi.
+
+## Abhi ki best SWING
+| # | Strategy | Data / period | Trade | Jeet % | Avg | Test |
+|---|---|---|---|---|---|---|
+| 1 | RSI2 swing ⭐ score (Nifty 100, Nifty > 200 EMA) | 10 saal daily; 12 mahine forward | 65 (12m) | 70.8 | +0.7%/trade | 10 saal +0.33%/trade |
+| 2 | NSE stocks Daily Demand zone + trend (Leg-In/UOC/Leg-Out) | 3+ saal daily | — | — | +0.16 se +0.29R | positive |
+| 3 | BTC/Gold 4H Supertrend(14,4)+EMA200 long | 3+ saal | — | — | +0.33R / +0.75R | test positive |
+| 4 | BankNifty PCR top 10% | NSE F&O | — | — | +0.45% | — |
+| 5 | Long Liquidation Bounce (crypto) | — | — | — | +1.1% | — |
+
+## Abhi ki best INTRADAY
+| # | Setup | Data / period | Trade | Jeet % | Avg | Test (baad ke 40% din) |
+|---|---|---|---|---|---|---|
+| 1 | S9 Setup, 3:15 exit | Nifty 100 5m, 58 din | 71 | 39 | +0.88R | +0.96R |
+| 2 | Gap&Go BUY, 3:15 exit | 58 din | 138 | 43 | +0.24R | +0.32R |
+| 3 | Gap fill (pehle 3) | 58 din paper | 88 | 49 | +0.205R | — |
+| 4 | NH/NL, 3:15 exit | 58 din | 306 | 31 | +0.15R | +0.16R |
+| ? | Vande Bharat — sirf roz pehla 1, 3:15 exit | 58 din | 57 | 37 | +0.84R | pakka karna hai |
+
+## Bekaar (as-it-is dobara mat test karo)
+intraday 1m–1H crypto · 15m EMA200 cross · 1m RSI35 put · 5m 2-VWAP+engulf · high-volume candle SELL (5m/1H/4H) · VWAP pullback · RSI2 mein tight SL · S7 Retest · Narrow Range · TGL-LVB · Gap&Go SELL · PDL 3x vol SELL · C to C Agni 20% target (3 saal 8% jeet) · Positive/Negative N (3 saal net ghata)
