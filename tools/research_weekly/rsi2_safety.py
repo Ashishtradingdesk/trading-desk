@@ -136,7 +136,14 @@ for s,(d,o,h,l,c,v) in DATA.items():
                     if c[jj]>m5[jj] or jj-i>=hold: return c[jj]/e*100-100-0.25
                     jj+=1
                 return None
-            V={'sl2':ex(2,10),'sl25':ex(2.5,10),'h5':ex(3,5),'h3':ex(3,3),'sl2h5':ex(2,5)}
+            def exc(cap,hold=10):
+                slv=max(e-3*A[i],e*(1-cap));jj=i+1
+                while jj<len(c):
+                    if l[jj]<=slv: return (slv if o[jj]>slv else o[jj])/e*100-100-0.25
+                    if c[jj]>m5[jj] or jj-i>=hold: return c[jj]/e*100-100-0.25
+                    jj+=1
+                return None
+            V={'sl2':ex(2,10),'sl25':ex(2.5,10),'h5':ex(3,5),'h3':ex(3,3),'sl2h5':ex(2,5),'cap8':exc(0.08),'cap10':exc(0.10),'cap6':exc(0.06),'cap8h5':exc(0.08,5)}
             g250=[o[q]/c[q-1]-1 for q in range(max(1,i-250),i+1)]
             ingap=min([o[q]/c[q-1]-1 for q in range(i+1,j+1)] or [0])
             T.append({'t':int(d[i].astype('datetime64[s]').astype(int)),'s':s,'p':p,'rsi':R[i],'why':why,'F':{k:bool(v) for k,v in F.items()},'V':V,'atrp':A[i]/c[i]*100,'g5':sum(1 for q in g250 if q<-0.05),'g3':sum(1 for q in g250 if q<-0.03),'ingap':ingap*100,'dd1':min(g250)*100})
@@ -159,15 +166,10 @@ def both(nm,TT,key=None):
     A=top1(TT); y1=max(x['t'] for x in A)-365*86400
     print(f"SAFE | {nm:52} | ROZ1 10Y {st(A,key)} | TEST {st([x for x in A if x['t']>=cut],key)} | 12M {st([x for x in A if x['t']>=y1],key)}")
 both('Base (abhi jaisa: SL 3 ATR, max 10 din)',T)
-both('SL 2.5 ATR',T,'sl25'); both('SL 2 ATR',T,'sl2'); both('Max 5 din hold',T,'h5'); both('Max 3 din hold',T,'h3'); both('SL 2 ATR + max 5 din',T,'sl2h5')
-both('Zyada hilne wale chhodo (ATR% > 4)',[x for x in T if x['atrp']<=4])
-both('Zyada hilne wale chhodo (ATR% > 3.5)',[x for x in T if x['atrp']<=3.5])
-both('Gap wale chhodo (saal mein -5% gap 1+ baar)',[x for x in T if x['g5']==0])
-both('Gap wale chhodo (saal mein -3% gap 3+ baar)',[x for x in T if x['g3']<3])
-both('Saal mein ek din -10% se zyada gira ho to chhodo',[x for x in T if x['dd1']>-10])
-both('ATR%<=4 + -5% gap history nahi',[x for x in T if x['atrp']<=4 and x['g5']==0])
-both('Sirf core score >= 3',[x for x in T if x['core']>=3])
-both('core>=3 + ATR%<=4 + gap nahi',[x for x in T if x['core']>=3 and x['atrp']<=4 and x['g5']==0])
+both('SL max 10% (3 ATR ya 10%, jo paas ho)',T,'cap10')
+both('SL max 8%',T,'cap8'); both('SL max 6%',T,'cap6'); both('SL max 8% + max 5 din',T,'cap8h5')
+both('Sirf bahut hilne wale chhodo (ATR% > 6)',[x for x in T if x['atrp']<=6])
+both('ATR% > 6 chhodo + SL max 10%',[x for x in T if x['atrp']<=6],'cap10')
 # risk sizing on base top1: rupee sim, capital 1L, max 5, size = min(20k, risk/(3*atrp%))
 def rsim(A,risk=None,per=20000,mx=5,cap=100000):
     ev=[];opn=[]
@@ -180,7 +182,7 @@ def rsim(A,risk=None,per=20000,mx=5,cap=100000):
     for v in ev: e+=v;pk=max(pk,e);dd=min(dd,e-pk)
     return f"kamai ₹{e-cap:,.0f} · max gira ₹{dd:,.0f} · sabse bada ek trade ka nuksaan ₹{w:,.0f}"
 A=top1(T)
-for nm,r in [('Fixed ₹20k har trade',None),('Risk ₹1,000 per trade (SL tak)',1000),('Risk ₹600 per trade',600)]:
+for nm,r in [('Fixed ₹20k har trade',None),('Risk ₹2,000 per trade, max ₹20k',2000),('Risk ₹1,500 per trade, max ₹20k',1500),('Risk ₹1,000 per trade, max ₹20k',1000)]:
     print(f"SIZE | {nm:40} | 10Y {rsim(A,r)} | TEST {rsim([x for x in A if x['t']>=cut],r)}")
-W=sorted(A,key=lambda x:x['p'])[:8]
+W=[]
 for x in W: print('WORST',time.strftime('%Y-%m-%d',time.gmtime(x['t'])),x['s'],f"{x['p']:+.1f}%",'ingap',round(x['ingap'],1),'atr%',round(x['atrp'],1),'g5',x['g5'],x['why'])
