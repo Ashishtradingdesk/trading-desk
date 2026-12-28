@@ -1,0 +1,35 @@
+name: Intraday ORB 15 + Gap fill (5-min data save + paper hisaab)
+on:
+  schedule:
+    - cron: '48 10 * * 1-5'   # 16:18 IST, market band hone ke baad
+  workflow_dispatch:
+    inputs:
+      period:
+        description: 'yfinance period (pehli baar 59d)'
+        default: '5d'
+permissions:
+  contents: write
+concurrency:
+  group: intraday-paper
+  cancel-in-progress: false
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: intra branch (5-min data jama hota rehta hai)
+        run: |
+          git fetch -q origin intra:intra 2>/dev/null && git worktree add -q intra_wt intra || { git worktree add -q --detach intra_wt && cd intra_wt && git checkout -q --orphan intra && git rm -rqf . 2>/dev/null; true; }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q yfinance
+      - run: python3 tools/intraday/paper.py intra_wt "${{ inputs.period || '5d' }}"
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: save
+        run: |
+          cd intra_wt
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && (git commit -qm "intraday 5m + paper $(date -u +%F)" || true)
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" intra
