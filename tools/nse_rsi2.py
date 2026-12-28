@@ -12,7 +12,7 @@ def raw(name):
         return None
 ist = time.gmtime(time.time() + 19800); today = time.strftime('%Y%m%d', ist); after = ist.tm_hour * 60 + ist.tm_min >= 15 * 60 + 50
 old = raw('_rsi2.json')
-fresh = old and old.get('d') and (old['d'] == today or (not after and time.time() - old.get('at', 0) < 20 * 3600) or (ist.tm_wday >= 5 and time.time() - old.get('at', 0) < 72 * 3600))
+fresh = old and old.get('v') == 2 and old.get('d') and (old['d'] == today or (not after and time.time() - old.get('at', 0) < 20 * 3600) or (ist.tm_wday >= 5 and time.time() - old.get('at', 0) < 72 * 3600))
 if fresh:
     json.dump(old, open(os.path.join(OUT, '_rsi2.json'), 'w'), separators=(',', ':')); print('rsi2 purana', old['d']); sys.exit(0)
 import yfinance as yf
@@ -40,7 +40,21 @@ def calc(R):
     if len(c) < 210: return None
     au, ad = wil(c)
     tr = [max(R[i][1] - R[i][2], abs(R[i][1] - c[i - 1]), abs(R[i][2] - c[i - 1])) for i in range(len(R) - 14, len(R))]
-    return [round(c[-1], 2), round(au, 4), round(ad, 4), round(sum(c[-199:]), 2), round(sum(c[-4:]), 2), round(sum(c[-200:]) / 200, 2), round(sum(c[-5:]) / 5, 2), round(sum(tr) / 14, 2)]
+    h = [x[1] for x in R]; l = [x[2] for x in R]
+    # ⭐ Score 7 ke liye (backtest: tools/research_weekly/rsi2_score.py): 50DMA, Bollinger(20,2), 3 mahine ka mukabla, Bullish FVG zone
+    fvT, fvTop, fvBot = 0, None, None
+    n = len(c)
+    for i in range(max(2, n - 140), n):
+        if l[i] > h[i - 2]:
+            top, bot, hit = l[i], h[i - 2], None
+            for j in range(i + 1, min(n, i + 120)):
+                if c[j] < bot: hit = -1; break
+                if l[j] <= top: hit = j; break
+            if hit is not None and hit >= n - 2: fvT = 1
+            if hit is None and n - i < 120 and top <= c[-1] and (fvTop is None or top > fvTop): fvTop, fvBot = top, bot
+    q19 = sum(x * x for x in c[-19:])
+    return [round(c[-1], 2), round(au, 4), round(ad, 4), round(sum(c[-199:]), 2), round(sum(c[-4:]), 2), round(sum(c[-200:]) / 200, 2), round(sum(c[-5:]) / 5, 2), round(sum(tr) / 14, 2),
+            round(sum(c[-49:]), 2), round(sum(c[-19:]), 2), round(q19, 2), round(c[-63], 2), fvT, round(fvTop, 2) if fvTop else None, round(fvBot, 2) if fvBot else None]
 for i in range(0, len(syms), 80):
     ch = syms[i:i + 80]; tk = [s + '.NS' for s in ch]
     try:
@@ -62,7 +76,7 @@ try:
 except Exception as e:
     print('nifty err', e)
 if len(M) > 100:
-    json.dump({'at': int(time.time()), 'd': last, 'nifty': NF, 'm': M}, open(os.path.join(OUT, '_rsi2.json'), 'w'), separators=(',', ':'))
+    json.dump({'v': 2, 'at': int(time.time()), 'd': last, 'nifty': NF, 'm': M}, open(os.path.join(OUT, '_rsi2.json'), 'w'), separators=(',', ':'))
     print('rsi2', last, len(M), 'stocks')
 elif old:
     json.dump(old, open(os.path.join(OUT, '_rsi2.json'), 'w'), separators=(',', ':')); print('rsi2 fail, purana rakha')
