@@ -1,0 +1,15 @@
+name: Research RSI2 report data (last 1 year)
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q yfinance numpy
+      - run: cd tools/research_weekly && python3 rsi2_report.py
+      - uses: actions/upload-artifact@v4
+        with: { name: rsi2-report, path: tools/research_weekly/rsi2_report.json }
