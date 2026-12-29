@@ -28,9 +28,13 @@ jobs:
           [ -z "$NTFY_TOPIC" ] && exit 0
           python3 - <<'PY'
           import json,os,urllib.request
-          j=json.load(open('out/btc_bear.json'));n=j['now']
-          if n.get('lowdays')==0 and n.get('lowdd',0)<=-30:
-              msg=f"BTC ne naya low banaya: ${n['lowp']:,.0f} ({n['lowdd']}% ATH ${n['athp']:,.0f} se, {n['days']} din)\nPichhle bade bear: girawat {j['stat']['big_fall']}%\n— Ashish Trading Desk"
-              b=json.dumps({'topic':os.environ['NTFY_TOPIC'],'title':'₿ BTC bear market: naya low','message':msg,'priority':4,'tags':['chart_with_downwards_trend'],'click':'https://ashishtradingdesk.github.io/trading-desk/'}).encode()
-              urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/',data=b,headers={'Content-Type':'application/json'}));print('pushed')
+          NM={'btc':('₿ BTC',-30),'gold':('🥇 Gold',-20),'nifty':('🇮🇳 Nifty 50',-15),'sensex':('🇮🇳 Sensex',-15)}
+          for a,(nm,th) in NM.items():
+              try:j=json.load(open(f'out/{a}_bear.json'))
+              except Exception:continue
+              n=j['now'];usd=a in('btc','gold');f=lambda v:('$' if usd else '')+f"{v:,.0f}"
+              if n.get('lowdays')==0 and n.get('lowdd',0)<=th:
+                  st=j['stat'];msg=f"{nm} ne naya low banaya: {f(n['lowp'])} ({n['lowdd']}% ATH {f(n['athp'])} se, {n['days']} din)\nPichhli girawat: {st.get('fall')}%\n— Ashish Trading Desk"
+                  b=json.dumps({'topic':os.environ['NTFY_TOPIC'],'title':f'🐻 {nm}: bear market mein naya low','message':msg,'priority':4,'tags':['chart_with_downwards_trend'],'click':'https://ashishtradingdesk.github.io/trading-desk/'+('?app=nse' if a in('nifty','sensex') else '')}).encode()
+                  urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/',data=b,headers={'Content-Type':'application/json'}));print('pushed',a)
           PY
