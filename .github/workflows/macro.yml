@@ -1,0 +1,22 @@
+name: Dollar-Oil Meter (har 15 min)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,19,34,49 * * * 0-5'   # Sun shaam se Fri tak (Gold/Oil/Dollar market)
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q yfinance pandas numpy
+      - run: mkdir -p out && python3 tools/macro/meter.py out/macro.json
+      - name: macro branch par daalo
+        run: |
+          cd out && git init -q && git checkout -q -b macro
+          git config user.name "macro-bot" && git config user.email "macro-bot@users.noreply.github.com"
+          git add -A && git commit -qm "macro $(date -u +%FT%H%M)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" macro
