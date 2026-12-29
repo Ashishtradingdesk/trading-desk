@@ -37,4 +37,19 @@ jobs:
                   st=j['stat'];msg=f"{nm} ne naya low banaya: {f(n['lowp'])} ({n['lowdd']}% ATH {f(n['athp'])} se, {n['days']} din)\nPichhli girawat: {st.get('fall')}%\n— Ashish Trading Desk"
                   b=json.dumps({'topic':os.environ['NTFY_TOPIC'],'title':f'🐻 {nm}: bear market mein naya low','message':msg,'priority':4,'tags':['chart_with_downwards_trend'],'click':'https://ashishtradingdesk.github.io/trading-desk/'+('?app=nse' if a in('nifty','sensex') else '')}).encode()
                   urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/',data=b,headers={'Content-Type':'application/json'}));print('pushed',a)
+          # 📅 Nifty / Sensex Daily: lagataar 7+ din ek hi rang — sirf market band hone ke baad wale run mein, aaj ki candle par
+          import datetime as dt
+          ist=dt.datetime.utcnow()+dt.timedelta(hours=5,minutes=30);today=ist.strftime('%Y-%m-%d')
+          for a,nm in [('nifty','Nifty 50'),('sensex','Sensex')]:
+              try:st=json.load(open(f'out/{a}_bear.json'))['now'].get('streak') or {}
+              except Exception:continue
+              print('streak',a,st)
+              if st.get('n',0)>=7 and st.get('date')==today and ist.hour*60+ist.minute>=15*60+35:
+                  d=st['dir'];side='SELL' if d>0 else 'BUY';col='🟢 hari' if d>0 else '🔴 laal'
+                  msg=(f"{nm} lagataar {st['n']} din {col} candle ({st['start']} se)\n"
+                       f"Backtest (Daily): iske baad ulti chaal ka mauka — Nifty 41 baar avg +0.78R, Sensex 61 baar +1.18R (jeet sirf ~25–28%, par SL paas, target door)\n"
+                       f"Agle din {side} soch sakte ho · Close {st['close']:,.2f} · SL {st['sl']:,.2f} (streak ka {'high' if d>0 else 'low'}) · 🎯 {st['tgt']:,.2f} (38.2% wapas) · max 10 din\n"
+                       f"Saal mein ~2 baar hota hai, sample chhota — pichhla nateeja guarantee nahi.\n— Ashish Trading Desk")
+                  b=json.dumps({'topic':os.environ['NTFY_TOPIC'],'title':f"📅 {nm}: {st['n']} din lagataar {'hari' if d>0 else 'laal'} → {side} ka mauka",'message':msg,'priority':4,'tags':['calendar'],'click':'https://ashishtradingdesk.github.io/trading-desk/?app=nse'}).encode()
+                  urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/',data=b,headers={'Content-Type':'application/json'}));print('pushed streak',a)
           PY

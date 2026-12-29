@@ -46,5 +46,19 @@ if gd:
     first=min(gd);g={k:v for k,v in gm.items() if k<first};g.update(gd)
 else:g=gm
 build('gold',g,0.20,'Gold: 2000 se pehle mahine ka bhav (datasets/gold-prices), 2000 se COMEX GC=F daily close (USD/oz)','2000 se pehle ka data mahine ka hai, isliye din ki ginti andaza hai')
-build('nifty',yfd('^NSEI'),0.15,'Nifty 50 (^NSEI) daily close, Yahoo Finance — 2007 se')
-build('sensex',yfd('^BSESN'),0.15,'Sensex (^BSESN) daily close, Yahoo Finance — 1997 se')
+def streak(t):
+    # aakhri candle tak lagataar ek hi rang ke kitne din (Daily) + fade trade ke level (backtest: 7+ din ke baad ulta, SL = streak ka high/low, target 38.2% wapas)
+    h=yf.Ticker(t).history(period='6mo',interval='1d',auto_adjust=False)[['Open','High','Low','Close']].dropna();h=h[h['Close']>0]
+    col=[1 if c>o else -1 if c<o else 0 for o,c in zip(h['Open'],h['Close'])];n=len(col);k=0
+    if n and col[-1]!=0:
+        k=1
+        while k<n and col[-1-k]==col[-1]:k+=1
+    o={'n':k,'dir':col[-1] if n else 0,'date':h.index[-1].strftime('%Y-%m-%d') if n else None}
+    if k>=2:
+        seg=h.iloc[-k:];c=float(seg['Close'].iloc[-1]);o1=float(seg['Open'].iloc[0]);d=o['dir']
+        o.update({'close':round(c,2),'sl':round(float(seg['High'].max() if d>0 else seg['Low'].min()),2),'tgt':round(c-d*0.382*abs(c-o1),2),'start':seg.index[0].strftime('%Y-%m-%d')})
+    return o
+for nm,t,src in [('nifty','^NSEI','Nifty 50 (^NSEI) daily close, Yahoo Finance — 2007 se'),('sensex','^BSESN','Sensex (^BSESN) daily close, Yahoo Finance — 1997 se')]:
+    o=build(nm,yfd(t),0.15,src)
+    try:o['now']['streak']=streak(t);json.dump(o,open(f'{OUT}/{nm}_bear.json','w'));print('STREAK',nm,o['now']['streak'])
+    except Exception as e:print('streak err',nm,e)
