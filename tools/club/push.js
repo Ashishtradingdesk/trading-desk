@@ -2,6 +2,7 @@
 // Har 15 min: Complete Summary (crypto.json + NSE _club.json) mein jo bhi NAYA trade bana, uska push.
 // Saari strategy: Chart Patterns, Imbalance (FVG / VI / Delta), Engulf, 🧩 Leg In-UOC-Leg Out, 💧 Liquidity Sweep, OI / PCR, Liquidation Bounce.
 // (📈 Swing / BB Pullback / Supertrend 4H ka push "Swing Alert" workflow pehle se bhejta hai, isliye yahan dobara nahi.)
+// Sirf CHALU trade ka push (jo pehle hi Target/SL par khatam ho gaye, unka nahi). NSE 15m/1H/2H/4H ka push sirf market time (09:15–15:30) mein.
 // 1-4 naye signal → har ek ka alag push. Zyada → ek hi push mein list (kuch chhootta nahi).
 // Roz subah ~9 baje "✅ system chalu hai" wala push — ye na aaye to samjho kuch gadbad hai.
 const fs=require('fs');const TOPIC=process.env.NTFY_TOPIC,SF='club_push_state.json',now=Math.floor(Date.now()/1000),TFS={'15m':900,'1H':3600,'2H':7200,'4H':14400,'1D':86400,'1W':604800};
@@ -19,11 +20,19 @@ const line=x=>{const side=x.d>0?'BUY':'SELL',nm=String(x.s).replace(/^[A-Z]+:/,'
   try{const J=JSON.parse(fs.readFileSync('club_out/crypto.json','utf8'));J.list.forEach(x=>L.push({...x,app:'cx'}));okC=J.list.length}catch(e){console.log('crypto file err',e.message)}
   try{const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/contents/yf/_club.json?ref=data`,{headers:{Accept:'application/vnd.github.raw',Authorization:'Bearer '+process.env.GH_TOKEN}});if(r.ok){const J=await r.json();J.list.forEach(x=>L.push({...x,app:'nse'}));okN=J.list.length;S.nseAt=J.at;console.log('nse',J.list.length)}else console.log('nse fetch',r.status)}catch(e){console.log('nse err',e.message)}
   const NEW={cx:[],nse:[]};
-  for(const x of L.filter(x=>!SKIP(x.k)).sort((a,b)=>a.t-b.t)){const id=[x.app,x.k,x.s,x.t,x.d].join('|');if(S.sent[id])continue;S.sent[id]=now;const age=now-(x.t+(TFS[x.tf]||3600));if(first||age>8*3600)continue;NEW[x.app].push(x)}
+  // NSE market khula hai? (Mon–Fri 09:15–15:30 IST)
+  const istD=new Date((now+19800)*1000),istM=istD.getUTCHours()*60+istD.getUTCMinutes(),nseOpen=istD.getUTCDay()>=1&&istD.getUTCDay()<=5&&istM>=9*60+15&&istM<15*60+30;let skipped=0;
+  for(const x of L.filter(x=>!SKIP(x.k)).sort((a,b)=>a.t-b.t)){const id=[x.app,x.k,x.s,x.t,x.d].join('|');if(S.sent[id])continue;S.sent[id]=now;const age=now-(x.t+(TFS[x.tf]||3600));if(first||age>8*3600)continue;
+    // jo trade pehle hi Target / SL / Time par khatam ho chuka — uska push bekaar (purani khabar)
+    if(x.res&&x.res!=='chalu'){skipped++;continue}
+    // NSE intraday TF (15m/1H/2H/4H): sirf market khula ho tab, aur signal 2 ghante se purana na ho. 1D/1W (agle din ke liye) shaam ko bhi aa sakta hai.
+    if(x.app==='nse'&&!['1D','1W'].includes(x.tf)&&(!nseOpen||age>2*3600)){skipped++;continue}
+    x._late=age>30*60?Math.round(age/60):0;NEW[x.app].push(x)}
+  console.log('skip (purana / market band / khatam)',skipped);
   let n=0;
   for(const app of ['cx','nse']){const A=NEW[app];if(!A.length)continue;const AP=app==='nse'?'🇮🇳 NSE':'₿ Crypto/Gold';
     if(A.length<=4){for(const x of A){const side=x.d>0?'BUY':'SELL',nm=String(x.s).replace(/^[A-Z]+:/,''),st=x.k.replace(/^\S+ /,'');
-        const ok=await push(`${side} · ${st} — ${nm}`,`${x.k.split(' ')[0]} ${nm} ${side}${x.g?' · '+(G[x.g]||''):''}\nEntry ~${pf(x.e)}${x.sl!=null?' · SL '+pf(x.sl):''}${x.tp?' · 🎯 '+pf(x.tp):''}${note(x)}\nSignal: ${tm(x.t)} (${x.tf} candle)${x.res&&x.res!=='chalu'?'\nAbhi tak: '+(x.res==='SL'?'❌ SL':x.res==='Time'?'⏱ Time':'✅ '+x.res):''}\n— Ashish Trading Desk`,APPURL(app),x.tf==='1D'||x.tf==='4H'||x.q?5:4,x.d>0?'green_circle':'red_circle');if(ok)n++}}
+        const ok=await push(`${side} · ${st} — ${nm}`,`${x.k.split(' ')[0]} ${nm} ${side}${x.g?' · '+(G[x.g]||''):''}\nEntry ~${pf(x.e)}${x.sl!=null?' · SL '+pf(x.sl):''}${x.tp?' · 🎯 '+pf(x.tp):''}${note(x)}\nSignal: ${tm(x.t)} (${x.tf} candle)${x._late?' · ⚠ '+x._late+' min pehle bana':''}${x.app==='nse'&&['1D','1W'].includes(x.tf)?' · agle trading din ke liye':''}${x.res&&x.res!=='chalu'?'\nAbhi tak: '+(x.res==='SL'?'❌ SL':x.res==='Time'?'⏱ Time':'✅ '+x.res):''}\n— Ashish Trading Desk`,APPURL(app),x.tf==='1D'||x.tf==='4H'||x.q?5:4,x.d>0?'green_circle':'red_circle');if(ok)n++}}
     else{const top=A.slice().sort((a,b)=>(b.q||0)-(a.q||0)||({'1W':5,'1W':5,'1D':4,'4H':3,'2H':2,'1H':1}[b.tf]||0)-({'1W':5,'1W':5,'1D':4,'4H':3,'2H':2,'1H':1}[a.tf]||0)||b.t-a.t);
       const body=top.slice(0,18).map(line).join('\n')+(A.length>18?`\n…aur ${A.length-18} signal — app ke 📚 Complete Summary mein`:'')+'\n— Ashish Trading Desk';
       const ok=await push(`${AP}: ${A.length} naye trade signal`,body,APPURL(app),5,'bell');if(ok)n+=A.length}}
