@@ -1,0 +1,13 @@
+name: BTC bear market table cross-check
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q yfinance
+      - run: python3 tools/research_weekly/btc_bear.py
