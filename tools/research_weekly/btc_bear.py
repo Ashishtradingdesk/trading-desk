@@ -64,3 +64,26 @@ for src,d in S.items():
         f=lambda v:'-' if v is None else f'{v:,.2f}'
         print(f'  ROW {pk} {pp} → {lo} {lp} | data: peak-din close {f(a)}, low-din close {f(b)}'+(f', fall {(b/a-1)*100:.1f}%' if a and b else ''))
         if mp and ml: print(f'     data ka asli: peak {mp} {f(d[mp])} → low {ml} {f(d[ml])} fall {(d[ml]/d[mp]-1)*100:.1f}% · low tak {(D(ml)-D(mp)).days} din · peak wapas {rg or "abhi nahi"}'+(f' ({(D(rg)-D(mp)).days} din peak se, {(D(rg)-D(ml)).days} din low se)' if rg else ''))
+# ---- abhi ki girawat (2025 ke ATH ke baad) + sab 50%+ girawat auto
+for src in ['CoinMetrics','Binance','Yahoo']:
+    d=S.get(src)
+    if not d: continue
+    ks=sorted(d);ath=None;dd=[];pk=ks[0]
+    for k in ks:
+        if d[k]>=d[pk]: pk=k
+    # current cycle: ATH overall
+    last=ks[-1];mn=min((k for k in ks if k>pk),key=lambda k:d[k],default=None)
+    print(f'NOW {src}: ATH {pk} {d[pk]:,.2f} · low baad mein {mn} {d[mn]:,.2f} ({(d[mn]/d[pk]-1)*100:.1f}%, {(D(mn)-D(pk)).days} din) · aaj {last} {d[last]:,.2f} ({(d[last]/d[pk]-1)*100:.1f}% ATH se, low se {(d[last]/d[mn]-1)*100:+.1f}%, low ko {(D(last)-D(mn)).days} din)' if mn else f'NOW {src}: ATH {pk} aaj')
+    # 2024+ ke saare 20%+ drawdown
+    pkv=None;pkd=None;lo=None
+    for k in ks:
+        if k<'2024-01-01':continue
+        v=d[k]
+        if pkv is None or v>pkv:
+            if pkd and lo and d[lo]/pkv-1<=-0.2:print(f'  DD {src} {pkd} {pkv:,.0f} → {lo} {d[lo]:,.0f} {(d[lo]/pkv-1)*100:.1f}% ({(D(lo)-D(pkd)).days} din)')
+            pkv=v;pkd=k;lo=None
+        elif lo is None or v<d[lo]: lo=k
+    if lo and d[lo]/pkv-1<=-0.2:print(f'  DD {src} {pkd} {pkv:,.0f} → {lo} {d[lo]:,.0f} {(d[lo]/pkv-1)*100:.1f}% ({(D(lo)-D(pkd)).days} din) [chalu]')
+    m={}
+    for k in ks[-400:]:m[k[:7]]=d[k]
+    if src=='CoinMetrics':print('  MONTH-END',' '.join(f'{a}:{b:,.0f}' for a,b in list(m.items())[-15:]))
