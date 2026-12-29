@@ -52,6 +52,7 @@ for(const s in DD){const D=DD[s];if(D.length<60)continue;
   try{const c=API.pnCalc(D);(c.sig||[]).forEach(g=>{if(g.only||g.res==null&&g.r==null)return});DR.pnSt=DR.pnSt||[];DR.pnSt.push(c.st)}catch(e){console.log('pn err',s,e.message);}}
 if(DR.c2c.length)R['C to C (Agni) · daily, 20% target']=DR.c2c;
 let pnTot=null;if(DR.pnSt&&DR.pnSt.length){pnTot={};DR.pnSt.forEach(st=>{for(const k in st)pnTot[k]=(pnTot[k]||0)+(+st[k]||0)})}
+if(process.env.DUMP_R)fs.writeFileSync(process.env.DUMP_R,JSON.stringify(R));
 // ---- stats
 const cutOf=a=>{const d=[...new Set(a.map(x=>x[0]))].sort((p,q)=>p-q);return d[Math.floor(d.length*0.6)]||0};const d5=[...new Set(files.map(f=>Math.floor(Date.UTC(+f.slice(0,4),+f.slice(5,7)-1,+f.slice(8,10))/86400000)))].sort((p,q)=>p-q),cut5=d5[Math.floor(d5.length*0.6)]||0;
 const sum=a=>{if(!a.length)return null;const n=a.length,w=a.filter(x=>x[2]>0).length,av=a.reduce((p,x)=>p+x[2],0)/n,ar=a.reduce((p,x)=>p+x[3],0)/n;return{n,win:Math.round(w/n*100),avg:+av.toFixed(3),avgR:+ar.toFixed(3)}};

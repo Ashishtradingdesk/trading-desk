@@ -1,0 +1,21 @@
+name: Backtest Price-Volume concept
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q yfinance numpy
+      - run: python3 tools/bt_sdz/nse_dl.py nse.json && python3 tools/bt_sdz/nse15_dl.py n15.json && python3 tools/score/daily_dl.py daily.json
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: git worktree add intra_wt origin/intra && npm i --no-save acorn >/dev/null 2>&1
+      - name: Intraday setup + Price-Volume filter
+        run: DUMP_R=raw_r.json node tools/score/intra_card.js intra_wt/5m daily.json card_tmp.json >/dev/null && node tools/bt_pv/intra_pv.js intra_wt/5m raw_r.json
+      - name: Akela + daily filter
+        run: node tools/bt_pv/pv.js nse.json n15.json
