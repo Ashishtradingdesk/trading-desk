@@ -1,8 +1,9 @@
-name: BTC bear market tracker (roz)
+name: Bear market tracker — BTC, Gold, Nifty, Sensex (roz)
 on:
   workflow_dispatch:
   schedule:
     - cron: '41 0 * * *'   # roz ~06:11 IST
+    - cron: '23 11 * * 1-5' # NSE band hone ke baad ~16:53 IST (Nifty/Sensex ka aaj ka close)
 permissions: { contents: write }
 jobs:
   run:
@@ -12,8 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
+      - run: pip install -q yfinance
       - name: Data banao
-        run: mkdir -p out && python3 tools/research_weekly/btc_bear_json.py out/btc_bear.json
+        run: mkdir -p out && python3 tools/research_weekly/btc_bear_json.py out/btc_bear.json && (python3 tools/research_weekly/bear_multi.py out || echo 'gold/nifty data nahi aaya')
       - name: btc branch par daalo
         run: |
           cd out && git init -q && git checkout -q -b btc
