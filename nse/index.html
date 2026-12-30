@@ -75,7 +75,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.88</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.89</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -1122,8 +1122,13 @@ function geom(r,d,R,H,pts){
       d._bx={x:bx-A.x,y:by-A.y};const q=[{x:bx,y:by},{x:bx+bw2,y:by},{x:bx+bw2,y:by+bh},{x:bx,y:by+bh}];sg=[[q[0],q[2]],[q[1],q[3]],[q[0],q[1]],[q[2],q[3]],[q[0],q[3]],[q[1],q[2]],[A,{x:bx+bw2/2,y:below?by:by+bh}]]}break;
     case'text':o=`<text x="${A.x}" y="${A.y}" fill="${c}" font-size="14" font-weight="${d.id===DS?700:500}">${esc(d.text||'')}</text>`;sg=[[{x:A.x,y:A.y-6},{x:A.x+(d.text||'').length*8,y:A.y-6}]];break;
   }
-  if(d.txt&&!/^(text|ptag|vtag|note)$/.test(d.type)&&P[0]){const a=P[0],b=P[1]||P[0],tx=d.type==='hline'?R-90:(a.x+b.x)/2,ty=d.type==='hline'||d.type==='hray'?a.y-6:(a.y+b.y)/2-8;
-    o+=`<text x="${tx}" y="${ty}" fill="${c}" font-size="${12+(+d.w||1.5)}" text-anchor="middle">${esc(d.txt)}</text>`}
+  if(d.txt&&!/^(text|ptag|vtag|note|emoji)$/.test(d.type)&&P[0]){
+    /* line par text: d.tp = l (left) / m (beech) / r (right) · d.tv = a (line ke upar) / b (neeche) */
+    const fz=12+(+d.w||1.5),hz=/^(hline|hray|hseg)$/.test(d.type),pos=d.tp||(hz?'r':'m'),dy=d.tv==='b'?fz+3:-6;let tx,ty,anc;
+    if(d.type==='vline'){tx=A.x+6;anc='start';ty=pos==='l'?24:pos==='r'?H-34:H/2}
+    else{const sgm=sg[0]||[P[0],P[1]||P[0]],La=sgm[0].x<=sgm[1].x?sgm[0]:sgm[1],Rb=sgm[0].x<=sgm[1].x?sgm[1]:sgm[0],fy=x=>Rb.x===La.x?La.y:La.y+(Rb.y-La.y)*(x-La.x)/(Rb.x-La.x),x0=Math.max(La.x,6),x1=Math.min(Rb.x,R-6);
+      if(pos==='l'){tx=x0+4;anc='start'}else if(pos==='r'){tx=x1-(hz?78:4);anc='end'}else{tx=(x0+x1)/2;anc='middle'}ty=fy(Math.max(x0,Math.min(x1,tx)))+dy}
+    o+=`<text x="${tx}" y="${ty}" fill="${c}" font-size="${fz}" text-anchor="${anc}" font-weight="600">${esc(d.txt)}</text>`}
   if(d.id===DS)P.forEach(p=>o+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#0b0d10" stroke="${c}" stroke-width="2"/>`);
   return{svg:o,segs:sg};
 }
@@ -2220,6 +2225,7 @@ function dprop(){
     b.addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(!t)return;if(b._t&&Date.now()-b._t<500)return;const d=DR.find(x=>x.id===DS);if(!d)return;const k=t.dataset.p,v=t.dataset.v;
       if(k==='xl'){d.xl=d.xl?0:1}if(k==='xr'){d.xr=d.type==='hray'?(d.xr===0?1:0):(d.xr?0:1)}
       if(k==='col'){d.col=v;S.col=v}if(k==='sz'){d.sz=+v;S.emsz=+v}if(k==='w'){d.w=+v;S.dww=+v}if(k==='ds'){d.ds=v;S.dwd=v}
+      if(k==='tp'){d.tp=v;S.dtp=v}if(k==='tv'){d.tv=v;S.dtv=v}
       if(k==='del'){DR=DR.filter(x=>x.id!==DS);DS=null}if(k==='x')DS=null;saveS();saveDR();dprop()});
     b.addEventListener('change',e=>{const d=DR.find(x=>x.id===DS);if(!d)return;const t=e.target;
       if(t.dataset.pt!=null){const v=parseFloat(t.value);if(isFinite(v)&&d.pts[+t.dataset.pt]){d.pts[+t.dataset.pt].price=v;if(d.type==='hseg'&&d.pts[1])d.pts[1].price=v;saveDR();flash('Line '+pf(v)+' par shift ho gayi')}}
@@ -2240,6 +2246,8 @@ function dprop(){
       if(d.type==='rect'||d.type==='fib'||d.type==='trend'||d.type==='ray'||d.type==='ext'||d.type==='range')return`<span class="g">${pin(d.type==='fib'?'Shuru':'Price 1',0)}${d.pts[1]?pin(d.type==='fib'?'Ant':'Price 2',1):''}</span>`;
       return''})()
    +`<input id="dpTxt" placeholder="Text / marking likho" value="${esc(d.type==='text'||d.type==='note'?d.text||'':d.txt||'')}">`
+   +(!/^(text|ptag|vtag|note|emoji|long|short)$/.test(d.type)?(()=>{const hz=/^(hline|hray|hseg)$/.test(d.type),tp=d.tp||(hz?'r':'m'),tv=d.tv||'a',vl=d.type==='vline';
+      return`<span class="g" title="Text line par kahan dikhe">Text: ${[['l',vl?'⬆ Upar':'⬅ Left'],['m','⬌ Beech'],['r',vl?'⬇ Neeche':'➡ Right']].map(([v,t])=>`<button data-p="tp" data-v="${v}" class="${tp===v?'on':''}">${t}</button>`).join('')}${vl?'':[['a','Line ke upar'],['b','Line ke neeche']].map(([v,t])=>`<button data-p="tv" data-v="${v}" class="${tv===v?'on':''}">${t}</button>`).join('')}</span>`})():'')
    +(['trend','hseg','hray','rect'].includes(d.type)?`<span class="g"><button data-p="xl" class="${d.xl?'on':''}" title="Left side chart ke shuru tak badhao">⟵ Left extend</button><button data-p="xr" class="${(d.type==='hray'?d.xr!==0:d.xr)?'on':''}" title="Right side aage tak badhao">Right extend ⟶</button></span>`:'')
    +`<button data-p="del" class="rm">🗑 Hatao</button><button data-p="x" aria-label="Band karo">✕</button>`;
   if(fresh)dpPlace(b);
