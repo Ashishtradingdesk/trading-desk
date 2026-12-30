@@ -7,17 +7,24 @@ D={};L={}
 for k,(t,_) in T.items():
     tk=yf.Ticker(t);h=tk.history(period='15y',interval='1d',auto_adjust=False)['Close'];h.index=h.index.tz_localize(None).normalize();D[k]=h[h>0]
     try:
-        i=tk.history(period='2d',interval='15m',auto_adjust=False)
-        if len(i):L[k]=(float(i['Close'].iloc[-1]),int(i.index[-1].timestamp()))
+        i=tk.history(period='5d',interval='15m',auto_adjust=False)['Close'].dropna()
+        if len(i):
+            ts=[int(x.timestamp()) for x in i.index];lt=ts[-1];last=float(i.iloc[-1])
+            # 24 ghante pehle (ya usse pehle ka sabse paas wala bar) — futures/Dollar lagbhag 24 ghante chalte hain, isliye "aaj" = pichhle 24 ghante
+            j=max([q for q,t in enumerate(ts) if t<=lt-86400] or [0]);L[k]=(last,lt,float(i.iloc[j]),ts[j])
     except Exception as e:print('intra err',k,e)
 df=pd.DataFrame(D).dropna()
 out={'at':int(time.time()),'a':{}}
 TH={'dxy':0.15,'oil':0.5,'gold':0.3,'silver':0.5}
 for k,(t,nm) in T.items():
-    s=D[k].dropna();last,lt=L.get(k,(float(s.iloc[-1]),int(pd.Timestamp(s.index[-1]).timestamp())))
-    # pichhla poora din ka close (aaj ka daily bar ho to usse pehle wala)
-    prev=float(s.iloc[-2]) if pd.Timestamp(s.index[-1]).date()>=pd.Timestamp(lt,unit='s').date() else float(s.iloc[-1])
-    print('DBG',k,'daily last',s.index[-1].date(),round(float(s.iloc[-1]),3),'prev',s.index[-2].date(),round(float(s.iloc[-2]),3),'intra',pd.Timestamp(lt,unit='s'),last,'used prev',prev)
+    s=D[k].dropna()
+    if k in L and L[k][1]-L[k][3]>=20*3600:last,lt,prev,pt=L[k]
+    else:
+        # intraday na mile: daily ke aakhri do alag close
+        last=float(s.iloc[-1]);lt=int(pd.Timestamp(s.index[-1]).timestamp());q=-2
+        while q>-len(s) and abs(float(s.iloc[q])-last)<1e-9:q-=1
+        prev=float(s.iloc[q])
+    print('DBG',k,'last',pd.Timestamp(lt,unit='s'),last,'prev (24h)',prev)
     chg=(last/prev-1)*100;w5=(last/float(s.iloc[-6])-1)*100 if len(s)>6 else None;m1=(last/float(s.iloc[-22])-1)*100 if len(s)>22 else None
     out['a'][k]={'nm':nm,'p':round(last,3),'t':lt,'chg':round(chg,2),'w5':round(w5,2) if w5 is not None else None,'m1':round(m1,2) if m1 is not None else None,'dir':1 if chg>TH[k] else -1 if chg<-TH[k] else 0}
 r=np.log(df).diff().dropna()

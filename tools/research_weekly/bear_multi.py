@@ -37,6 +37,11 @@ def build(name,d,th,src,note=''):
     done=[r for r in rows if r['rg']]
     st={'n':len(rows),'dl':[min(r['dl'] for r in done),max(r['dl'] for r in done)] if done else None,'drl':[min(r['drl'] for r in done),max(r['drl'] for r in done)] if done else None,'fall':[r['fall'] for r in done],'avg_fall':round(sum(r['fall'] for r in done)/len(done),1) if done else None,'avg_dl':round(sum(r['dl'] for r in done)/len(done)) if done else None,'avg_drl':round(sum(r['drl'] for r in done)/len(done)) if done else None}
     o={'asset':name,'at':int(time.time()),'src':src,'th':int(th*100),'from':ks[0],'note':note,'rows':rows,'now':now,'stat':st}
+    # Yahoo kabhi-kabhi aakhri din chhod deta hai — pichhla file naya ho to use mat bigado
+    try:
+        old=json.loads(urllib.request.urlopen(f'https://raw.githubusercontent.com/Ashishtradingdesk/trading-desk/btc/{name}_bear.json?t={int(time.time())}',timeout=30).read())
+        if old.get('now',{}).get('date','')>last:print('==',name,'purana data naya hai',old['now']['date'],'>',last,'— wahi rakha');json.dump(old,open(f'{OUT}/{name}_bear.json','w'));return old
+    except Exception as e:print('old read',name,e)
     json.dump(o,open(f'{OUT}/{name}_bear.json','w'));print('==',name,ks[0],'→',last,len(ks))
     for r in rows:print('ROW',name,r)
     print('NOW',name,now);return o
@@ -60,5 +65,8 @@ def streak(t):
     return o
 for nm,t,src in [('nifty','^NSEI','Nifty 50 (^NSEI) daily close, Yahoo Finance — 2007 se'),('sensex','^BSESN','Sensex (^BSESN) daily close, Yahoo Finance — 1997 se')]:
     o=build(nm,yfd(t),0.15,src)
-    try:o['now']['streak']=streak(t);json.dump(o,open(f'{OUT}/{nm}_bear.json','w'));print('STREAK',nm,o['now']['streak'])
+    try:
+        st=streak(t);old=o['now'].get('streak') or {}
+        if (st.get('date') or '')>=(old.get('date') or ''):o['now']['streak']=st
+        json.dump(o,open(f'{OUT}/{nm}_bear.json','w'));print('STREAK',nm,o['now'].get('streak'))
     except Exception as e:print('streak err',nm,e)
