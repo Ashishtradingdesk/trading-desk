@@ -1,5 +1,7 @@
 name: Gold + Dollar setup test (swing + intraday)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs: { f: { description: script, default: gold_dxy.py } }
 permissions: { contents: read }
 jobs:
   run:
@@ -10,4 +12,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q yfinance pandas numpy
-      - run: python3 tools/research_weekly/gold_dxy.py
+      - run: python3 tools/research_weekly/${{ inputs.f || 'gold_dxy.py' }}
