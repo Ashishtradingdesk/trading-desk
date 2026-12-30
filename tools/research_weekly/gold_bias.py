@@ -76,6 +76,9 @@ test('B DXY 1H trend subah (EMA20<EMA50 neeche → BUY)', D.xtr.astype(float))
 # Gold ki taakat (divergence) pichhle 24 ghante
 q1, q2 = D.x24.abs().quantile(.5), D.g24.abs().quantile(.3)
 test('B Divergence 24h: Dollar⬆ + Gold⬆ → BUY · Dollar⬇ + Gold⬇ → SELL', pd.Series(np.where((D.x24 > 0) & (D.g24 > 0), 1, np.where((D.x24 < 0) & (D.g24 < 0), -1, 0)), index=D.index))
+print(f'THRESH dollar {q1:.3f}% gold {q2:.3f}%')
+for xt,gt in [(0.2,0.1),(0.2,0.2),(0.25,0.15),(0.3,0.1),(0.15,0.1)]:
+    test(f'B Divergence fixed Dollar>{xt}% Gold>{gt}%', pd.Series(np.where((D.x24 > xt) & (D.g24 > gt), 1, np.where((D.x24 < -xt) & (D.g24 < -gt), -1, 0)), index=D.index))
 test('B Divergence 24h (bada): Dollar >med + Gold >0.3q', pd.Series(np.where((D.x24 > q1) & (D.g24 > q2), 1, np.where((D.x24 < -q1) & (D.g24 < -q2), -1, 0)), index=D.index))
 test('B Sirf Gold ka 24h momentum (Dollar nahi) — tulna ke liye', sgn(D.g24))
 test('B Sirf Gold ka 24h ULTA (mean reversion) — tulna ke liye', -sgn(D.g24))
