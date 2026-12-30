@@ -46,6 +46,9 @@ by=collections.defaultdict(list)
 for x in ALL.values():
     if x.get('res') in (None,'chalu'): continue
     by[(x['app'],x['k'])].append(x)
+    # ⏰ NSE 1H FVG ka subah wala filter (9:15 + 10:15 IST candle) — app/push mein yahi chalta hai, alag line mein hisaab
+    if x['app']=='nse' and x['k']=='🧱 FVG (1H)' and time.strftime('%H:%M',time.gmtime(x['t']+19800)) in ('09:15','10:15'):
+        by[('nse','🧱 FVG (1H) ⏰ sirf 9:15+10:15')].append(x)
 first=min([x['t'] for x in ALL.values() if x.get('t')] or [now])
 OUT=[]
 for (app,k),a in sorted(by.items()):

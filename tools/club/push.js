@@ -27,6 +27,8 @@ const line=x=>{const side=x.d>0?'BUY':'SELL',nm=String(x.s).replace(/^[A-Z]+:/,'
   for(const x of L.filter(x=>!SKIP(x.k)).sort((a,b)=>a.t-b.t)){const id=[x.app,x.k,x.s,x.t,x.d].join('|');if(S.sent[id])continue;S.sent[id]=now;const age=now-(x.t+(TFS[x.tf]||3600));if(first||age>8*3600)continue;
     // jo trade pehle hi Target / SL / Time par khatam ho chuka — uska push bekaar (purani khabar)
     if(x.res&&x.res!=='chalu'){skipped++;continue}
+    // ⏰ NSE 1H FVG: sirf 9:15 + 10:15 IST candle (forward: subah +0.44R/+0.31R, 12:15 ke baad −0.08R/−0.41R) — baaki ka push nahi
+    if(x.app==='nse'&&x.tf==='1H'&&/FVG/.test(x.k)){const hm=new Date((x.t+19800)*1000).toISOString().slice(11,16);if(hm!=='09:15'&&hm!=='10:15'){skipped++;continue}}
     // NSE intraday TF (15m/1H/2H/4H): sirf market khula ho tab, aur signal 2 ghante se purana na ho. 1D/1W (agle din ke liye) shaam ko bhi aa sakta hai.
     if(x.app==='nse'&&!['1D','1W'].includes(x.tf)&&(!nseOpen||age>2*3600)){skipped++;continue}
     x._late=age>30*60?Math.round(age/60):0;NEW[x.app].push(x)}
