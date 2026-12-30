@@ -14,6 +14,9 @@ jobs:
         with: { python-version: '3.11' }
       - run: pip install -q yfinance pandas numpy
       - run: mkdir -p out && python3 tools/macro/meter.py out/macro.json
+      - name: 💪 Gold Taakat (Dollar chadha phir bhi Gold chadha) — signal + push
+        env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
+        run: python3 tools/macro/gold_taakat.py out/gtk.json || echo 'gold taakat fail'
       - name: macro branch par daalo
         run: |
           cd out && git init -q && git checkout -q -b macro
