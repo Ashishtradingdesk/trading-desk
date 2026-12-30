@@ -36,3 +36,5 @@ Gold + Dollar (30-12-2026, tools/research_weekly/gold_dxy.py, gold_dxy2.py): Dol
 Currency Strength Meter (30-12-2026, csm.py): 8 currency CSM agli candle nahi batata (BTC/Gold, daily + 1H, corr ≈ 0). Usi candle: Gold ↔ USD −0.27 (daily) / −0.40 (1H), AUD/NZD +; BTC 1H ↔ AUD +0.31, JPY −0.20 (risk-on asset). Dekhte rehna: USD sabse taakatwar din ke baad Gold agle din +0.11% (59% upar vs base 54%; train +0.06 / test +0.16, n=341) — chhota edge.
 
 NSE 1H FVG time filter (30-12-2026, scorecard forward 1157 trade): 9:15/10:15 candle +0.44R (Nov) / +0.31R (Dec); 12:15 ke baad −0.08 / −0.41R. App + push mein laga (v13.6.97). Scorecard line "🧱 FVG (1H) ⏰ sirf 9:15+10:15" se forward check karte raho.
+
+Subah ka Gold bias Dollar se (30-12-2026, gold_bias.py, 578 din 1H): Dollar 24h / kal raat US session / subah Asia / DXY trend / score — sab sikka uchhalne jaisa (sahi 45–56%, base Gold 9→17 IST upar 55%). Bekaar. Dekhte rehna: subah 9 baje "divergence (bada)" — Dollar 24h >0.22% chala aur Gold bhi usi disha >~0.1% → Gold usi disha mein (Taakat BUY / Kamzori SELL): 43 din, 72% sahi, 9→17 IST avg +0.24% (train 66% +0.10 / test 86% +0.53, n=14) — data kam.
