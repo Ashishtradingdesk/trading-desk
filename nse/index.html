@@ -75,7 +75,7 @@ header h1 b{color:var(--acc)}
 .pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
 </style>
 <header>
-  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.6.97</small></h1>
+  <h1><button type="button" id="lgb" aria-label="Logo bada dekho" onclick="lgZoom()" style="all:unset;cursor:pointer;display:inline-flex;-webkit-tap-highlight-color:transparent;touch-action:manipulation"><img id="lgo" src="/trading-desk/logo.svg" alt="Ashish Trading Desk" title="Logo bada dekho" width="30" height="30" draggable="false" oncontextmenu="return false" style="vertical-align:-7px;margin-right:8px;border-radius:7px;-webkit-touch-callout:none;user-select:none;pointer-events:none"></button>Ashish <b>Trading</b> Desk <button id="nwBell" title="BTC News">🔔<b id="nwCnt"></b></button> <span class="appsw"></span><span id="asv" title="Aapki saari chart settings is device mein apne aap save hoti hain">✓ Auto-save</span> <small id="ver" style="font-size:11px;color:var(--mut);font-weight:400">v13.7.1</small></h1>
 <style>#lgz{position:fixed;inset:0;z-index:99999;background:rgba(3,20,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #lgz.on{opacity:1}#lgz .w{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);transform:scale(.25);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}#lgz.on .w{transform:scale(1)}
 #lgz img{width:100%;height:100%;pointer-events:none;border-radius:22%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.55))}#lgz .sh{position:absolute;inset:0}
@@ -243,7 +243,7 @@ body.noscroll{overflow:hidden}
 #dprop .dpbar{display:flex;align-items:center;gap:1px}
 #dprop .dph{width:26px;display:flex;align-items:center;justify-content:center;color:#787b86;cursor:default;font-size:16px}#dprop .dph .tvi{width:22px;height:22px}
 #dprop .dpb{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:4px;color:#d1d4dc;font-size:14px}
-#dprop .dpb:hover{background:#2a2e39}#dprop .dpb.on{background:#2a2e39;color:#2962ff}#dprop .dpb.rm:hover{color:#f23645}
+#dprop .dpb:hover{background:#2a2e39}#dprop .dpb.on{background:#2a2e39;color:#2962ff}#dprop .dpb.rm:hover{color:#f23645}#dprop .dpdel{width:auto;padding:0 10px 0 6px;gap:4px;color:#f23645;font-weight:600;font-size:13px}#dprop .dpdel .tvi{width:20px;height:20px}#dprop .dpdel:hover{background:#3a1f25}
 #dprop .dpb .tvi{width:22px;height:22px}
 #dprop .csw{display:block;width:18px;height:18px;border-radius:3px;border:1px solid rgba(255,255,255,.35)}
 #dprop .dpw{display:flex;flex-direction:column;align-items:center;gap:3px}#dprop .dpw i{display:block;width:20px;background:currentColor;border-radius:2px}#dprop .dpw small{font-size:9px;color:#787b86}
@@ -989,7 +989,8 @@ document.addEventListener('keydown',e=>{if(!(e.key==='Delete'||e.key==='Backspac
 function mxTb(i){const c=MXC[i];document.querySelectorAll(`#mx [data-mxd][data-i="${i}"]`).forEach(b=>b.classList.toggle('on',!!c&&b.dataset.mxd===c.dm))}
 function mxnBuild(){mxnKill();if(!window.LightweightCharts)return;document.querySelectorAll('#mx .mxc').forEach(el=>{const i=+el.dataset.mi,bd=el.querySelector('.mxb'),tf=S.mx.tfs[i]||'5';
     const ch=LightweightCharts.createChart(bd,{autoSize:true,...chartOpts({tf})});const se=ch.addCandlestickSeries(seOpts());let vs=null;if(S.vol){vs=ch.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});ch.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});se.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.22}})}
-    MXC[i]={ch,se,vs,sym:S.mx.syms[i],tf,m:el.querySelector('.mxm'),p:el.querySelector('.mxp'),sv:el.querySelector('.mxsv'),B:null,dm:null,dp:[]};ch.subscribeClick(pr=>mxClick(i,pr&&pr.point));mxDragInit(i);ch.timeScale().subscribeVisibleLogicalRangeChange(()=>{const c=MXC[i];if(c&&!c._pq){c._pq=1;requestAnimationFrame(()=>{c._pq=0;mxPaint(i)})}})});
+    MXC[i]={ch,se,vs,sym:S.mx.syms[i],tf,m:el.querySelector('.mxm'),p:el.querySelector('.mxp'),sv:el.querySelector('.mxsv'),B:null,dm:null,dp:[]};{/* apna click: library 0.5 sec ke andar ka doosra click chhod deti thi */let pd0=null;bd.addEventListener('pointerdown',e=>{pd0=e.button>0||(e.target.closest&&e.target.closest('button,input,select,.mxeb,.mxtb,a'))?null:{x:e.clientX,y:e.clientY,t:Date.now()}},true);
+      bd.addEventListener('pointerup',e=>{const d=pd0;pd0=null;if(!d||e.button>0)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='touch'?10:6)||Date.now()-d.t>900)return;const rc=bd.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let W=rc.width-60,H=rc.height-28;try{const ps=ch.paneSize();if(ps&&ps.width){W=ps.width;H=ps.height}}catch(_){}if(x<0||y<0||x>W||y>H)return;mxClick(i,{x,y})},true)}mxDragInit(i);ch.timeScale().subscribeVisibleLogicalRangeChange(()=>{const c=MXC[i];if(c&&!c._pq){c._pq=1;requestAnimationFrame(()=>{c._pq=0;mxPaint(i)})}})});
   MXC.forEach((c,i)=>setTimeout(()=>mxnLoad(i),i*700));try{wsSync()}catch(e){}
   MXT.push(setInterval(()=>{if(document.hidden)return;MXC.forEach((c,i)=>mxnPx(i))},2000));MXT.push(setInterval(()=>{if(document.hidden)return;MXC.forEach((c,i)=>mxPaint(i))},700));
   MXT.push(setInterval(()=>{if(document.hidden)return;MXC.forEach((c,i)=>setTimeout(()=>mxnLoad(i),i*900))},120000))}
@@ -1105,7 +1106,10 @@ const COLS=['#4da3ff','#ffd166','#16c784','#ea3943','#c08bff','#ffffff','#ff9f43
 const FIB=[0,.236,.382,.5,.618,.786,1],FIBX=[0,.618,1,1.618,2,2.618];
 let OB={},DR=[],DM=null,DS=null,ver=0;
 const drKey=()=>'td_dr_'+binSym(cur);
-const saveDR=()=>{put(drKey(),DR);ver++};
+/* Asli Undo (TradingView jaisa): har badlav se pehle ki haalat yaad — delete, move, rang, sab wapas */
+let UNDO=[],DRJ='[]',UNK='';function undoReset(){UNDO=[];DRJ=JSON.stringify(DR);UNK=drKey()}
+const saveDR=()=>{try{const j=JSON.stringify(DR),k=drKey();if(k!==UNK){UNDO=[];UNK=k}else if(j!==DRJ){if(!saveDR._mute&&(Date.now()-(saveDR._t||0)>700||!UNDO.length)){UNDO.push(DRJ);if(UNDO.length>60)UNDO.shift()}saveDR._t=Date.now()}DRJ=j}catch(e){}put(drKey(),DR);ver++};
+function undoDR(){if(!UNDO.length){toast('↶ Undo karne ko kuch nahi');return}const j=UNDO.pop();try{DR=JSON.parse(j)}catch(e){return}DS=null;saveDR._mute=1;saveDR();saveDR._mute=0;try{dprop()}catch(e){}toast('↶ Undo — pichhli haalat wapas'+(UNDO.length?' ('+UNDO.length+' aur)':''))}
 const migr=a=>a.map((d,i)=>d.pts?d:{id:Date.now()+i,type:{t:'trend',h:'hline',r:'rect'}[d.type]||d.type,pts:[d.p1,d.p2].filter(Boolean),col:'#4da3ff'});
 function t2x(r,t){const d=r.data;if(!d||!d.length)return null;const n=d.length;let lg;
   if(t<=d[0].time)lg=(t-d[0].time)/r.sec;else if(t>=d[n-1].time)lg=n-1+(t-d[n-1].time)/r.sec;
@@ -1282,7 +1286,15 @@ function vpSVG(r,p,xa,xb,wmax,right,lite,tag,lc){
 function dseg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
 function nearPt(r,d,pt){if(!d)return null;let bi=null,bd=10;d.pts.forEach((p,i)=>{const x=t2x(r,p.time),y=r.se.priceToCoordinate(p.price);if(x==null||y==null)return;const q=Math.hypot(x-pt.x,y-pt.y);if(q<bd&&d.pts.length>1){bd=q;bi=i}});return bi}
 function hit(r,pt){const W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width();
-  for(let i=DR.length-1;i>=0;i--){const g=geom(r,DR[i],R,H,DR[i].pts);if(g.segs.some(([a,b])=>dseg(pt,a,b)<7))return DR[i].id}return null}
+  for(let i=DR.length-1;i>=0;i--){const g=geom(r,DR[i],R,H,DR[i].pts);if(g.segs.some(([a,b])=>dseg(pt,a,b)<7))return DR[i].id}
+  /* drawing ke apne point (jahan click karke banaya) par click se bhi select */
+  for(let i=DR.length-1;i>=0;i--){const d=DR[i];if(!d.pts||/^(ptag|vtag|note|text|emoji)$/.test(d.type))continue;for(const p of d.pts){const x=t2x(r,p.time),y=r.se.priceToCoordinate(p.price);if(x!=null&&y!=null&&Math.hypot(pt.x-x,pt.y-y)<9)return d.id}}
+  /* bhare hue shape (box, ellipse, range, long/short, fib, volume profile, channel, triangle) — andar kahin bhi click se select */
+  for(let i=DR.length-1;i>=0;i--){const d=DR[i];if(!/^(rect|ell|range|long|short|frvp|fib|fibx|chan|tri)$/.test(d.type))continue;const g=geom(r,d,R,H,d.pts),Q=g.segs.flat().filter(q=>q&&isFinite(q.x)&&isFinite(q.y));if(Q.length<2)continue;
+    const x0=Math.max(0,Math.min(...Q.map(q=>q.x))),x1=Math.min(R,Math.max(...Q.map(q=>q.x))),y0=Math.min(...Q.map(q=>q.y)),y1=Math.max(...Q.map(q=>q.y));
+    if(d.type==='ell'){const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.max(4,(x1-x0)/2),ry=Math.max(4,(y1-y0)/2);if(((pt.x-cx)/rx)**2+((pt.y-cy)/ry)**2<=1)return d.id;continue}
+    if(pt.x>=x0-3&&pt.x<=x1+3&&pt.y>=y0-3&&pt.y<=y1+3)return d.id}
+  return null}
 /* ════════ 🌏 Asia Range Breakout + Trend (Crypto + Gold) — backtest 180 din: crypto 52% jeet +0.18%/trade, gold 61% +0.14%/trade ════════
    Asia range = 00:00–07:00 UTC (5:30–12:30 IST). Entry sirf 07:00–12:00 UTC (12:30–5:30 PM IST): 15m hari candle High ke upar band + bhav EMA800(15m) ke upar → BUY (agli candle open);
    laal candle Low ke neeche band + EMA800 ke neeche → SELL. SL: crypto = range ka doosra sira, gold = range ka beech. Target: crypto 1R, gold 1.5R. 12 ghante baad band. Din mein 1 trade. */
@@ -2362,7 +2374,7 @@ function tbHTML0(){
   +'<div class="sep"></div>'
   +`<button data-d="range" class="tbi" title="Measure — kitni candle, kitna price up/down, kitna time" aria-label="Measure">${tbIc('range')}</button>`
   +'<div class="sep"></div>'
-  +[['mag','mag','Magnet mode — point candle ke OHLC par chipke'],['stay','stay','Stay in drawing mode — ek drawing ke baad tool chalu rahe'],['lock',S.lockD?'lock':'unlock','Saari drawings lock (galti se hilengi nahi)'],['hide',S.hide?'eyeoff':'eye','Saari drawings chhupao / dikhao'],['undo','undo','Undo'],['del','trash','Delete — selected drawing (koi select nahi to sab, 2 baar dabao)']]
+  +[['mag','mag','Magnet mode — point candle ke OHLC par chipke'],['stay','stay','Stay in drawing mode — ek drawing ke baad tool chalu rahe'],['lock',S.lockD?'lock':'unlock','Saari drawings lock (galti se hilengi nahi)'],['hide',S.hide?'eyeoff':'eye','Saari drawings chhupao / dikhao'],['undo','undo','Undo (Ctrl+Z) — delete / move / badlav wapas'],['del','trash','Delete — selected drawing (koi select nahi to sab, 2 baar dabao)']]
     .map(([k,ic,t])=>`<button data-a="${k}" class="tbi" title="${t}" aria-label="${t}">${tbIc(ic)}</button>`).join('');
 }
 const EMC=[['⭐','Trading',['🚀','📈','📉','✅','❌','⚠️','🔥','🎯','⭐','👍','👎','🐂','🐻','💥','🛑','⏰','📌','💡','🔔','⬆️','⬇️','➡️','⬅️','🟢','🔴','🟡','💎','😀','😎','🤔','😱','🙏','👀','💪','🤑','😭']],
@@ -2379,7 +2391,7 @@ function dprop(){
   if(!d){if(b)b.style.display='none';return}
   if(!b){b=document.createElement('div');b.id='dprop';document.body.appendChild(b);
     b.addEventListener('click',e=>{const pp=e.target.closest('[data-pop]');if(pp){b._pop=b._pop===pp.dataset.pop?'':pp.dataset.pop;dprop();return}
-      const t=e.target.closest('[data-p]');if(!t)return;if(b._t&&Date.now()-b._t<500)return;const d=DR.find(x=>x.id===DS);if(!d)return;const k=t.dataset.p,v=t.dataset.v;
+      const t=e.target.closest('[data-p]');if(!t)return;if(b._t&&Date.now()-b._t<250)return;const d=DR.find(x=>x.id===DS);if(!d)return;const k=t.dataset.p,v=t.dataset.v;
       if(/^(col|w|ds|sz)$/.test(k))b._pop='';if(k==='lk'){d.lk=d.lk?0:1;toast(d.lk?'🔒 Ye drawing lock — kheenchne se nahi hilegi':'🔓 Drawing unlock')}
       if(k==='xl'){d.xl=d.xl?0:1}if(k==='xr'){d.xr=d.type==='hray'?(d.xr===0?1:0):(d.xr?0:1)}
       if(k==='col'){d.col=v;S.col=v}if(k==='sz'){d.sz=+v;S.emsz=+v}if(k==='w'){d.w=+v;S.dww=+v}if(k==='ds'){d.ds=v;S.dwd=v}
@@ -2412,7 +2424,7 @@ function dprop(){
     +(hasTxt?pb('txt',`<span class="dpt${(isTx?d.text:d.txt)?' has':''}">T</span>`,'Text — likho, size, alignment'):'')
     +(hasSet?pb('set',tbIc('gear'),'Settings — price / time / extend'):'')
     +`<i class="dpsep"></i><button data-p="lk" class="dpb${d.lk?' on':''}" title="${d.lk?'Unlock':'Lock — kheenchne se nahi hilegi'}" aria-label="Lock">${tbIc(d.lk?'lock':'unlock')}</button>`
-    +`<button data-p="del" class="dpb rm" title="Hatao (Delete key)" aria-label="Hatao">${tbIc('trash')}</button><button data-p="x" class="dpb" title="Band karo" aria-label="Band karo">✕</button>`;
+    +`<button data-p="del" class="dpb rm dpdel" title="Drawing hatao (Delete key)" aria-label="Drawing hatao">${tbIc('trash')}<span>Hatao</span></button>`;
   let pp='';
   if(pop==='col')pp=`<div class="dpr2 wrap">${PCOL.map(c=>`<button data-p="col" data-v="${c}" class="sw${col===c?' on':''}" style="background:${c}" aria-label="Rang ${c}"></button>`).join('')}<input type="color" id="dpCol" value="${/^#[0-9a-f]{6}$/i.test(col)?col:'#4da3ff'}" aria-label="Apna rang" title="Apna rang"></div>`;
   if(pop==='w')pp=[1,1.5,2.5,4].map(v=>`<button data-p="w" data-v="${v}" class="dpli${W===v?' on':''}"><i style="height:${v}px"></i><span>${v}px</span></button>`).join('');
@@ -2434,7 +2446,8 @@ function dprop(){
 let DPXY=null;document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#dprop'))DPXY={x:e.clientX,y:e.clientY}},true);
 function dpPlace(b){const vw=innerWidth,vh=innerHeight;if(!DPXY||vw<=700){b.style.left='50%';b.style.transform='translateX(-50%)';b.style.top='62px';b.style.bottom='';return}
   b.style.transform='none';b.style.left='0px';b.style.top='0px';const w=b.offsetWidth,h=b.offsetHeight,gap=22;
-  let y=DPXY.y-h-gap;if(y<8)y=DPXY.y+gap;if(y+h>vh-8)y=Math.max(8,vh-h-8);let x=DPXY.x-w/2;x=Math.max(8,Math.min(vw-w-8,x));
+  const cel=[...document.querySelectorAll('#tv .cell,#mx .mxc')].map(c=>c.getBoundingClientRect()).find(q=>DPXY.x>=q.left&&DPXY.x<=q.right&&DPXY.y>=q.top&&DPXY.y<=q.bottom);
+  let y=cel?Math.max(8,cel.top+34):DPXY.y-h-gap;if(y<8)y=DPXY.y+gap;if(y+h>vh-8)y=Math.max(8,vh-h-8);let x=DPXY.x-w/2;x=Math.max(8,Math.min(vw-w-8,x));
   b.style.left=Math.round(x)+'px';b.style.top=Math.round(y)+'px'}
 function ctxMenu(r,e){
   let m=$('ctx');if(!m){m=document.createElement('div');m.id='ctx';document.body.appendChild(m);
@@ -4581,7 +4594,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(t.dataset.dzk){const k=t.dataset.dzk;S.dz[k]=t.type==='checkbox'?(t.checked?1:0):+t.value;saveS();dzLoad(run);ver++;hdrSes();legRender()}
   if(t.dataset.dztf){const tf=t.dataset.dztf;S.dz.tfs=S.dz.tfs.filter(x=>x!==tf);if(t.checked)S.dz.tfs.push(tf);saveS();dzLoad(run)}}));
 
-try{window.TD={get cells(){return cells},get S(){return S},get DM(){return DM},get DR(){return DR},bump(){ver++}}}catch(e){}
+try{window.TD={get cells(){return cells},get S(){return S},get DM(){return DM},get DR(){return DR},get DS(){return DS},set DS(v){DS=v;try{dprop()}catch(e){}},get TOOLS(){return TOOLS},_geom(i){const r=cells[0],W=r.bd.clientWidth,H=r.bd.clientHeight,R=W-r.ch.priceScale('right').width();return geom(r,DR[i],R,H,DR[i].pts).segs},_hit(x,y){return hit(cells[0],{x,y})},tool(k){tvTool(k)},bump(){ver++}}}catch(e){}
 function legRender(){hdrSes();setTimeout(()=>cells.forEach(r=>{if(r.raw&&r.ohlc&&!r.hov)try{showOHLC(r,null)}catch(e){}}),0);const it=legItems();document.querySelectorAll('.leg').forEach(el=>{
   el.innerHTML=`<button class="lgt" data-lt="1" title="Indicators ki list (on/off, hide, rang) — chhoti/badi">${S.legC?'▸ Indicators ('+it.length+')':'▾ Indicators chhupao'}</button>`+(S.legC?'':it.map(([k,n,c])=>{const cs=legCols(k);return`<div class="lgi${S.hid[k]?' off':''}">${cs?cs.map(([ck,v,t])=>`<input type="color" class="ic" data-ck="${ck}" value="${v}" title="${t?t+' line ka rang':'Rang badlo'}">`).join(''):`<i style="background:${c}"></i>`}<span>${esc(n)}</span><em class="lgv" data-lv="${k}"></em>${k==='combo'?'<button data-cbs title="Settings / values">⚙</button>':`<button data-lset="${k}" title="Settings badlo">⚙</button>`}<button data-lh="${k}" title="${S.hid[k]?'Dikhao':'Chhupao'}">${S.hid[k]?'◌':'👁'}</button><button data-lx="${k}" title="Hatao">✕</button></div>`}).join('')
 )})}
@@ -4620,10 +4633,12 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.metaKey||(e.t
 document.addEventListener('click',e=>{if(!e.target.closest('.tg'))document.querySelectorAll('.tg.open').forEach(x=>x.classList.remove('open'))});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
   if(e.key==='Escape'&&DM){DM=null;cells.forEach(c=>{c.pts=[];c.tmp=null});tools();ver++}
+  else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){e.preventDefault();undoDR()}
+  else if(e.key==='Escape'&&DS&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')){DS=null;dprop();ver++}
   if((e.key==='Delete'||e.key==='Backspace')&&DS){DR=DR.filter(d=>d.id!==DS);DS=null;saveDR();dprop()}});
 function askText(r,pt,p,ty){
   const i=document.createElement('input');i.className='txin';i.placeholder=ty==='note'?'Comment likho, Enter (bhav + volume apne aap)':'Text likho, Enter';i.style.left=pt.x+'px';i.style.top=(pt.y-15)+'px';r.bd.appendChild(i);i.focus();
-  let done=false;const fin=ok=>{if(done)return;done=true;if(ty==='note'){if(ok){DR.push({id:Date.now(),type:'note',pts:[p],col:S.col||'#4da3ff',text:i.value.trim()||'Comment',off:{x:16,y:-50}});saveDR()}}else if(ok&&i.value.trim()){DR.push({id:Date.now(),type:'text',pts:[p],col:S.col,text:i.value.trim()});saveDR()}i.remove()};
+  let done=false;const fin=ok=>{if(done)return;done=true;const nid=Date.now();let mk=0;if(ty==='note'){if(ok){DR.push({id:nid,type:'note',pts:[p],col:S.col||'#4da3ff',text:i.value.trim()||'Comment',off:{x:16,y:-50}});mk=1;saveDR()}}else if(ok&&i.value.trim()){DR.push({id:nid,type:'text',pts:[p],col:S.col,text:i.value.trim()});mk=1;saveDR()}i.remove();if(mk&&!S.stay){DS=nid;try{dprop()}catch(e){}ver++}};
   i.onkeydown=e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true);
   if(!S.stay)DM=null;tools();
 }
@@ -4659,21 +4674,27 @@ function lw(bd,tfc,rec,id){
     if(k==='mag'){S.mag=!S.mag;saveS()}
     if(k==='hide'){S.hide=!S.hide;saveS()}
     if(k==='col'){S.col=COLS[(COLS.indexOf(S.col)+1)%COLS.length];saveS();if(DS){const x=DR.find(q=>q.id===DS);if(x)x.col=S.col;saveDR()}}
-    if(k==='undo'){DR.pop();DS=null;saveDR()}
+    if(k==='undo'){undoDR();return}
     if(k==='del'){if(DS){DR=DR.filter(q=>q.id!==DS);DS=null;saveDR();dprop()}
       else if(a.dataset.c!=='1'){if(!DR.length){toast('Chart par koi drawing nahi hai');return}a.dataset.c='1';a.classList.add('warn');a.title='Dobara dabao = is chart ki saari '+DR.length+' drawing hategi';toast('🗑 Dobara dabao to saari '+DR.length+' drawing hat jayengi');setTimeout(()=>{a.dataset.c='';a.classList.remove('warn')},2500);return}
       else{DR=[];saveDR()}}
     tools();ver++};
-  ch.subscribeClick(p=>{if(!p.point||!rec.data)return;
+  const onCk=p=>{if(!p||!p.point||!rec.data)return;
     if(!DM){DS=hit(rec,p.point);dprop();ver++;return}
     const pt=pick(rec,p.point);if(!pt)return;
     if(DM==='text'){askText(rec,p.point,pt);return}
     if(DM==='note'){askText(rec,p.point,pt,'note');return}
-    if(DM==='ptag'||DM==='vtag'){DR.push({id:Date.now(),type:DM,pts:[pt],col:S.col||'#4da3ff',off:{x:16,y:-38}});if(!S.stay)DM=null;DS=null;saveDR();tools();ver++;return}
-    if(DM==='emoji'){DR.push({id:Date.now(),type:'emoji',pts:[pt],emo:S.emo||'😀',sz:S.emsz||30});if(!S.stay)DM=null;DS=null;saveDR();tools();ver++;return}
+    if(DM==='ptag'||DM==='vtag'){const nid=Date.now();DR.push({id:nid,type:DM,pts:[pt],col:S.col||'#4da3ff',off:{x:16,y:-38}});if(!S.stay)DM=null;DS=S.stay?null:nid;setTimeout(()=>{try{dprop()}catch(e){}},0);saveDR();tools();ver++;return}
+    if(DM==='emoji'){const nid=Date.now();DR.push({id:nid,type:'emoji',pts:[pt],emo:S.emo||'😀',sz:S.emsz||30});if(!S.stay)DM=null;DS=S.stay?null:nid;setTimeout(()=>{try{dprop()}catch(e){}},0);saveDR();tools();ver++;return}
     rec.pts.push(pt);
     if(rec.pts.length>=TOOLS[DM][1]){const nd={id:Date.now(),type:DM,pts:rec.pts,col:S.col,w:S.dww||1.5,ds:S.dwd||''};DR.push(nd);rec.pts=[];rec.tmp=null;if(S.stay){DS=null}else{DM=null;DS=nd.id}saveDR();tools();dprop()}
-    ver++});
+    ver++};
+  /* Click apna khud pakdo: chart library 0.5 sec ke andar doosra click (alag jagah) chhod deti thi → drawing ka 2nd/3rd point nahi lagta tha */
+  {let pd0=null;const NOCK='.tb,.leg,.osh,.ohlc,.txin,button,input,select,textarea,.dpr,.ctx,#dprop,a,.hses';
+   bd.addEventListener('pointerdown',e=>{pd0=e.button>0||(e.target.closest&&e.target.closest(NOCK))?null:{x:e.clientX,y:e.clientY,t:Date.now()}},true);
+   bd.addEventListener('pointerup',e=>{const d=pd0;pd0=null;if(!d||e.button>0||!rec.ch)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='touch'?10:6)||Date.now()-d.t>900)return;
+     const rc=bd.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let W=rc.width-60,H=rc.height-28;try{const ps=rec.ch.paneSize();if(ps&&ps.width){W=ps.width;H=ps.height}}catch(_){}
+     if(x<0||y<0||x>W||y>H)return;onCk({point:{x,y}})},true)}
   ch.subscribeCrosshairMove(p=>{rec.hov=p&&p.time!=null;showOHLC(rec,rec.hov?p.time:null)});
   ch.subscribeCrosshairMove(p=>{if(!DM||!rec.pts.length||!p.point)return;const pt=pick(rec,p.point);if(pt){rec.tmp=pt;ver++}});
   bd.addEventListener('contextmenu',e=>{e.preventDefault();ctxMenu(rec,e)});
@@ -4851,7 +4872,7 @@ function drawLv(){
 let VIEW={sym:null,max:-1,rng:[]};
 function chart(){
   {const mc=[...document.querySelectorAll('#tv .cell')].findIndex(c=>c.classList.contains('max'));VIEW={sym:cur+'|'+S.tfs.join(),max:mc,rng:cells.map(r=>{try{return r.ch&&r.ch.timeScale().getVisibleLogicalRange()}catch(e){return null}})}}
-  const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));DS=null;if($('dprop'))$('dprop').style.display='none';
+  const id=++run;document.body.classList.remove('noscroll');timers.forEach(clearInterval);timers=[];cells.forEach(r=>{if(r.ws){try{r.ws.onclose=null;r.ws.close()}catch(e){}}if(r.ch){r.ch.remove();r.ch=null}});cells=[];LVL={};OB={};DM=null;DR=migr(get(drKey(),[]));try{undoReset()}catch(e){}DS=null;if($('dprop'))$('dprop').style.display='none';
   $('sym').value=cur;$('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(cur);
   if((isCrypto(cur)||isYF(cur))&&!window.LightweightCharts&&S.eng!=='tv'){ /* chart library abhi load nahi hui — TradingView par mat jao, thoda ruk kar dobara */
     $('tv').innerHTML='<div class="cell"><div class="bd" style="display:flex;align-items:center;justify-content:center;min-height:300px;color:var(--mut,#9aa0a6)">⏳ Chart load ho raha hai…</div></div>';
