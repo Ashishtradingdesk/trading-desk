@@ -1,0 +1,14 @@
+name: EMA10 x VWAP backtest (BTC / ETH / Gold)
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  run:
+    strategy: { fail-fast: false, matrix: { a: [BTC, ETH, Gold] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q pandas numpy
+      - run: python3 -u tools/research_weekly/ema_vwap.py ${{ matrix.a }}

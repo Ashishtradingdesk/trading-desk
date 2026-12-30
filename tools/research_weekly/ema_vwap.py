@@ -70,9 +70,11 @@ def sim(d, sig, mode, sl_k=1.5, tp_k=3.0):
                 if (s > 0 and H[j] >= tp) or (s < 0 and L[j] <= tp): ex = tp; break
             if X[j] == -s: ex = O[j + 1]; j += 1; break
             j += 1
-        if ex is None: ex = C[n - 1]
+        end = ex is None
+        if end: ex = C[n - 1]
         pct = s * (ex - e) / e * 100 - COST
         out.append((idx[i], s, pct, (ex - e) * s / risk if risk > 0 else 0, j - i))
+        if end: break
         # SAR mode: ulta cross wahi candle hai jahan bahar nikle -> agla signal wahi se
         i = j - 1 if mode == 'sar' else j
     return pd.DataFrame(out, columns=['t', 's', 'pct', 'R', 'bars'])
@@ -85,7 +87,9 @@ def stat(t, cut, days):
         return f"n={len(x):5} jeet {(x.pct > 0).mean() * 100:3.0f}% avg {x.pct.mean():+.3f}% kul {x.pct.sum():+7.1f}% PF {g / l if l else 0:4.2f} DD {dd:5.1f}%"
     return f"{one(t)} · {len(t) / days:4.1f}/din || TRAIN {one(t[t.t < cut])} || TEST {one(t[t.t >= cut])}"
 
+ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
 for nm, sym in SYM.items():
+    if ONLY and nm != ONLY: continue
     raw = load(sym)
     print(f'\n################ {nm} ({sym}) {raw.index.min().date()} → {raw.index.max().date()} · {len(raw)} candle (5m) ################')
     for tf in ['5m', '15m']:
@@ -115,6 +119,7 @@ for nm, sym in SYM.items():
         R['J2 J + SL1.5/TP3 ATR'] = sim(d, np.where((best != 0) & (adx > 20) & (vws == x), x, 0), 'atr')
         R['K  sirf BUY (COMBO)'] = sim(d, np.where(best > 0, 1, 0), 'sar')
         R['L  sirf SELL (COMBO)'] = sim(d, np.where(best < 0, -1, 0), 'sar')
+        sys.stdout.flush()
         print(f'\n=== {nm} {tf} · {len(d)} candle · test shuru {cut.date()} · cost {COST}% har trade ===')
         for k, t in R.items(): print(f'  {k:50} | {stat(t, cut, days)}')
         bt = R['A  BASE: har cross par BUY/SELL (ulta cross tak)']
