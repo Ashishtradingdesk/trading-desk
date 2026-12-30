@@ -1,0 +1,49 @@
+name: App health check — roz subah + shaam (bug dhoondo)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11 3 * * *'    # roz ~08:41 IST (subah)
+    - cron: '47 13 * * *'   # roz ~19:17 IST (shaam)
+permissions: { contents: write, actions: read }
+concurrency: { group: app-health, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Playwright
+        run: npm i --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - name: Pichhli report (history ke liye)
+        run: |
+          mkdir -p out
+          curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/health/health.json?t=$(date +%s)" -o out/health.json || echo '{}' > out/health.json
+      - name: Check chalao
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: node tools/health/check.js out/health.json
+      - name: health branch par daalo
+        run: |
+          cd out && git init -q && git checkout -q -b health
+          git config user.name "health-bot" && git config user.email "health-bot@users.noreply.github.com"
+          git add -A && git commit -qm "health $(date -u +%F_%H%M)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" health
+      - name: Phone par bata do
+        if: always()
+        env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
+        run: |
+          [ -z "$NTFY_TOPIC" ] && exit 0
+          python3 - <<'PY'
+          import json,os,urllib.request
+          try: r=json.load(open('out/health.json'))
+          except Exception: r={'ok':False,'bugs':['Health check khud nahi chala — GitHub Actions log dekho'],'warn':[]}
+          if 'bugs' not in r: r={'ok':False,'bugs':['Health check adhoora raha — log dekho'],'warn':[]}
+          b=r.get('bugs',[]);w=r.get('warn',[])
+          if r.get('ok'):
+              t='✅ App check: sab theek';m='Crypto + NSE dono, laptop + mobile: koi bug nahi.'+(f"\n⚠ {len(w)} chhoti baat: "+w[0] if w else '');pr=2
+          else:
+              t=f'🐞 App check: {len(b)} problem mili';m='\n'.join('• '+x for x in b[:6])+'\nClaude theek karega — report aayegi.';pr=4
+          d=json.dumps({'topic':os.environ['NTFY_TOPIC'],'title':t,'message':m+'\n— Ashish Trading Desk','priority':pr,'tags':['white_check_mark' if r.get('ok') else 'bug'],'click':'https://ashishtradingdesk.github.io/trading-desk/'}).encode()
+          urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/',data=d,headers={'Content-Type':'application/json'}));print('pushed',t)
+          PY
