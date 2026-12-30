@@ -23,6 +23,17 @@ for app,J in src.items():
         if id not in ALL: ALL[id]=rec; new+=1
         elif ALL[id].get('res')!=rec['res'] or ALL[id].get('R')!=rec['R']:
             if rec['res']!='chalu' or ALL[id].get('res')=='chalu': ALL[id]=rec; upd+=1
+# 🌅 Subah ka Gold Bias + 💪 Gold Taakat (macro branch)
+GB=gh('gbias.json','macro')
+for h in (GB or {}).get('hist',[]):
+    if not h.get('b') or h.get('pc') is None: continue
+    id=f"cx|🌅 Subah ka Gold Bias|{h['d']}"
+    ALL[id]={'app':'cx','k':'🌅 Subah ka Gold Bias (Dollar divergence, 9→5 IST)','s':'GC=F','tf':'1D','t':int(time.mktime(time.strptime(h['d'],'%Y-%m-%d'))),'d':h['b'],'res':h.get('res'),'R':None,'pc':h['pc'],'q':None}
+GT=gh('gtk.json','macro')
+for g in (GT or {}).get('sig',[]):
+    if g.get('st') not in ('Target','SL','Time') or g.get('r') is None: continue
+    id=f"cx|💪 Gold Taakat|{g['tf']}|{g['t']}"
+    ALL[id]={'app':'cx','k':f"💪 Gold Taakat BUY ({g['tf']})",'s':'GC=F','tf':g['tf'],'t':g['t'],'d':1,'res':g['st'],'R':g['r'],'pc':None,'q':None}
 # intraday paper (har trade)
 P=gh('_paper.json','intra')
 if P:

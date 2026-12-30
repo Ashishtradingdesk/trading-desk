@@ -16,6 +16,9 @@ jobs:
       - run: mkdir -p out && python3 tools/macro/meter.py out/macro.json
       - name: 💱 Currency Strength Meter (8 currency)
         run: python3 tools/macro/csm_live.py out/csm.json || echo 'csm fail'
+      - name: 🌅 Subah ka Gold Bias (Dollar divergence) — 9 AM bias, 5 PM result
+        env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
+        run: python3 tools/macro/gold_bias_live.py out/gbias.json || echo 'gold bias fail'
       - name: 💪 Gold Taakat (Dollar chadha phir bhi Gold chadha) — signal + push
         env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
         run: python3 tools/macro/gold_taakat.py out/gtk.json || echo 'gold taakat fail'
