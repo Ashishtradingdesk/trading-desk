@@ -88,6 +88,36 @@ async function appCheck(b, app, vp) {
   // indicator band/chalu toggle
   await p.evaluate(() => { const x = document.querySelector('[data-alloff]'); if (x) { x.click(); x.click(); } }).catch(() => {});
   await p.waitForTimeout(2000);
+  // ✏ Drawing tools: har tool banao → dobara select → Hatao (sirf laptop size par)
+  if (vp.width > 600) {
+    try {
+      await p.evaluate(() => { try { if (TD.S.allOff) document.querySelector('[data-alloff]').click(); } catch (e) {} document.querySelectorAll('.leg').forEach(l => l.style.display = 'none'); });
+      const bd = await p.evaluate(() => { const q = document.querySelector('#tv .cell .bd') || document.querySelector('#tv .cell'); if (!q) return null; const b = q.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+      if (bd && bd.w > 200) {
+        const X = f => bd.x + 60 + (bd.w - 160) * f, Y = f => bd.y + 40 + (bd.h - 110) * f, bad = [];
+        const tools = await p.evaluate(() => Object.keys(TD.TOOLS || {}));
+        for (const k of tools) {
+          await p.evaluate(() => { TD.DR.length = 0; TD.DS = null; TD.bump(); });
+          await p.evaluate(k => TD.tool(k), k);
+          const np = await p.evaluate(k => TD.TOOLS[k][1], k), P = [[.35, .35], [.6, .6], [.75, .3]];
+          for (let i = 0; i < np; i++) { await p.mouse.click(X(P[i][0]), Y(P[i][1])); await p.waitForTimeout(200); }
+          if (k === 'text' || k === 'note') { await p.keyboard.type('Hi'); await p.keyboard.press('Enter'); await p.waitForTimeout(250); }
+          const made = await p.evaluate(() => TD.DR.length);
+          if (made !== 1) { bad.push(k + ': bani nahi'); await p.keyboard.press('Escape'); continue; }
+          await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+          let ok = false;
+          for (const q of (np === 1 ? [P[0]] : [[(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], P[0]])) { await p.mouse.click(X(q[0]), Y(q[1])); await p.waitForTimeout(350); if (await p.evaluate(() => TD.DS != null)) { ok = true; break; } }
+          if (!ok) { bad.push(k + ': click se select nahi'); continue; }
+          const del = await p.$('#dprop [data-p="del"]');
+          if (!del) { bad.push(k + ': Hatao button nahi'); continue; }
+          await del.click(); await p.waitForTimeout(300);
+          if (await p.evaluate(() => TD.DR.length) !== 0) bad.push(k + ': Hatao se nahi hati');
+        }
+        await p.evaluate(() => { TD.DR.length = 0; TD.DS = null; TD.bump(); });
+        if (bad.length) bugs.push(`${tag}: ✏ drawing tool problem — ${bad.join(' | ')}`); else info.push(`${tag}: ✏ ${tools.length} drawing tool theek`);
+      }
+    } catch (e) { warn.push(`${tag}: drawing test chal nahi paya (${e.message.slice(0, 80)})`); }
+  }
   const newErr = perr.length - before;
   if (perr.length) bugs.push(`${tag}: ${perr.length} JS error${newErr ? ` (${newErr} panel kholne par)` : ''} — ${[...new Set(perr)].slice(0, 3).join(' | ')}`);
   if (cerr.length) warn.push(`${tag}: ${cerr.length} console error — ${[...new Set(cerr)].slice(0, 2).join(' | ')}`);
