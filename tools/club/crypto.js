@@ -10,6 +10,7 @@ async function binance(sym,iv,bars){const sec=SEC[iv];let t=(now-bars*sec)*1000,
     const H1=await delta(sym,'1h',1600),H4=await delta(sym,'4h',800),D1=await delta(sym,'1d',600);console.log(nm,'1h',H1.length,'4h',H4.length,'1d',D1.length);
     L.push(...clubSignals(H1,'1H',nm,0.1,cut,{pat:1,eng:1}));
     L.push(...clubSignals(H4,'4H',nm,0.1,cut,{pat:1,imb:['fvg'],eng:1,swing:1}));
+    if(nm==='GOLD')L.push(...clubSignals(H4,'4H',nm,0.1,cut,{erb:{s1:1,s2:1}}));
     L.push(...clubSignals(D1,'1D',nm,0.1,cut,{pat:1,imb:['fvg'],sdz:{app:'cx',sec:86400}}));
     L.push(...clubSignals(H1,'1H',nm,0.1,cut,{sdz:{app:'cx',sec:3600}}));
     try{const M15=await delta(sym,'15m',5200),H2=await delta(sym,'2h',1500);console.log(nm,'15m',M15.length,'2h',H2.length);L.push(...clubSignals(M15,'15m',nm,0.1,cut,{sdz:{app:'cx',sec:900}}));L.push(...clubSignals(H2,'2H',nm,0.1,cut,{sdz:{app:'cx',sec:7200}}))}catch(e){console.log('sdz data err',nm,e.message)}}
