@@ -1,9 +1,12 @@
 name: EMA200+RSI / BOS+FVG backtest
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs: { m: { description: 'crypto / nse / extra (khaali = sab)', default: '' } }
 permissions: { contents: read }
 jobs:
   run:
-    strategy: { fail-fast: false, matrix: { m: [crypto, nse] } }
+    strategy: { fail-fast: false, matrix: { m: [crypto, nse, extra] } }
+    if: ${{ true }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -11,4 +14,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q yfinance pandas numpy
-      - run: python3 -u tools/research_weekly/ema_rsi_bos.py ${{ matrix.m }}
+      - if: ${{ inputs.m == '' || inputs.m == matrix.m }}
+        run: python3 -u tools/research_weekly/ema_rsi_bos.py ${{ matrix.m }}

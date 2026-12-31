@@ -133,6 +133,51 @@ def report(name, T, cost):
     cut = d.t.min() + (d.t.max() - d.t.min()) * 0.6; a, b = d[d.t < cut], d[d.t >= cut]
     print(f"  {name:46} | n={len(d):5} TP {(d.res == 'TP').mean() * 100:3.0f}% SL {(d.res == 'SL').mean() * 100:3.0f}% | gross {d.R.mean():+.2f}R · NET {d.net.mean():+.2f}R kul {d.net.sum():+7.0f}R | train {a.net.mean():+.2f}R ({len(a)}) test {b.net.mean():+.2f}R ({len(b)}) | risk avg {d.risk.mean():.2f}%")
 
+if MODE == 'extra':
+    import yfinance as yf
+    VX = [v for v in V if v[0] in ('S1 · sirf BUY', 'S2 · sirf BUY + EMA200', 'S1 EMA200+RSI (default: swing SL, 2R)', 'S2 · + EMA200 filter')]
+    def binance(sym, iv):
+        parts = []
+        for m in pd.period_range('2017-01', '2026-11', freq='M'):
+            u = f'https://data.binance.vision/data/spot/monthly/klines/{sym}/{iv}/{sym}-{iv}-{m}.zip'
+            try:
+                z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=60).read())); parts.append(pd.read_csv(z.open(z.namelist()[0]), header=None, usecols=[0, 1, 2, 3, 4]))
+            except Exception: pass
+        d = pd.concat(parts); d.columns = ['t', 'o', 'h', 'l', 'c']; d['t'] = np.where(d.t > 1e14, d.t // 1000, d.t)
+        d.index = pd.to_datetime(d.t, unit='ms'); return d[~d.index.duplicated()].sort_index()
+    for nm, sym in [('Gold (PAXG)', 'PAXGUSDT'), ('BTC', 'BTCUSDT'), ('ETH', 'ETHUSDT')]:
+        df = binance(sym, '1d'); print(f'\n=== {nm} 1D · {df.index.min().date()} → {df.index.max().date()} · {len(df)} candle · kharcha 0.1% ===')
+        for lbl, P in VX: report(lbl, run(df, P), 0.10)
+    g = yf.download('GC=F', period='20y', interval='1d', auto_adjust=False, progress=False)
+    if hasattr(g.columns, 'levels'): g.columns = g.columns.get_level_values(0)
+    g = g[['Open', 'High', 'Low', 'Close']].dropna(); g.columns = ['o', 'h', 'l', 'c']
+    print(f'\n=== Gold GC=F 1D · {g.index.min().date()} → {g.index.max().date()} · {len(g)} candle · kharcha 0.05% ===')
+    for lbl, P in VX: report(lbl, run(g, P), 0.05)
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    n50 = json.load(open(os.path.join(HERE, '..', 'nse_symbols.json')))['n50']
+    nx = re.search(r"nx='([^']+)'", open(os.path.join(HERE, '..', 'intraday', 'paper.py')).read()).group(1).split()
+    SY = list(dict.fromkeys(n50 + [x for x in nx if x not in n50]))
+    def h4(x):
+        x = x.copy(); x.index = x.index.tz_convert('Asia/Kolkata') if x.index.tz is not None else x.index.tz_localize('UTC').tz_convert('Asia/Kolkata')
+        m = x.index.hour * 60 + x.index.minute; key = x.index.normalize().astype('int64') // 10**9 + np.where(m < 13 * 60 + 15, 0, 1)
+        return x.groupby(key).agg({'o': 'first', 'h': 'max', 'l': 'min', 'c': 'last'}).set_index(x.groupby(key).apply(lambda q: q.index[0]))
+    for grp, tks, cs in [('Nifty 100 STOCKS', [s + '.NS' for s in SY], 0.10), ('INDEX Nifty+BankNifty', ['^NSEI', '^NSEBANK'], 0.03)]:
+        D = {}
+        for k in range(0, len(tks), 40):
+            ch = tks[k:k + 40]
+            try: df = yf.download(ch, period='730d', interval='1h', group_by='ticker', auto_adjust=False, threads=True, progress=False)
+            except Exception as e: print('dl', e); continue
+            for t in ch:
+                try:
+                    x = df[t][['Open', 'High', 'Low', 'Close']].dropna(); x = x[x.Close > 0]; x.columns = ['o', 'h', 'l', 'c']; x = h4(x)
+                    if len(x) > 260: D[t] = x
+                except Exception as e: pass
+        print(f'\n=== NSE {grp} · 4H (9:15–13:15 + 13:15–15:30, 730 din) · {len(D)} symbol · kharcha {cs}% ===')
+        for lbl, P in VX:
+            T = []
+            for t, x in D.items(): T += run(x, P)
+            report(lbl, T, cs)
+    print('\nDONE'); sys.exit(0)
 if MODE == 'crypto':
     def binance(sym, iv):
         parts = []
