@@ -46,7 +46,7 @@ function dszScan(B4,B15,o){o=Object.assign({buf:0.15,rr:2,rr2:2,hold4:60,hold15:
       if(!left){if(dir>0?b.low>=z.prox+zh:b.high<=z.prox-zh)left=true;continue}
       const inz=dir>0?(b.low<=eL&&b.close>z.dist):(b.high>=eL&&b.close<z.dist);if(!inz)continue;
       const pn=dszPat(B15,k,dir);if(!pn)continue;if(k+1>=B15.length){T.push({k:'t2',z,dir,e:B15[k].close,sl:sL,tp:null,t:B15[k].time,st:'naya',pat:pn,r:0,risk:0});done=true;break}
-      const e=B15[k+1].open;if(dir>0?e<=sL:e>=sL)continue;sim(B15,k+1,dir,e,sL,e+dir*o.rr2*Math.abs(e-sL),o.hold15,'t2',z,{pat:pn,pt:B15[k].time});z.t2=B15[k+1].time;if(!z.te||z.te>B15[k+1].time)z.te=z.te||null;z.st=z.st==='broken'?'broken':'t2';done=true}}
+      const e=B15[k+1].open;if(dir>0?e<=sL:e>=sL)continue;sim(B15,k+1,dir,e,sL,e+dir*o.rr2*Math.abs(e-sL),o.hold15,'t2',z,{pat:pn,pt:B15[k].time});z.t2=B15[k+1].time;if(!z.te||z.te>B15[k+1].time)z.te=B15[k+1].time;z.st='t2';done=true}}
   return{zones:Z,trades:T}}
 /* DSZ CORE END */
 if(typeof module!=='undefined')module.exports={dszScan,dszZones,dszPat};
