@@ -1,0 +1,13 @@
+name: 4H Demand/Supply Gold backtest
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q pandas numpy && python3 tools/research_weekly/dsz/fetch.py
+      - run: node tools/research_weekly/dsz/bt.js
