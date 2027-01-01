@@ -9,6 +9,7 @@ const {llbSigs}=new Function(sl('/* OI CORE START','/* OI CORE END */')+';return
 const {sdzScan}=new Function(sl('/* SDZ CORE START','/* SDZ CORE END */')+';return{sdzScan}')();
 const {lswScan}=new Function(sl('/* LSW CORE START','/* LSW CORE END */')+';return{lswScan}')();
 const {erbScan}=new Function(sl('/* ERB CORE START','/* ERB CORE END */')+';return{erbScan}')();
+const {dszScan}=new Function(sl('/* DSZ CORE START','/* DSZ CORE END */')+';return{dszScan}')();
 /* 🧩 Leg In-UOC-Leg Out — app (index.html sdzCfg) ki "Auto" setting jaisi hi. Badlav ho to dono jagah karna. */
 const SDZ_PRE={ash:{outK:0.8,inK:0.4,maxBase:2,ratio:2},strict:{outK:1.5,inK:1.0,maxBase:3,ratio:0}};
 function sdzMat(sec,nse){const dayB=nse?Math.max(1,Math.ceil(22500/sec)):86400/sec;if(sec<=300)return Math.max(5,Math.round(4500/sec));if(sec<=900)return Math.round(dayB);if(sec<=14400)return Math.round(dayB*(nse?5:7));return nse?21:30}
@@ -38,4 +39,4 @@ function clubSignals(B,tf,sym,cost,cut,what){const out=[],n=B.length;if(n<80)ret
     add({k:`🧩 Leg In-UOC-Leg Out (${tf})`,tf,s:sym,t:B[z.j].time,d:z.dir,e:px(z.e),sl:px(z.sl),tp:px(z.tp),res,R:z.st==='done'?r2(z.r):null,q:C.good?1:0,zt:B[z.li].time})})}catch(e){console.log('sdz err',sym,tf,e.message)}}
   return out}
 function llbRecords(B,OI,sym,cut){return llbSigs(B,OI,0.1).filter(g=>g.t+3600>=cut).map(g=>({k:'📊 Crypto: Long Liquidation Bounce',tf:'1H',s:sym,t:g.t+3600,d:1,e:px(g.e),sl:null,tp:null,res:g.st==='open'?'chalu':g.p>0?'T':'SL',R:null,pc:r2(g.p)}))}
-module.exports={clubSignals,llbRecords};
+module.exports={clubSignals,llbRecords,dszScan};
