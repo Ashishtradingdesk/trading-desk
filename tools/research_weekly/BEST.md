@@ -44,3 +44,10 @@ EMA10 × VWAP crossover (30-12-2026, ema_vwap.py, Binance 2024-01→2026-11, cos
 15/5/1 ORB (Ashish ki Pine, 31-12-2026, orb1551.py): Nifty 100 stocks 1m asli (20 din, 1675 trade) jeet 47%, avg −0.12%/trade (bina kharche ≈ 0R) — 5m andaza (60 din, 5203 trade) −0.06%. Koi filter (Nifty disha, 11:00 tak, SL 0.25–0.8%, T1 1.5/2R, sirf trail, BUY/SELL, counter) plus nahi. Bekaar (stocks). Index (Nifty+BankNifty) bina kharche +0.1 se +0.4R par trade kam (1m: 38, 5m: 114); futures kharche (~0.03%) par lagbhag barabar — COMBO (Nifty disha + 11:00 tak + SL 0.25–0.8% + T1 1.5R) 1m: 23 trade 61% +0.37R. Ashish: index version bhi dobara mat test karo (31-12-2026) — poori strategy BEKAAR list mein.
 
 EMA200+RSI / BOS+FVG combo (Ashish ki Pine, 31-12-2026, ema_rsi_bos.py): 15m har jagah minus (BTC/ETH/Gold/NSE), 1H ~0 — bekaar. ACCHE (train+test dono +): Gold 4H (PAXG 2023–26) S2 sirf BUY + EMA200: 155 trade, TP 50%, NET +0.64R (train +0.51 / test +0.79); S1 sirf BUY: 314 trade, +0.43R (+0.39/+0.53); S2 RR3 + EMA200: 246, +0.44R. NSE Nifty 100 DAILY (10 saal, kharcha 0.25%): S2 sirf BUY + EMA200: 5644 trade, +0.25R (+0.28/+0.21); S1 sirf BUY: 8645 trade, +0.22R (+0.24/+0.20) — SL door (~8–9%), max 100 din. Nifty+BankNifty daily S2 BUY+EMA200: 161, +0.35R (+0.52/+0.11). SELL side zyada tar minus.
+
+## 🧱 FVG Order Block (FVG ki pehli candle = OB) — BTC + Gold, 3m/5m/15m/1H/4H (2 Jan 2027) — ❌ BEKAAR
+Rule: FVG ki pehli candle (ulte rang) = OB, pehle touch par entry, SL OB ke paar 0.05%, RR 1:2, kharcha 0.1%. AVOID OB = teesri candle ulte rang + lambi wick move ke khilaaf.
+- Har TF par NET minus: BTC 3m −1.11R, 5m −0.94, 15m −0.58, 1H −0.23, 4H −0.09 · Gold 3m −1.45, 5m −1.39, 15m −0.90, 1H −0.44, 4H −0.18.
+- Kharche se pehle (gross) bhi ~0 → edge hi nahi hai, sirf kharcha problem nahi.
+- AVOID filter se farak ~0 (A vs B). EMA200, 50% entry, RR 1.5/3, FVG≥0.3 ATR — kuch bhi test mein plus nahi.
+- Sabse achha Gold 4H EMA200+FVG≥0.3ATR+RR3: 88 trade +0.07R, test −0.00R → kam trade, bharosa nahi.
