@@ -1,0 +1,17 @@
+name: FVG OB ek din check
+on:
+  workflow_dispatch:
+    inputs:
+      day: { default: '2027-01-02' }
+      sym: { default: 'BTCUSDT' }
+      iv: { default: '5m' }
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node tools/research_weekly/obf/check.js
+        env: { DAY: '${{ inputs.day }}', SYM: '${{ inputs.sym }}', IV: '${{ inputs.iv }}' }
