@@ -51,3 +51,4 @@ Rule: FVG ki pehli candle (ulte rang) = OB, pehle touch par entry, SL OB ke paar
 - Kharche se pehle (gross) bhi ~0 → edge hi nahi hai, sirf kharcha problem nahi.
 - AVOID filter se farak ~0 (A vs B). EMA200, 50% entry, RR 1.5/3, FVG≥0.3 ATR — kuch bhi test mein plus nahi.
 - Sabse achha Gold 4H EMA200+FVG≥0.3ATR+RR3: 88 trade +0.07R, test −0.00R → kam trade, bharosa nahi.
+- Recheck (user ke BTC 5m 2 Jan chart ke baad): koi bhi rang + bada move (≥1.5/2 ATR) + OB swing high/low (20/50) — phir bhi har TF minus. Sirf BTC 1H swing50+1.5ATR: 53 trade +0.12R (bahut kam trade). 2 Jan BTC 5m par rule ke 15 trade: 7 Target, 8 SL.
